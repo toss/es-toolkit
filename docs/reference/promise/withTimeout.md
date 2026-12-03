@@ -89,6 +89,6 @@ const data = await withTimeout(fetchData, 1000, { signal: controller.signal });
 
 (`Promise<T>`): Returns the result of the given asynchronous function, or a Promise that's rejected with a TimeoutError if it times out.
 
-#### Errors
+#### Throws
 
 Throws `TimeoutError` if not completed within the specified time.

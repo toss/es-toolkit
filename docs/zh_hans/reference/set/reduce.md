@@ -61,6 +61,6 @@ const nameList = reduce(uniqueNames, (acc, name) => [...acc, name.toUpperCase()]
 
 (`A`): 最终累积的值。
 
-#### 抛出
+#### 错误
 
 (`TypeError`): 如果Set为空且未提供初始值。

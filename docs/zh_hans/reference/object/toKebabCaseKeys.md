@@ -5,7 +5,7 @@
 短横线命名法是一种命名约定，其中每个单词都以小写字母书写，并用短横线（-）连接。例如 `kebab-case`。
 
 ```typescript
-const snakeCased = toKebabCaseKeys(obj);
+const kebabCased = toKebabCaseKeys(obj);
 ```
 
 ## 用法

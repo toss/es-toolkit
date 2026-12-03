@@ -57,8 +57,8 @@ const nestedResult = toPascalCaseKeys(nested);
 //   }
 // }가 돼요
 
-// PascalCase와 uppercase keys 키도 변환돼요
-const raw = { UserId: 1, FIRST_NAME: 'JinHo', LAST: 'Yeom' };
+// camelCase와 uppercase keys 키도 변환돼요
+const raw = { userId: 1, FIRST_NAME: 'JinHo', LAST: 'Yeom' };
 const converted = toPascalCaseKeys(raw);
 // converted는 { UserId: 1, FirstName: 'JinHo', Last: 'Yeom' }가 돼요
 ```

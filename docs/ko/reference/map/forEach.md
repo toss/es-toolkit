@@ -3,7 +3,7 @@
 Map의 각 항목에 대해 제공된 함수를 한 번씩 실행해요.
 
 ```typescript
-forEach(map, callbackfn);
+forEach(map, callback);
 ```
 
 ::: info
@@ -14,7 +14,7 @@ forEach(map, callbackfn);
 
 ## 사용법
 
-### `forEach(map, callbackfn)`
+### `forEach(map, callback)`
 
 Map의 각 항목에 대해 함수를 실행하고 싶을 때 `forEach`를 사용하세요. 콜백 함수는 값, 키, 그리고 Map 자체를 인자로 받아요. 로깅, 외부 상태 업데이트, 또는 각 항목에 대한 작업 수행과 같은 부수 효과에 유용해요.
 
@@ -85,7 +85,7 @@ forEach(inventory, (value, key) => {
 #### 파라미터
 
 - `map` (`Map<K, V>`): 순회할 Map이에요.
-- `callbackfn` (`(value: V, key: K, map: Map<K, V>) => void`): 각 항목에 대해 실행할 함수예요.
+- `callback` (`(value: V, key: K, map: Map<K, V>) => void`): 각 항목에 대해 실행할 함수예요.
 
 #### 반환 값
 

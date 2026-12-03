@@ -67,6 +67,6 @@ async function simulateNetworkRequest() {
 
 (`Promise<void>`): Returns a Promise that completes after the specified time.
 
-#### Errors
+#### Throws
 
 Throws `AbortError` when the AbortSignal is activated.

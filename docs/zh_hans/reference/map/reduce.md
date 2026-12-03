@@ -76,6 +76,6 @@ const config = reduce(settings, (acc, value, key) => ({ ...acc, [key]: value }),
 
 (`A`): 最终累积的值。
 
-#### 抛出
+#### 错误
 
 (`TypeError`): 如果Map为空且未提供初始值。
