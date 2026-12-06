@@ -49,3 +49,15 @@ takeWhile(users, user => user.age < 30);
 #### 戻り値
 
 (`T[]`): 条件関数が真を返す間、最初から取得した要素を含む新しい配列を返します。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+takeWhile([10, 20, 30, 40], (x, index) => index < 2);
+// Returns: [10, 20]
+
+// 配列パラメータを使用します。
+takeWhile([1, 2, 3, 4], (x, index, arr) => x < arr.length);
+// Returns: [1, 2, 3]
+```

@@ -42,3 +42,16 @@ const result2 = flatMapDeep([1, 2, 3], item => [[[item, item]]]);
 #### 戻り値
 
 (`Array<ExtractNestedArrayType<U>>`): 各要素が変換され、すべての深さが平坦化された新しい配列を返します。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+const arr = [1, 2, 3];
+flatMapDeep(arr, (item, index) => [[item + index]]);
+// Returns: [1, 3, 5]
+
+// 配列パラメータを使用します。
+flatMapDeep(arr, (item, _index, array) => [[item * array.length]]);
+// Returns: [3, 6, 9]
+```
