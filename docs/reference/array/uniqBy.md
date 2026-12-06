@@ -70,10 +70,10 @@ console.log(uniqueByCategory);
 ```typescript
 // Using index parameter
 const items = [{ value: 1 }, { value: 2 }, { value: 1 }];
-uniqBy(items, (item, index) => item.value + index);
+uniqBy(items, (item, index) => `${item.value}-${index}`);
 // Returns: [{ value: 1 }, { value: 2 }, { value: 1 }]
 
 // Using array parameter
 uniqBy(items, (item, _index, array) => item.value * array.length);
-// Returns: [{ value: 1 }]
+// Returns: [{ value: 1 }, { value: 2 }]
 ```
