@@ -12,7 +12,7 @@ import { isPlainObject } from './isPlainObject.ts';
  * - a JSON object (an object with string keys and valid JSON values)
  * - a JSON array (an array of valid JSON values)
  * - a string
- * - a number
+ * - a finite number
  * - a boolean
  *
  * @param value - The value to check.
@@ -33,8 +33,11 @@ export function isJSONValue(value: unknown): value is Record<string, any> | any[
     case 'object': {
       return value === null || isJSONArray(value) || isJSONObject(value);
     }
+    case 'number': {
+      // `JSON.stringify` turns `NaN` and `Infinity` into `null`.
+      return Number.isFinite(value);
+    }
     case 'string':
-    case 'number':
     case 'boolean': {
       return true;
     }
