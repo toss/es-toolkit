@@ -40,7 +40,7 @@ It's useful when serializing data or validating configuration objects.
 ```typescript
 function processConfig(config: unknown) {
   if (isPlainObject(config)) {
-    // config is now narrowed to Record<PropertyKey, any>
+    // config is now narrowed to Record<PropertyKey, unknown>
     console.log('Valid configuration object');
     Object.keys(config).forEach(key => {
       console.log(`${key}: ${config[key]}`);
@@ -57,4 +57,4 @@ function processConfig(config: unknown) {
 
 #### Returns
 
-(`value is Record<PropertyKey, any>`): Returns `true` if the value is a plain object, `false` otherwise.
+(`value is Record<PropertyKey, unknown>`): Returns `true` if the value is a plain object, `false` otherwise.

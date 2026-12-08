@@ -40,7 +40,7 @@ console.log(isPlainObject(new MyClass())); // false
 ```typescript
 function processConfig(config: unknown) {
   if (isPlainObject(config)) {
-    // configはRecord<PropertyKey, any>型に絞り込まれます
+    // configはRecord<PropertyKey, unknown>型に絞り込まれます
     console.log('有効な設定オブジェクト');
     Object.keys(config).forEach(key => {
       console.log(`${key}: ${config[key]}`);
@@ -57,4 +57,4 @@ function processConfig(config: unknown) {
 
 #### 戻り値
 
-(`value is Record<PropertyKey, any>`): 値が純粋なオブジェクトの場合は`true`、そうでない場合は`false`を返します。
+(`value is Record<PropertyKey, unknown>`): 値が純粋なオブジェクトの場合は`true`、そうでない場合は`false`を返します。

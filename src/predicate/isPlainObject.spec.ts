@@ -99,4 +99,21 @@ describe('isPlainObject', () => {
   it('should return true for cross-realm plain objects', async () => {
     expect(isPlainObject(runInNewContext('({})'))).toBe(true);
   });
+
+  it('should narrow to Record<PropertyKey, unknown>', () => {
+    function toRecord<T>(value: T): Record<PropertyKey, unknown> | undefined {
+      if (value === undefined) {
+        return undefined;
+      }
+
+      if (isPlainObject(value)) {
+        return value;
+      }
+
+      return undefined;
+    }
+
+    expect(toRecord({ a: 1 })).toEqual({ a: 1 });
+    expect(toRecord([1])).toBeUndefined();
+  });
 });

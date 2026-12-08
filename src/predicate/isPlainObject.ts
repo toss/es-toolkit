@@ -40,7 +40,7 @@
  * isPlainObject(globalThis);          // ❌,
  * ```
  */
-export function isPlainObject(value: unknown): value is Record<PropertyKey, any> {
+export function isPlainObject(value: unknown): value is Record<PropertyKey, unknown> {
   if (!value || typeof value !== 'object') {
     return false;
   }

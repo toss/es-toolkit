@@ -40,7 +40,7 @@ console.log(isPlainObject(new MyClass())); // false
 ```typescript
 function processConfig(config: unknown) {
   if (isPlainObject(config)) {
-    // config 现在被缩小为 Record<PropertyKey, any> 类型
+    // config 现在被缩小为 Record<PropertyKey, unknown> 类型
     console.log('有效的配置对象');
     Object.keys(config).forEach(key => {
       console.log(`${key}: ${config[key]}`);
@@ -57,4 +57,4 @@ function processConfig(config: unknown) {
 
 #### 返回值
 
-(`value is Record<PropertyKey, any>`): 如果值为普通对象则返回 `true`，否则返回 `false`。
+(`value is Record<PropertyKey, unknown>`): 如果值为普通对象则返回 `true`，否则返回 `false`。

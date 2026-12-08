@@ -40,7 +40,7 @@ console.log(isPlainObject(new MyClass())); // false
 ```typescript
 function processConfig(config: unknown) {
   if (isPlainObject(config)) {
-    // 이제 config는 Record<PropertyKey, any> 타입으로 좁혀져요
+    // 이제 config는 Record<PropertyKey, unknown> 타입으로 좁혀져요
     console.log('Valid configuration object');
     Object.keys(config).forEach(key => {
       console.log(`${key}: ${config[key]}`);
@@ -57,4 +57,4 @@ function processConfig(config: unknown) {
 
 #### 반환 값
 
-(`value is Record<PropertyKey, any>`): 값이 순수 객체면 `true`, 그렇지 않으면 `false`를 반환해요.
+(`value is Record<PropertyKey, unknown>`): 값이 순수 객체면 `true`, 그렇지 않으면 `false`를 반환해요.
