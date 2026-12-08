@@ -59,6 +59,13 @@ describe('round function', () => {
     expect(round(1e21, 2)).toBe(1e21);
   });
 
+  it('returns the original value when shifting by precision overflows Number.MAX_VALUE', () => {
+    expect(round(1.5, 400)).toBe(1.5);
+    expect(round(-1.5, 400)).toBe(-1.5);
+    expect(round(1e308, 10)).toBe(1e308);
+    expect(round(-1e308, 10)).toBe(-1e308);
+  });
+
   it('handles edge cases where precision is not integer', () => {
     const value = 1.2345;
     const precision = 3.1;
