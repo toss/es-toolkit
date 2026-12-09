@@ -14,6 +14,8 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 `debounce` とは異なり、throttle は指定された時間内に関数が少なくとも1回は実行されることを保証します。
 
+呼び出し続けると、最初の呼び出しはすぐに実行され、その後は `throttleMs` ミリ秒ごとに1回、一定の間隔で実行されます。このとき、最も新しい呼び出しの引数が使われます。呼び出しをやめても最後の呼び出しは捨てられず、`throttleMs` ミリ秒以内に実行されるので、最後の値を取りこぼしません。
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -80,10 +82,11 @@ const throttledFunc = throttle(() => console.log('実行されました'), 1000)
 throttledFunc(); // 即座に実行
 throttledFunc(); // 待機中
 
-// 待機中の実行を即座に処理
+// 待機中の実行を即座に処理 (その後1秒間は再実行されない)
+// 待機中の実行がなければ何もしない
 throttledFunc.flush();
 
-// 待機中の実行をキャンセル
+// 待機中の実行をキャンセル (次の呼び出しはすぐに実行される)
 throttledFunc.cancel();
 ```
 

@@ -17,20 +17,20 @@ group('debounce', () => {
   });
 });
 
-describe('debounce: repeated calls', () => {
+group('debounce: repeated calls', () => {
   const debouncedToolkit = debounceToolkit(() => undefined, 1000);
   const debouncedCompatToolkit = debounceCompatToolkit(() => undefined, 1000);
-  const debouncedLodash = debounceLodash(() => undefined, 1000);
+  const debouncedLodash = lodash.debounce(() => undefined, 1000);
 
   bench('es-toolkit/debounce', () => {
-    debouncedToolkit();
+    do_not_optimize(debouncedToolkit());
   });
 
   bench('es-toolkit/compat/debounce', () => {
-    debouncedCompatToolkit();
+    do_not_optimize(debouncedCompatToolkit());
   });
 
   bench('lodash/debounce', () => {
-    debouncedLodash();
+    do_not_optimize(debouncedLodash());
   });
 });
