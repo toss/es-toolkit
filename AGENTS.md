@@ -36,6 +36,7 @@ Common commands:
 yarn vitest run                   # Run all tests
 yarn vitest run src/array/chunk   # Run tests for a specific function
 yarn lint                         # oxlint (type-aware, see .oxlintrc.json)
+yarn lint:docs                    # Compare reference doc translations with the English pages
 tsc --noEmit                      # Typecheck
 ```
 

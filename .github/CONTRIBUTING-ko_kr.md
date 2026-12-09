@@ -304,3 +304,9 @@ import { {함수 이름} } from 'es-toolkit/{category}';
 - 쉬운 단어를 써요. (예: "균등한 배열" → "같은 길이의 배열")
 - JavaScript에서 익숙한 단어를 써요. (예: "컬렉션" → "배열이나 객체")
 - 영어 용어는 한국어로 풀어 써요. (예: "truthy" → "참으로 평가되는")
+
+### 5.4 번역
+
+영어 문서가 기준이에요. 번역 문서는 헤딩, 주석과 문자열을 뺀 코드, 파라미터·반환 값·에러 항목의 이름과 타입을 영어 문서와 똑같이 유지해요. 헤딩, 제목 접미사, `optional`(`선택`, `オプション`, `可选`)은 [`docs/.markdownlint/terms.mjs`](../docs/.markdownlint/terms.mjs)의 용어를 써요.
+
+`yarn lint:docs`로 번역을 검사해요. `yarn lint:docs:fix`는 용어, 제목, 파라미터 타입을 고쳐 주고, 나머지는 직접 고쳐요. VS Code에서는 [markdownlint 확장](https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint)이 같은 에러를 보여 줘요.

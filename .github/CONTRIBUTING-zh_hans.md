@@ -299,3 +299,9 @@ import { {函数名} } from 'es-toolkit/{category}';
 - 使用通俗易懂的词语（例如使用 "长度相同的数组" 而不是 "均匀的数组"）。
 - 使用 JavaScript 中更常见的术语（例如使用 "数组或对象" 而不是 "集合"）。
 - 在非英文版本中，将英文术语展开为自然的本地表达（例如使用 "判断为真的值" 而不是 "truthy"）。
+
+### 5.4 翻译
+
+英文文档是基准。翻译文档要与英文文档保持相同的标题、除注释和字符串以外的代码，以及参数、返回值、错误各项的名称和类型。标题、标题后缀和 `optional`（`선택`、`オプション`、`可选`）使用 [`docs/.markdownlint/terms.mjs`](../docs/.markdownlint/terms.mjs) 中的术语。
+
+运行 `yarn lint:docs` 检查翻译。`yarn lint:docs:fix` 会修正术语、标题和参数类型，其余问题需要手动修改。在 VS Code 中，[markdownlint 扩展](https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint) 会显示同样的错误。
