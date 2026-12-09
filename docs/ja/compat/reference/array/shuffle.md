@@ -1,4 +1,4 @@
-# shuffle(Lodash 互換性)
+# shuffle (Lodash 互換性)
 
 ::: warning `es-toolkit` の `shuffle` を使用してください
 
@@ -57,4 +57,4 @@ shuffle(undefined);
 
 #### 戻り値
 
-(`T[]`)：要素がランダムにシャッフルされた新しい配列を返します。
+(`T[]`): 要素がランダムにシャッフルされた新しい配列を返します。

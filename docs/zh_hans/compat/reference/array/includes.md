@@ -89,7 +89,7 @@ includes({ a: 1, b: NaN }, NaN);
 
 - `collection` (`Array | Record<string, any> | string | null | undefined`): 要搜索的数组、对象或字符串。
 - `target` (`any`, 可选): 要查找的值。
-- `fromIndex` (`number`, 选择): 开始搜索的索引。负值从末尾计算。默认值为 `0`。
+- `fromIndex` (`number`, 可选): 开始搜索的索引。负值从末尾计算。默认值为 `0`。
 
 #### 返回值
 

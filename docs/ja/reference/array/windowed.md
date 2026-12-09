@@ -74,4 +74,4 @@ console.log(windowed(small, 5, 1, { partialWindows: true })); // [[1, 2], [2]]
 
 #### エラー
 
-- `size` または `step` が正の整数でない場合、エラーをスローします。
+`size` または `step` が正の整数でない場合、エラーをスローします。

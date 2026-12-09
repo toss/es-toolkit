@@ -181,15 +181,15 @@ function createFilter(patterns: unknown[]) {
 
 // スパムフィルターの例
 const spamPatterns = [
-  /(広告|宣伝)/,
+  /(ad|promo)/,
   /\d{3}-\d{4}-\d{4}/, // 電話番号パターン
   'invalid', // RegExp ではない、フィルターから除外
   /\$\d+/, // 価格パターン
 ];
 
 const spamFilter = createFilter(spamPatterns);
-console.log(spamFilter('緊急広告です!')); // true
-console.log(spamFilter('こんにちは')); // false
+console.log(spamFilter('Urgent ad!')); // true
+console.log(spamFilter('Hello')); // false
 ```
 
 正規表現のフラグとプロパティを活用:

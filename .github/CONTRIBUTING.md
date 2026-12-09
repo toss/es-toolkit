@@ -299,3 +299,9 @@ import { {function name} } from 'es-toolkit/{category}';
 - Use plain words (e.g. "arrays of the same length" instead of "uniform arrays").
 - Prefer everyday JavaScript terms (e.g. "array or object" instead of "collection").
 - In non-English versions, unfold English jargon into a natural local-language phrase (e.g. "값이 참으로 평가되는" instead of "truthy").
+
+### 5.4 Translations
+
+The English page is the source of truth. Each translation keeps the English page's headings, its code outside comments and strings, and the names and types in Parameters, Returns, and Throws. Headings, title suffixes, and `optional` (`선택`, `オプション`, `可选`) use the terms in [`docs/.markdownlint/terms.mjs`](../docs/.markdownlint/terms.mjs).
+
+Run `yarn lint:docs` to check the translations. `yarn lint:docs:fix` fixes terms, titles, and parameter types; fix the rest by hand. The [markdownlint extension](https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint) shows the same errors in VS Code.
