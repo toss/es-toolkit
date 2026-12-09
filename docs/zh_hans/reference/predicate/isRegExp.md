@@ -181,15 +181,15 @@ function createFilter(patterns: unknown[]) {
 
 // 垃圾邮件过滤器示例
 const spamPatterns = [
-  /(广告|促销)/,
+  /(ad|promo)/,
   /\d{3}-\d{4}-\d{4}/, // 电话号码模式
   'invalid', // 不是 RegExp,从过滤器中排除
   /\$\d+/, // 价格模式
 ];
 
 const spamFilter = createFilter(spamPatterns);
-console.log(spamFilter('紧急广告!')); // true
-console.log(spamFilter('你好')); // false
+console.log(spamFilter('Urgent ad!')); // true
+console.log(spamFilter('Hello')); // false
 ```
 
 使用正则表达式标志和属性:
