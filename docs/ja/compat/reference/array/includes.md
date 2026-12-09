@@ -88,8 +88,8 @@ includes({ a: 1, b: NaN }, NaN);
 #### パラメータ
 
 - `collection` (`Array | Record<string, any> | string | null | undefined`): 検索する配列、オブジェクト、または文字列です。
-- `target` (`any`, 任意): 見つける値です。
-- `fromIndex` (`number`, 選択): 検索を開始するインデックスです。負の値は末尾から計算します。デフォルトは`0`です。
+- `target` (`any`, オプション): 見つける値です。
+- `fromIndex` (`number`, オプション): 検索を開始するインデックスです。負の値は末尾から計算します。デフォルトは`0`です。
 
 #### 戻り値
 

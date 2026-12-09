@@ -119,12 +119,12 @@ serialize(new WeakMap());
 
 #### パラメータ
 
-- `value` (`unknown`):シリアライズする値です。
+- `value` (`unknown`): シリアライズする値です。
 
 #### 戻り値
 
-(`string`):シリアライズされた文字列です。
+(`string`): シリアライズされた文字列です。
 
 #### エラー
 
-(`TypeError`):`Promise`、`WeakMap`、`WeakSet`、`Blob`、`DataView` のようにシリアライズできないオブジェクトが含まれている場合にエラーが発生します。
+(`TypeError`): `Promise`、`WeakMap`、`WeakSet`、`Blob`、`DataView` のようにシリアライズできないオブジェクトが含まれている場合にエラーが発生します。

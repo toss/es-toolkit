@@ -53,7 +53,7 @@ uniqWith(undefined); // []
 #### パラメータ
 
 - `array` (`ArrayLike<T> | null | undefined`): 重複を削除する配列。
-- `comparator` (`(a: T, b: T) => boolean`, 選択): 2つの要素が等しいか比較する関数。`true`を返すと同じと判断されます。デフォルトは浅い等価比較です。
+- `comparator` (`(a: T, b: T) => boolean`, オプション): 2つの要素が等しいか比較する関数。`true`を返すと同じと判断されます。デフォルトは浅い等価比較です。
 
 #### 戻り値
 

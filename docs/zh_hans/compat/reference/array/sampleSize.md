@@ -1,4 +1,4 @@
-# sampleSize(Lodash 兼容性)
+# sampleSize (Lodash 兼容性)
 
 ::: warning 使用 `es-toolkit` 的 [sampleSize](../../../reference/array/sampleSize.md)
 
@@ -46,9 +46,9 @@ sampleSize(undefined, 2);
 
 #### 参数
 
-- `collection` (`Record<string, T> | Record<number, T> | T | null | undefined`)：要采样的数组或对象。
-- `size` (`number`，可选）：要选择的元素数量。默认值为 `1`。
+- `collection` (`Record<string, T> | Record<number, T> | T | null | undefined`): 要采样的数组或对象。
+- `size` (`number`, 可选): 要选择的元素数量。默认值为 `1`。
 
 #### 返回值
 
-(`T[]`)：返回由随机选择的元素组成的新数组。
+(`T[]`): 返回由随机选择的元素组成的新数组。
