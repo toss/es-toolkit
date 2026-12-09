@@ -12,6 +12,11 @@ const debouncedFunc = debounce(func, debounceMs, options);
 
 연속된 호출을 하나로 합치고 싶을 때 `debounce`를 사용하세요. 디바운스된 함수는 마지막 호출 후 지정된 시간이 지나야 실행돼요. 검색창 입력이나 창 크기 조절 같은 빠른 이벤트 처리에 유용해요.
 
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 130, 370ms에, throttle은 0, 50, 100, 300, 350ms에 실행돼요.](/assets/debounce-vs-throttle.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 130, 370ms에, throttle은 0, 50, 100, 300, 350ms에 실행돼요.](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+
+대기 시간이 50ms인 예시예요. 회색 막대는 호출, 초록 점은 실행이에요. `debounce`는 호출이 멈춘 뒤에 한 번 실행되고, `throttle`은 호출이 이어지는 동안 일정한 간격으로 실행돼요. 점선은 각 실행이 가장 최근 호출의 인자를 쓴다는 걸 보여 줘요.
+
 ```typescript
 import { debounce } from 'es-toolkit/function';
 
@@ -61,6 +66,13 @@ debouncedWithSignalFunction();
 // debounce 함수 호출을 취소해요
 controller.abort();
 ```
+
+`edges`로 함수가 실행되는 시점을 고를 수 있어요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 기본값일 때 130, 370ms에, edges: ['leading']일 때 0, 300ms에, edges: ['leading', 'trailing']일 때 0, 130, 300, 370ms에 실행돼요.](/assets/debounce-edges.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 기본값일 때 130, 370ms에, edges: ['leading']일 때 0, 300ms에, edges: ['leading', 'trailing']일 때 0, 130, 300, 370ms에 실행돼요.](/assets/debounce-edges-dark.svg){.dark-only}
+
+대기 시간이 50ms인 예시예요. 회색 막대는 호출, 초록 점은 실행이에요. 기본값에서는 호출이 멈추고 50ms가 지나면 실행돼요. `['leading']`이면 첫 호출에서 바로 실행되고, 호출이 50ms 동안 멈출 때까지 이어지는 호출은 무시해요. `['leading', 'trailing']`이면 첫 호출에서 실행되고, 호출이 멈추고 50ms가 지나면 한 번 더 실행돼요.
 
 #### 파라미터
 

@@ -16,6 +16,11 @@ Unlike `debounce`, throttle ensures the function is executed at least once durin
 
 If you keep calling it, the first call runs right away, and after that the function runs at a steady pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop calling, the last call isn't dropped. It runs within `throttleMs` milliseconds, so you never miss the final value.
 
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms, and throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/debounce-vs-throttle.svg){.light-only}
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms, and throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+
+This example uses a 50 ms wait. Gray bars are calls, and green dots are executions. `debounce` runs once after the calls stop, while `throttle` keeps running at a steady pace while the calls continue. The dotted lines show that each execution uses the arguments of the most recent call.
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -53,6 +58,11 @@ searchThrottled('hello world');
 ```
 
 You can adjust the leading and trailing options.
+
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges.svg){.light-only}
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges-dark.svg){.dark-only}
+
+Gray bars are the same calls as above, and green dots are executions. By default, `throttle` runs both right when called and after 50 ms. With `['leading']`, it runs only right when called, and calls during the next 50 ms are dropped. With `['trailing']`, it doesn't run right away and runs only after 50 ms.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

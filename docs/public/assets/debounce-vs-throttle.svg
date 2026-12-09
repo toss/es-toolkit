@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">
+  <text x="0" y="29" fill="#3c3c43">fn()</text>
+  <line x1="124.0" y1="8" x2="124.0" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="146.4" y1="8" x2="146.4" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="168.8" y1="8" x2="168.8" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="191.2" y1="8" x2="191.2" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="213.6" y1="8" x2="213.6" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="460.0" y1="8" x2="460.0" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="482.4" y1="8" x2="482.4" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <text x="0" y="115" fill="#3c3c43">debounce</text>
+  <line x1="124.0" y1="108" x2="572.0" y2="108" stroke="#8e8e93" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="213.6" y1="42" x2="269.6" y2="72" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="269.6" y="92" fill="#3c3c43" text-anchor="middle">130</text>
+  <circle cx="269.6" cy="108" r="7" fill="#18794e"/>
+  <line x1="482.4" y1="42" x2="538.4" y2="72" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="538.4" y="92" fill="#3c3c43" text-anchor="middle">370</text>
+  <circle cx="538.4" cy="108" r="7" fill="#18794e"/>
+  <text x="0" y="190" fill="#3c3c43">throttle</text>
+  <line x1="124.0" y1="183" x2="572.0" y2="183" stroke="#8e8e93" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="124.0" y1="42" x2="124.0" y2="147" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="124.0" y="167" fill="#3c3c43" text-anchor="middle">0</text>
+  <circle cx="124.0" cy="183" r="7" fill="#18794e"/>
+  <line x1="168.8" y1="42" x2="180.0" y2="147" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="180.0" y="167" fill="#3c3c43" text-anchor="middle">50</text>
+  <circle cx="180.0" cy="183" r="7" fill="#18794e"/>
+  <line x1="213.6" y1="42" x2="236.0" y2="147" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="236.0" y="167" fill="#3c3c43" text-anchor="middle">100</text>
+  <circle cx="236.0" cy="183" r="7" fill="#18794e"/>
+  <line x1="460.0" y1="42" x2="460.0" y2="147" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="460.0" y="167" fill="#3c3c43" text-anchor="middle">300</text>
+  <circle cx="460.0" cy="183" r="7" fill="#18794e"/>
+  <line x1="482.4" y1="42" x2="516.0" y2="147" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="516.0" y="167" fill="#3c3c43" text-anchor="middle">350</text>
+  <circle cx="516.0" cy="183" r="7" fill="#18794e"/>
+  <line x1="124.0" y1="226" x2="572.0" y2="226" stroke="#67676c" stroke-width="1"/>
+  <line x1="124.0" y1="226" x2="124.0" y2="232" stroke="#67676c" stroke-width="1"/>
+  <text x="124.0" y="254" fill="#67676c" text-anchor="middle">0</text>
+  <line x1="236.0" y1="226" x2="236.0" y2="232" stroke="#67676c" stroke-width="1"/>
+  <text x="236.0" y="254" fill="#67676c" text-anchor="middle">100</text>
+  <line x1="348.0" y1="226" x2="348.0" y2="232" stroke="#67676c" stroke-width="1"/>
+  <text x="348.0" y="254" fill="#67676c" text-anchor="middle">200</text>
+  <line x1="460.0" y1="226" x2="460.0" y2="232" stroke="#67676c" stroke-width="1"/>
+  <text x="460.0" y="254" fill="#67676c" text-anchor="middle">300</text>
+  <line x1="572.0" y1="226" x2="572.0" y2="232" stroke="#67676c" stroke-width="1"/>
+  <text x="572.0" y="254" fill="#67676c" text-anchor="middle">400</text>
+  <text x="598.0" y="254" fill="#67676c">ms</text>
+</svg>

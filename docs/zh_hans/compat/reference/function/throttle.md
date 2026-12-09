@@ -20,6 +20,11 @@ const throttledFunc = throttle(func, wait, options);
 
 当您想限制函数调用在指定时间间隔内最多执行一次时,请使用 `throttle`。它对于限制事件处理程序或 API 调用的频率很有用。
 
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、110、300、350ms 执行,leading: false 时在 50、110、350ms 执行,trailing: false 时在 0、60、300ms 执行。](/assets/compat-throttle-edges.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、110、300、350ms 执行,leading: false 时在 50、110、350ms 执行,trailing: false 时在 0、60、300ms 执行。](/assets/compat-throttle-edges-dark.svg){.dark-only}
+
+这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。使用 `leading: false` 时不会在调用的瞬间执行,使用 `trailing: false` 时不会在等待时间过后执行。为了与 Lodash 保持一致,执行之间的间隔可能比 `wait` 更长,例如从 50ms 到 110ms。
+
 ```typescript
 import { throttle } from 'es-toolkit/compat';
 

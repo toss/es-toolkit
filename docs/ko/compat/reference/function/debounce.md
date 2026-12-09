@@ -83,6 +83,11 @@ bothDebounce(); // 1초 대기
 
 maxWait 옵션:
 
+![대기 시간 100ms로 0, 60, 120, 180ms에 호출하면 debounce는 280ms에만 실행되고, maxWait: 150이면 150ms에도 실행돼요.](/assets/debounce-max-wait.svg){.light-only}
+![대기 시간 100ms로 0, 60, 120, 180ms에 호출하면 debounce는 280ms에만 실행되고, maxWait: 150이면 150ms에도 실행돼요.](/assets/debounce-max-wait-dark.svg){.dark-only}
+
+대기 시간이 100ms인 예시예요. 회색 막대는 호출, 초록 점은 실행이에요. 호출이 60ms마다 계속 들어와서 `debounce`만 쓰면 280ms가 되어서야 실행돼요. `maxWait: 150`이면 150ms보다 오래 기다리지 않고 150ms에 실행하고, 호출이 멈춘 뒤에 한 번 더 실행돼요.
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

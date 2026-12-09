@@ -16,6 +16,11 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 계속 호출하면 첫 호출은 바로 실행되고, 그 뒤로는 `throttleMs` 밀리초마다 한 번씩 일정한 간격으로 실행돼요. 이때 가장 최근 호출의 인자를 써요. 호출을 멈춰도 마지막 호출은 버려지지 않고 `throttleMs` 밀리초 안에 실행되기 때문에, 마지막 값을 놓치지 않아요.
 
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 130, 370ms에, throttle은 0, 50, 100, 300, 350ms에 실행돼요.](/assets/debounce-vs-throttle.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 130, 370ms에, throttle은 0, 50, 100, 300, 350ms에 실행돼요.](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+
+대기 시간이 50ms인 예시예요. 회색 막대는 호출, 초록 점은 실행이에요. `debounce`는 호출이 멈춘 뒤에 한 번 실행되고, `throttle`은 호출이 이어지는 동안 일정한 간격으로 실행돼요. 점선은 각 실행이 가장 최근 호출의 인자를 쓴다는 걸 보여 줘요.
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -53,6 +58,11 @@ searchThrottled('hello world');
 ```
 
 leading과 trailing 옵션을 조정할 수 있어요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges-dark.svg){.dark-only}
+
+회색 막대는 위와 같은 호출, 초록 점은 실행이에요. 기본값에서는 호출한 순간에도, 50ms가 지난 뒤에도 실행돼요. `['leading']`이면 호출한 순간에만 실행되고, 그 뒤 50ms 동안 들어온 호출은 버려요. `['trailing']`이면 바로 실행하지 않고 50ms가 지난 뒤에만 실행돼요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

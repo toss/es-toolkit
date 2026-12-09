@@ -16,6 +16,11 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 持续调用时,第一次调用会立即执行,之后函数会以每 `throttleMs` 毫秒一次的固定间隔执行,并使用最近一次调用的参数。停止调用后,最后一次调用也不会被丢弃,而是在 `throttleMs` 毫秒内执行,因此不会漏掉最后的值。
 
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行,throttle 在 0、50、100、300、350ms 执行。](/assets/debounce-vs-throttle.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行,throttle 在 0、50、100、300、350ms 执行。](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+
+这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。`debounce` 在调用停止后执行一次,`throttle` 在持续调用期间以固定间隔执行。虚线表示每次执行都使用最近一次调用的参数。
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -53,6 +58,11 @@ searchThrottled('hello world');
 ```
 
 可以调整 leading 和 trailing 选项。
+
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges-dark.svg){.dark-only}
+
+灰色竖线是与上面相同的调用,绿色圆点表示执行。默认情况下,调用的瞬间和 50ms 之后都会执行。使用 `['leading']` 时只在调用的瞬间执行,之后 50ms 内的调用会被丢弃。使用 `['trailing']` 时不会立即执行,只在 50ms 之后执行。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

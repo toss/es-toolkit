@@ -83,6 +83,11 @@ bothDebounce(); // Wait 1 second
 
 maxWait option:
 
+![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait.svg){.light-only}
+![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait-dark.svg){.dark-only}
+
+This example uses a 100 ms wait. Gray bars are calls, and green dots are executions. Because the calls keep coming every 60 ms, `debounce` alone doesn't run until 280 ms. With `maxWait: 150`, it doesn't wait longer than 150 ms and runs at 150 ms, then runs again after the calls stop.
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

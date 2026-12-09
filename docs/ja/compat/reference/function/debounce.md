@@ -83,6 +83,11 @@ bothDebounce(); // 1秒待機
 
 maxWait オプション:
 
+![待機時間 100ms で 0、60、120、180ms に呼び出すと、debounce は 280ms にだけ実行され、maxWait: 150 では 150ms にも実行されます。](/assets/debounce-max-wait.svg){.light-only}
+![待機時間 100ms で 0、60、120、180ms に呼び出すと、debounce は 280ms にだけ実行され、maxWait: 150 では 150ms にも実行されます。](/assets/debounce-max-wait-dark.svg){.dark-only}
+
+待機時間が 100ms の例です。灰色の棒は呼び出し、緑の点は実行です。呼び出しが 60ms ごとに続くため、`debounce` だけでは 280ms になるまで実行されません。`maxWait: 150` では 150ms より長く待たずに 150ms に実行され、呼び出しが止まった後にもう一度実行されます。
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

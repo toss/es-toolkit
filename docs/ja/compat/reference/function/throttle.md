@@ -20,6 +20,11 @@ const throttledFunc = throttle(func, wait, options);
 
 関数呼び出しを指定された時間間隔で最大1回実行されるように制限したい場合は、`throttle` を使用してください。イベントハンドラーや API 呼び出しの頻度を制限するのに便利です。
 
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、110、300、350ms に、leading: false では 50、110、350ms に、trailing: false では 0、60、300ms に実行されます。](/assets/compat-throttle-edges.svg){.light-only}
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、110、300、350ms に、leading: false では 50、110、350ms に、trailing: false では 0、60、300ms に実行されます。](/assets/compat-throttle-edges-dark.svg){.dark-only}
+
+待機時間が 50ms の例です。灰色の棒は呼び出し、緑の点は実行です。`leading: false` では呼び出した瞬間に実行せず、`trailing: false` では待機時間が過ぎた後に実行しません。Lodash と同じように動作するため、50ms から 110ms のように、実行の間隔が `wait` より長くなることがあります。
+
 ```typescript
 import { throttle } from 'es-toolkit/compat';
 

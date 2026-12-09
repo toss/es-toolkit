@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="401" viewBox="0 0 640 401" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20">
+  <text x="12" y="22" fill="#dfdfd6">fn()</text>
+  <line x1="24.0" y1="34" x2="24.0" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <line x1="51.4" y1="34" x2="51.4" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <line x1="78.8" y1="34" x2="78.8" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <line x1="106.2" y1="34" x2="106.2" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <line x1="133.6" y1="34" x2="133.6" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <line x1="435.0" y1="34" x2="435.0" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <line x1="462.4" y1="34" x2="462.4" y2="62" stroke="#7c7c84" stroke-width="3" stroke-linecap="round"/>
+  <text x="12" y="104" fill="#dfdfd6">throttle</text>
+  <line x1="24.0" y1="150" x2="572.0" y2="150" stroke="#7c7c84" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="24.0" y="134" fill="#dfdfd6" text-anchor="middle">0</text>
+  <circle cx="24.0" cy="150" r="7" fill="#3dd68c"/>
+  <text x="92.5" y="134" fill="#dfdfd6" text-anchor="middle">50</text>
+  <circle cx="92.5" cy="150" r="7" fill="#3dd68c"/>
+  <text x="174.7" y="134" fill="#dfdfd6" text-anchor="middle">110</text>
+  <circle cx="174.7" cy="150" r="7" fill="#3dd68c"/>
+  <text x="435.0" y="134" fill="#dfdfd6" text-anchor="middle">300</text>
+  <circle cx="435.0" cy="150" r="7" fill="#3dd68c"/>
+  <text x="503.5" y="134" fill="#dfdfd6" text-anchor="middle">350</text>
+  <circle cx="503.5" cy="150" r="7" fill="#3dd68c"/>
+  <text x="12" y="197" fill="#dfdfd6">leading: false</text>
+  <line x1="24.0" y1="243" x2="572.0" y2="243" stroke="#7c7c84" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="92.5" y="227" fill="#dfdfd6" text-anchor="middle">50</text>
+  <circle cx="92.5" cy="243" r="7" fill="#3dd68c"/>
+  <text x="174.7" y="227" fill="#dfdfd6" text-anchor="middle">110</text>
+  <circle cx="174.7" cy="243" r="7" fill="#3dd68c"/>
+  <text x="503.5" y="227" fill="#dfdfd6" text-anchor="middle">350</text>
+  <circle cx="503.5" cy="243" r="7" fill="#3dd68c"/>
+  <text x="12" y="290" fill="#dfdfd6">trailing: false</text>
+  <line x1="24.0" y1="336" x2="572.0" y2="336" stroke="#7c7c84" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="24.0" y="320" fill="#dfdfd6" text-anchor="middle">0</text>
+  <circle cx="24.0" cy="336" r="7" fill="#3dd68c"/>
+  <text x="106.2" y="320" fill="#dfdfd6" text-anchor="middle">60</text>
+  <circle cx="106.2" cy="336" r="7" fill="#3dd68c"/>
+  <text x="435.0" y="320" fill="#dfdfd6" text-anchor="middle">300</text>
+  <circle cx="435.0" cy="336" r="7" fill="#3dd68c"/>
+  <line x1="24.0" y1="365" x2="572.0" y2="365" stroke="#98989f" stroke-width="1"/>
+  <line x1="24.0" y1="365" x2="24.0" y2="371" stroke="#98989f" stroke-width="1"/>
+  <text x="24.0" y="393" fill="#98989f" text-anchor="middle">0</text>
+  <line x1="161.0" y1="365" x2="161.0" y2="371" stroke="#98989f" stroke-width="1"/>
+  <text x="161.0" y="393" fill="#98989f" text-anchor="middle">100</text>
+  <line x1="298.0" y1="365" x2="298.0" y2="371" stroke="#98989f" stroke-width="1"/>
+  <text x="298.0" y="393" fill="#98989f" text-anchor="middle">200</text>
+  <line x1="435.0" y1="365" x2="435.0" y2="371" stroke="#98989f" stroke-width="1"/>
+  <text x="435.0" y="393" fill="#98989f" text-anchor="middle">300</text>
+  <line x1="572.0" y1="365" x2="572.0" y2="371" stroke="#98989f" stroke-width="1"/>
+  <text x="572.0" y="393" fill="#98989f" text-anchor="middle">400</text>
+  <text x="598.0" y="393" fill="#98989f">ms</text>
+</svg>
