@@ -28,7 +28,7 @@ export function round(value: number, precision = 0): number {
   }
 
   // Doubles at or above 2^52 have no fractional part left to round.
-  if (!(Math.abs(scaled) < 2 ** 52)) {
+  if (Math.abs(scaled) >= 2 ** 52) {
     return value;
   }
 
