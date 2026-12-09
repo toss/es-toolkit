@@ -1,11 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { dedent } from '../../../src/string/dedent.ts';
 import { createDocsFixture } from '../docs-fixture.mjs';
 
 describe('translation-heading-structure', () => {
   it('accepts headings with the same levels and signatures', async () => {
     await using fixture = await createDocsFixture({
-      'reference/math/sum.md': '# sum\n\n## Usage\n\n### `sum(nums)`\n\n#### Parameters\n',
-      'ko/reference/math/sum.md': '# sum\n\n## 사용법\n\n### `sum(nums)`\n\n#### 파라미터\n',
+      'reference/math/sum.md': dedent`
+        # sum
+
+        ## Usage
+
+        ### \`sum(nums)\`
+
+        #### Parameters
+
+      `,
+      'ko/reference/math/sum.md': dedent`
+        # sum
+
+        ## 사용법
+
+        ### \`sum(nums)\`
+
+        #### 파라미터
+
+      `,
     });
 
     expect(await fixture.lint('ko/reference/math/sum.md', 'translation-heading-structure')).toEqual([]);
@@ -13,8 +32,26 @@ describe('translation-heading-structure', () => {
 
   it('reports the first heading whose level differs', async () => {
     await using fixture = await createDocsFixture({
-      'reference/array/unzipWith.md': '# unzipWith\n\n## Usage\n\n## Examples\n\n## Reference\n',
-      'ja/reference/array/unzipWith.md': '# unzipWith\n\n## 使用法\n\n### 例\n\n### 参照\n',
+      'reference/array/unzipWith.md': dedent`
+        # unzipWith
+
+        ## Usage
+
+        ## Examples
+
+        ## Reference
+
+      `,
+      'ja/reference/array/unzipWith.md': dedent`
+        # unzipWith
+
+        ## 使用法
+
+        ### 例
+
+        ### 参照
+
+      `,
     });
 
     expect(await fixture.lint('ja/reference/array/unzipWith.md', 'translation-heading-structure'))
@@ -27,9 +64,30 @@ describe('translation-heading-structure', () => {
 
   it('reports missing and extra headings', async () => {
     await using fixture = await createDocsFixture({
-      'reference/math/sum.md': '# sum\n\n## Usage\n\n#### Returns\n',
-      'ko/reference/math/sum.md': '# sum\n\n## 사용법\n',
-      'ja/reference/math/sum.md': '# sum\n\n## 使用法\n\n#### 戻り値\n\n### 基本的な使用法\n',
+      'reference/math/sum.md': dedent`
+        # sum
+
+        ## Usage
+
+        #### Returns
+
+      `,
+      'ko/reference/math/sum.md': dedent`
+        # sum
+
+        ## 사용법
+
+      `,
+      'ja/reference/math/sum.md': dedent`
+        # sum
+
+        ## 使用法
+
+        #### 戻り値
+
+        ### 基本的な使用法
+
+      `,
     });
 
     expect(await fixture.lint('ko/reference/math/sum.md', 'translation-heading-structure')).toMatchInlineSnapshot(`
@@ -46,10 +104,22 @@ describe('translation-heading-structure', () => {
 
   it('reports signature headings that differ from English', async () => {
     await using fixture = await createDocsFixture({
-      'compat/reference/array/flatMapDepth.md':
-        '# flatMapDepth\n\n## Usage\n\n### `flatMapDepth(collection, iteratee, depth)`\n',
-      'zh_hans/compat/reference/array/flatMapDepth.md':
-        '# flatMapDepth\n\n## 用法\n\n### `flatMapDepth(collection, iteratee?, depth?)`\n',
+      'compat/reference/array/flatMapDepth.md': dedent`
+        # flatMapDepth
+
+        ## Usage
+
+        ### \`flatMapDepth(collection, iteratee, depth)\`
+
+      `,
+      'zh_hans/compat/reference/array/flatMapDepth.md': dedent`
+        # flatMapDepth
+
+        ## 用法
+
+        ### \`flatMapDepth(collection, iteratee?, depth?)\`
+
+      `,
     });
 
     expect(await fixture.lint('zh_hans/compat/reference/array/flatMapDepth.md', 'translation-heading-structure'))
@@ -62,8 +132,22 @@ describe('translation-heading-structure', () => {
 
   it('ignores headings inside code blocks', async () => {
     await using fixture = await createDocsFixture({
-      'reference/math/sum.md': '# sum\n\n```sh\n# not a heading\n```\n',
-      'ko/reference/math/sum.md': '# sum\n\n```sh\n# 헤딩이 아니에요\n```\n',
+      'reference/math/sum.md': dedent`
+        # sum
+
+        \`\`\`sh
+        # not a heading
+        \`\`\`
+
+      `,
+      'ko/reference/math/sum.md': dedent`
+        # sum
+
+        \`\`\`sh
+        # 헤딩이 아니에요
+        \`\`\`
+
+      `,
     });
 
     expect(await fixture.lint('ko/reference/math/sum.md', 'translation-heading-structure')).toEqual([]);

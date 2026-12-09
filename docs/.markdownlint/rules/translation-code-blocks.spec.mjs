@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { dedent } from '../../../src/string/dedent.ts';
 import { createDocsFixture } from '../docs-fixture.mjs';
 
 describe('translation-code-blocks', () => {
   it('ignores comments, string contents, and whitespace', async () => {
     await using fixture = await createDocsFixture({
-      'reference/predicate/isBoolean.md': [
-        '# isBoolean',
-        '',
-        '```typescript',
-        '// Narrows the type',
-        'console.log(value ? "It\'s true" : `API call ${ok}`); /* done */',
-        'const pattern = /["\']/g;',
-        '```',
-        '',
-      ].join('\n'),
+      'reference/predicate/isBoolean.md': dedent`
+        # isBoolean
+
+        \`\`\`typescript
+        // Narrows the type
+        console.log(value ? "It's true" : \`API call \${ok}\`); /* done */
+        const pattern = /["']/g;
+        \`\`\`
+
+      `,
       'ko/reference/predicate/isBoolean.md': [
         '# isBoolean',
         '',
@@ -31,8 +32,22 @@ describe('translation-code-blocks', () => {
 
   it('reports code that differs outside comments and strings', async () => {
     await using fixture = await createDocsFixture({
-      'reference/predicate/isRegExp.md': '# isRegExp\n\n```typescript\nconst spam = [/(ad|promo)/];\n```\n',
-      'ja/reference/predicate/isRegExp.md': '# isRegExp\n\n```typescript\nconst spam = [/(広告|宣伝)/];\n```\n',
+      'reference/predicate/isRegExp.md': dedent`
+        # isRegExp
+
+        \`\`\`typescript
+        const spam = [/(ad|promo)/];
+        \`\`\`
+
+      `,
+      'ja/reference/predicate/isRegExp.md': dedent`
+        # isRegExp
+
+        \`\`\`typescript
+        const spam = [/(広告|宣伝)/];
+        \`\`\`
+
+      `,
     });
 
     expect(await fixture.lint('ja/reference/predicate/isRegExp.md', 'translation-code-blocks')).toMatchInlineSnapshot(`
@@ -44,8 +59,26 @@ describe('translation-code-blocks', () => {
 
   it('reports different info strings and block counts', async () => {
     await using fixture = await createDocsFixture({
-      'reference/math/sum.md': '# sum\n\n```typescript\nsum([]);\n```\n\n```typescript\nsum([1]);\n```\n',
-      'ko/reference/math/sum.md': '# sum\n\n```ts\nsum([]);\n```\n',
+      'reference/math/sum.md': dedent`
+        # sum
+
+        \`\`\`typescript
+        sum([]);
+        \`\`\`
+
+        \`\`\`typescript
+        sum([1]);
+        \`\`\`
+
+      `,
+      'ko/reference/math/sum.md': dedent`
+        # sum
+
+        \`\`\`ts
+        sum([]);
+        \`\`\`
+
+      `,
     });
 
     expect(await fixture.lint('ko/reference/math/sum.md', 'translation-code-blocks')).toMatchInlineSnapshot(`
