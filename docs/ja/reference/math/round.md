@@ -73,6 +73,20 @@ const rounded = round(measurement, 3);
 console.log(rounded); // 15.789
 ```
 
+有効数字が15桁以下の数値は、書かれたとおりの10進数として四捨五入します。
+
+```typescript
+import { round } from 'es-toolkit/math';
+
+// 1.005 は 1.00499999999999989… として保存されますが、1.005 として四捨五入します。
+const roundedUp = round(1.005, 2);
+console.log(roundedUp); // 1.01
+
+// 負の数がちょうど中間の値のときは、Math.round と同じく正の無限大の方向に丸めます。
+const negative = round(-1.005, 2);
+console.log(negative); // -1
+```
+
 無効な precision 値はエラーをスローします。
 
 ```typescript

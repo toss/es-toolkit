@@ -73,6 +73,20 @@ const rounded = round(measurement, 3);
 console.log(rounded); // 15.789
 ```
 
+Numbers are rounded as the decimals they are written as, for numbers with up to 15 significant digits.
+
+```typescript
+import { round } from 'es-toolkit/math';
+
+// 1.005 is stored as 1.00499999999999989…, but it rounds as 1.005.
+const roundedUp = round(1.005, 2);
+console.log(roundedUp); // 1.01
+
+// Negative numbers at a half boundary round toward positive infinity, like Math.round.
+const negative = round(-1.005, 2);
+console.log(negative); // -1
+```
+
 Invalid precision values throw an error.
 
 ```typescript
