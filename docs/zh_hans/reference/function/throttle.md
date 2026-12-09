@@ -14,7 +14,7 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 与 `debounce` 不同,throttle 保证函数在指定时间内至少执行一次。
 
-函数每次执行都会开启一个 `throttleMs` 毫秒的窗口。窗口开启期间的调用不会立即执行,也不会推迟窗口的结束时间。窗口结束时,这期间的最后一次调用会以它的参数和 `this` 执行,而这次执行会开启下一个窗口。因此在持续调用时,函数每 `throttleMs` 毫秒执行一次。
+持续调用时,第一次调用会立即执行,之后函数会以每 `throttleMs` 毫秒一次的固定间隔执行,并使用最近一次调用的参数。停止调用后,最后一次调用也不会被丢弃,而是在 `throttleMs` 毫秒内执行,因此不会漏掉最后的值。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
@@ -82,11 +82,11 @@ const throttledFunc = throttle(() => console.log('执行了'), 1000);
 throttledFunc(); // 立即执行
 throttledFunc(); // 等待中
 
-// 立即处理等待中的执行,并从现在开启新的窗口
+// 立即处理等待中的执行 (之后 1 秒内不会再次执行)
 // 如果没有等待中的执行,则什么也不做
 throttledFunc.flush();
 
-// 取消等待中的执行并关闭窗口
+// 取消等待中的执行 (下一次调用会立即执行)
 throttledFunc.cancel();
 ```
 

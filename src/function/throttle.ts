@@ -24,9 +24,9 @@ export interface ThrottledFunction<F extends (...args: any[]) => void> {
  * Creates a throttled function that only invokes the provided function at most once
  * per every `throttleMs` milliseconds.
  *
- * Each invocation opens a window of `throttleMs` milliseconds. Calls made while the window is open
- * are not invoked right away and do not push back the end of the window. When the window ends,
- * the last of those calls is invoked, and that invocation opens the next window.
+ * If you keep calling it, the first call runs right away, and after that the function runs at a steady
+ * pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop
+ * calling, the last call isn't dropped. It runs within `throttleMs` milliseconds.
  *
  * @template F - The type of function.
  * @param func - The function to throttle.
@@ -41,7 +41,7 @@ export interface ThrottledFunction<F extends (...args: any[]) => void> {
  * // Will log 'Function executed' immediately
  * throttledFunction();
  *
- * // Will log 'Function executed' when the 1 second window ends
+ * // Will log 'Function executed' after 1 second
  * throttledFunction();
  */
 export function throttle<F extends (...args: any[]) => void>(
