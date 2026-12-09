@@ -66,7 +66,10 @@ We value implementation and interface simplicity over a variety of features for 
 
 In this manner, instead of having complex options of making full use of overloading, etc, to support edge cases, we aim to provide the simplest interface and implementation for the most common 85% use cases.
 
-We recognize that there are multiple approaches to achieving the same functionality. If the performance difference is less than 10%, please follow our coding style guidelines:
+We recognize that there are multiple approaches to achieving the same functionality. When choosing between them, we decide as follows:
+
+- If the performance difference is less than 10%, the coding style guidelines below always take precedence.
+- Even when the difference is 10% or more, a faster implementation is not accepted automatically. We weigh the performance gain against how modern and readable the implementation is, and decide case by case.
 
 <details>
 <summary>
@@ -100,6 +103,33 @@ export function keyBy<T, K extends PropertyKey>(arr: readonly T[], getKeyFromIte
 We prefer using built-in JavaScript functions, methods, or operators like `Array.isArray()`, `typeof value === 'string'`, and `Number.isNaN()`. Avoid using custom functions such as `isArray()`, `isString()`, or `isNaN()` from `es-toolkit` or other libraries.
 
 This helps keep the code more concise, eliminates unnecessary function calls, and reduces coupling between functions.
+
+</details>
+
+<details>
+<summary>
+3. Don't reuse mutable state across iterations.
+</summary>
+
+Create values where they are used, instead of allocating them once and overwriting them in a loop. Readers shouldn't have to track how a variable changes over time.
+
+```typescript
+// Avoid
+const args = Array(arrs.length + 1);
+for (let i = 0; i < maxIndex; i++) {
+  for (let j = 0; j < arrs.length; j++) {
+    args[j] = arrs[j][i];
+  }
+  args[arrs.length] = i;
+  result[i] = combine(...args);
+}
+
+// Prefer
+for (let i = 0; i < maxIndex; i++) {
+  const elements = arrs.map(arr => arr[i]);
+  result[i] = combine(...elements, i);
+}
+```
 
 </details>
 
@@ -181,6 +211,8 @@ Once the discussion is accepted, your pull request should include the implementa
 **Welcome, as long as you attach benchmark results.** Please run the benchmark on `main` and on your branch, and paste both results into the pull request.
 
 We ask for this because we cannot tell an actual improvement from a change that only looks faster by reading the code. Modern JavaScript engines optimize in ways that are hard to predict, and a rewrite that seems tighter often measures the same or slower. If a pull request claims a speedup without numbers, we have no way to check it, so we close it.
+
+Benchmark results are necessary but not sufficient. We also weigh the gain against how modern and readable the implementation is, as described in [1.3 Simplicity](#13-simplicity).
 
 Our benchmarks use [Vitest's benchmark feature](https://vitest.dev/api/#bench) and live in the [benchmark directory](https://github.com/toss/es-toolkit/tree/main/benchmarks).
 
