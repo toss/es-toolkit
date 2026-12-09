@@ -65,7 +65,10 @@ es-toolkit에서 제공하는 모든 함수는 다른 유틸리티 라이브러�
 
 모든 요구사항이나 엣지 케이스를 만족하기 위한 복잡한 옵션을 제공하기보다, 85%에 해당하는 일반적인 사용 사례를 위한 가장 간단한 인터페이스와 구현을 제공하려고 해요.
 
-같은 기능을 구현하기 위해서 여러 가지 코딩 스타일이 있어요. 성능 차이가 10% 미만이라면 다음 코딩 스타일 가이드라인을 따라 주세요.
+같은 기능을 구현하기 위해서 여러 가지 코딩 스타일이 있어요. 그중 무엇을 고를지는 다음 기준으로 정해요.
+
+- 성능 차이가 10% 미만이라면 아래 코딩 스타일 가이드라인을 항상 우선해요.
+- 성능 차이가 10% 이상이어도 빠르다는 이유만으로 받지는 않아요. 성능 향상과 구현이 얼마나 현대적이고 읽기 쉬운지를 함께 보고 종합적으로 판단해요.
 
 <details>
 <summary>
@@ -99,6 +102,33 @@ export function keyBy<T, K extends PropertyKey>(arr: readonly T[], getKeyFromIte
 `Array.isArray()`, `typeof value === 'string'`, `Number.isNaN()`과 같은 내장 JavaScript 함수, 메서드, 연산자를 사용하세요. `es-toolkit/compat`이나 다른 라이브러리의 `isArray()`, `isString()`, `isNaN()`과 같은 커스텀 함수는 사용하지 마세요.
 
 이렇게 하면 코드를 더 간결하게 유지하고, 불필요한 함수 호출을 제거하며, 함수 간의 결합도를 줄일 수 있어요.
+
+</details>
+
+<details>
+<summary>
+3. 반복 사이에 가변 상태를 재사용하지 마세요.
+</summary>
+
+값을 한 번 만들어 두고 반복문 안에서 덮어쓰지 말고, 쓰는 곳에서 새로 만드세요. 코드를 읽는 사람이 변수가 시간에 따라 어떻게 바뀌는지 따라가지 않아도 되도록 하기 위해서예요.
+
+```typescript
+// 피해야 할 코드
+const args = Array(arrs.length + 1);
+for (let i = 0; i < maxIndex; i++) {
+  for (let j = 0; j < arrs.length; j++) {
+    args[j] = arrs[j][i];
+  }
+  args[arrs.length] = i;
+  result[i] = combine(...args);
+}
+
+// 권장하는 코드
+for (let i = 0; i < maxIndex; i++) {
+  const elements = arrs.map(arr => arr[i]);
+  result[i] = combine(...elements, i);
+}
+```
 
 </details>
 
@@ -185,6 +215,8 @@ Pull Request의 제목은 다음 형식을 따라 주세요.
 **환영해요. 대신 벤치마크 결과를 꼭 첨부해 주세요.** `main`과 작업 브랜치에서 각각 벤치마크를 돌리고, 두 결과를 Pull Request에 붙여 주세요.
 
 코드만 읽어서는 실제로 빨라진 건지, 빨라 보이기만 하는 건지 알 수 없기 때문이에요. 요즘 JavaScript 엔진은 예측하기 어려운 방식으로 최적화를 해서, 더 간결해 보이는 코드가 오히려 같거나 더 느리게 측정되는 일이 흔해요. 숫자 없이 빨라졌다고만 하면 확인할 방법이 없어서 닫게 돼요.
+
+벤치마크 결과는 꼭 필요하지만, 그것만으로 충분하지는 않아요. [1.3 구현의 단순함](#13-구현의-단순함)에서 설명한 것처럼, 성능 향상과 구현이 얼마나 현대적이고 읽기 쉬운지를 함께 따져 봐요.
 
 벤치마크는 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)을 쓰고, [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/benchmarks)에 모여 있어요.
 

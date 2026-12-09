@@ -65,7 +65,10 @@ es-toolkit 提供的所有函数应比替代库提供的函数性能更高或相
 
 以此方式，我们不提供复杂的选项或充分利用重载等来支持边缘情况，我们的目标是为最常见的 85% 的用例提供最简单的接口和实现。
 
-我们认识到实现相同功能有多种方法。如果性能差异小于 10%，请遵循我们的编码风格指南：
+我们认识到实现相同功能有多种方法。在它们之间做选择时，我们按以下方式决定：
+
+- 如果性能差异小于 10%，始终以下面的编码风格指南为准。
+- 即使性能差异达到 10% 或以上，更快的实现也不会被自动接受。我们会权衡性能提升与实现的现代程度和可读性，逐案决定。
 
 <details>
 <summary>
@@ -99,6 +102,33 @@ export function keyBy<T, K extends PropertyKey>(arr: readonly T[], getKeyFromIte
 我们倾向于使用 JavaScript 内置函数、方法或操作符，如 `Array.isArray()`、`typeof value === 'string'` 和 `Number.isNaN()`。避免使用来自 `es-toolkit` 或其他库的自定义函数，如 `isArray()`、`isString()` 或 `isNaN()`。
 
 这有助于保持代码更简洁，消除不必要的函数调用，并减少函数间的耦合。
+
+</details>
+
+<details>
+<summary>
+3. 不要在迭代之间复用可变状态。
+</summary>
+
+在使用值的地方创建它，而不是预先分配一次再在循环中反复覆盖。读者不应该需要追踪一个变量随时间如何变化。
+
+```typescript
+// 避免
+const args = Array(arrs.length + 1);
+for (let i = 0; i < maxIndex; i++) {
+  for (let j = 0; j < arrs.length; j++) {
+    args[j] = arrs[j][i];
+  }
+  args[arrs.length] = i;
+  result[i] = combine(...args);
+}
+
+// 推荐
+for (let i = 0; i < maxIndex; i++) {
+  const elements = arrs.map(arr => arr[i]);
+  result[i] = combine(...elements, i);
+}
+```
 
 </details>
 
@@ -180,6 +210,8 @@ discussion 被接受之后，请在拉取请求中一并提供实现、测试、
 **欢迎，但请务必附上基准测试结果。** 请分别在 `main` 分支和你的分支上运行基准测试，并把两份结果贴到拉取请求里。
 
 我们这样要求，是因为仅靠读代码无法分辨真正的提速和只是看起来更快的改动。现代 JavaScript 引擎的优化方式很难预测，写得更紧凑的代码，实测下来常常持平甚至更慢。如果只说变快了却没有数据，我们无从核实，只能关闭。
+
+基准测试结果是必要的，但并不充分。正如 [1.3 简洁性](#13-简洁性) 中所述，我们还会权衡性能提升与实现的现代程度和可读性。
 
 我们的基准测试使用 [Vitest 的基准测试功能](https://vitest.dev/api/#bench)，代码集中在[基准测试目录](https://github.com/toss/es-toolkit/tree/main/benchmarks)。
 

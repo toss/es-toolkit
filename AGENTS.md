@@ -66,7 +66,7 @@ Categories include `array`, `bigint`, `function`, `math`, `object`, `predicate`,
 
 es-toolkit values **performance**, **simplicity**, and **detailed documentation** over a wide surface area of features and options.
 
-- **Performance**: every function should match or beat alternative libraries. New features must come with benchmarks.
+- **Performance**: every function should match or beat alternative libraries. New features must come with benchmarks. Above 10% we still weigh the gain against how modern and readable the code is; below 10% style always wins.
 - **Simplicity**: provide the simplest interface for the 85% use case; do not add complex options for every edge case.
 - **Don't reimplement modern JS**: skip functions that are already covered by built-ins (`Array.isArray`, `Number.isNaN`, `Math.min`, `typeof value === 'number'`, etc.) or by TC39 proposals at Stage 3 or above.
 - **Accurate types**: match the inference behavior of TypeScript's `strict` mode.
@@ -77,7 +77,7 @@ For the full text, see [Section 1 of CONTRIBUTING.md](./.github/CONTRIBUTING.md#
 
 ## Coding conventions
 
-- Prefer `for` loops over `reduce`. Local mutability is fine.
+- Prefer `for` loops over `reduce`. Local mutability is fine, but don't reuse mutable state, such as a buffer, across iterations.
 - Prefer built-in JavaScript over custom helpers (`Array.isArray()` over `isArray()`, `typeof value === 'string'` over `isString()`).
 - Use short type parameter names: `T` for elements, `K` for keys, `E` for errors.
 - Use `readonly T[]` for array parameters that are not mutated.
