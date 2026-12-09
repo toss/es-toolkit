@@ -14,6 +14,8 @@ Use `throttle` when you want to limit function calls to a specific time interval
 
 Unlike `debounce`, throttle ensures the function is executed at least once during the specified time period.
 
+Each execution opens a window of `throttleMs` milliseconds. Calls made while the window is open don't run right away, and they don't push back the end of the window. When the window ends, the last of those calls runs with its arguments and `this`, and that execution opens the next window. So during continuous calls, the function runs once every `throttleMs` milliseconds.
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -80,10 +82,11 @@ const throttledFunc = throttle(() => console.log('executed'), 1000);
 throttledFunc(); // Executes immediately
 throttledFunc(); // Waiting
 
-// Immediately process pending execution
+// Immediately process pending execution and start a new window from now
+// Does nothing if no execution is pending
 throttledFunc.flush();
 
-// Cancel pending execution
+// Cancel pending execution and close the window
 throttledFunc.cancel();
 ```
 

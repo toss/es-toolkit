@@ -14,6 +14,8 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 `debounce`와 달리 throttle은 지정된 시간 동안 함수가 최소 한 번은 실행되도록 보장해요.
 
+함수가 실행될 때마다 `throttleMs` 밀리초짜리 창이 열려요. 창이 열려 있는 동안 들어온 호출은 바로 실행되지 않고, 창이 끝나는 시각을 늦추지도 않아요. 창이 끝나면 그동안 들어온 마지막 호출이 그 인자와 `this`로 실행되고, 이 실행이 다음 창을 열어요. 그래서 계속 호출하면 함수는 `throttleMs` 밀리초마다 한 번씩 실행돼요.
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -80,10 +82,11 @@ const throttledFunc = throttle(() => console.log('실행됨'), 1000);
 throttledFunc(); // 즉시 실행
 throttledFunc(); // 대기 중
 
-// 대기 중인 실행을 즉시 처리
+// 대기 중인 실행을 즉시 처리하고, 지금부터 새 창을 시작
+// 대기 중인 실행이 없으면 아무 일도 하지 않음
 throttledFunc.flush();
 
-// 대기 중인 실행을 취소
+// 대기 중인 실행을 취소하고 창을 닫음
 throttledFunc.cancel();
 ```
 
