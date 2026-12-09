@@ -73,20 +73,6 @@ const rounded = round(measurement, 3);
 console.log(rounded); // 15.789
 ```
 
-유효숫자 15자리 이하의 숫자는 적힌 십진수 그대로 반올림해요.
-
-```typescript
-import { round } from 'es-toolkit/math';
-
-// 1.005는 1.00499999999999989…로 저장되지만, 1.005로 반올림해요.
-const roundedUp = round(1.005, 2);
-console.log(roundedUp); // 1.01
-
-// 음수가 정확히 중간값이면 Math.round처럼 양의 무한대 방향으로 반올림해요.
-const negative = round(-1.005, 2);
-console.log(negative); // -1
-```
-
 잘못된 precision 값은 에러를 던져요.
 
 ```typescript

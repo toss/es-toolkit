@@ -73,20 +73,6 @@ const rounded = round(measurement, 3);
 console.log(rounded); // 15.789
 ```
 
-有效数字不超过 15 位的数字会按书写的十进制数进行四舍五入。
-
-```typescript
-import { round } from 'es-toolkit/math';
-
-// 1.005 实际存储为 1.00499999999999989…，但会按 1.005 进行四舍五入。
-const roundedUp = round(1.005, 2);
-console.log(roundedUp); // 1.01
-
-// 负数恰好处于中间值时，与 Math.round 一样向正无穷方向舍入。
-const negative = round(-1.005, 2);
-console.log(negative); // -1
-```
-
 无效的 precision 值会抛出错误。
 
 ```typescript

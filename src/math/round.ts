@@ -4,9 +4,6 @@
  * This function takes a number and an optional precision value, and returns the number rounded
  * to the specified number of decimal places.
  *
- * The number is rounded as the decimal it is written as, so `round(1.005, 2)` is `1.01` even though
- * `1.005` is stored as `1.00499999999999989…`. This holds for numbers with up to 15 significant digits.
- *
  * @param value - The number to round.
  * @param [precision=0] - The number of decimal places to round to. Defaults to 0.
  * @returns The rounded number.
