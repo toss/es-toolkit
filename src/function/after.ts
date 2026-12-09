@@ -36,9 +36,9 @@ export function after<F extends (...args: any[]) => any>(
   }
 
   let counter = 0;
-  return (...args: Parameters<F>) => {
+  return function (this: unknown, ...args: Parameters<F>) {
     if (++counter >= n) {
-      return func(...args);
+      return func.apply(this, args);
     }
     return undefined;
   };
