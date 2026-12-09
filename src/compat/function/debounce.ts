@@ -1,5 +1,3 @@
-import { debounce as debounceToolkit } from '../../function/debounce.ts';
-
 interface DebounceSettings {
   /**
    * If `true`, the function will be invoked on the leading edge of the timeout.
@@ -167,60 +165,105 @@ export function debounce<F extends (...args: any[]) => any>(
     options = {};
   }
 
-  const { leading = false, trailing = true, maxWait } = options;
+  const { leading = false, trailing = true } = options;
+  const wait = Number(debounceMs) || 0;
+  const maxWait = 'maxWait' in options ? Math.max(Number(options.maxWait) || 0, wait) : null;
 
-  const edges = Array(2);
-
-  if (leading) {
-    edges[0] = 'leading';
-  }
-
-  if (trailing) {
-    edges[1] = 'trailing';
-  }
-
+  let pendingThis: any = undefined;
+  let pendingArgs: Parameters<F> | null = null;
   let result: ReturnType<F> | undefined = undefined;
-  let pendingAt: number | null = null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let lastCallAt: number | null = null;
+  let lastInvokeAt = 0;
 
-  const _debounced = debounceToolkit(
-    function (this: any, ...args: Parameters<F>) {
-      result = func.apply(this, args);
-      pendingAt = null;
-    },
-    debounceMs,
-    { edges }
-  );
+  const invoke = () => {
+    const thisArg = pendingThis;
+    const args = pendingArgs as Parameters<F>;
 
-  const debounced = function (this: any, ...args: Parameters<F>) {
-    if (maxWait != null) {
-      if (pendingAt === null) {
-        pendingAt = Date.now();
-      }
+    pendingThis = undefined;
+    pendingArgs = null;
+    lastInvokeAt = Date.now();
+    result = func.apply(thisArg, args);
+  };
 
-      if (Date.now() - pendingAt >= maxWait) {
-        if (leading || trailing) {
-          result = func.apply(this, args);
-        }
+  const isInvokeDue = (now: number) =>
+    lastCallAt === null || now - lastCallAt >= wait || (maxWait !== null && now - lastInvokeAt >= maxWait);
 
-        pendingAt = Date.now();
+  const schedule = (ms: number) => {
+    timeoutId = setTimeout(onTimerEnd, Math.min(ms, 2147483647));
+  };
 
-        _debounced.cancel();
-        _debounced.schedule();
+  const onTimerEnd = () => {
+    const now = Date.now();
 
-        return result;
-      }
+    if (isInvokeDue(now)) {
+      flush();
+      return;
     }
 
-    _debounced.apply(this, args);
-    return result;
+    const untilWait = wait - (now - (lastCallAt as number));
+    schedule(maxWait === null ? untilWait : Math.min(untilWait, maxWait - (now - lastInvokeAt)));
   };
 
+  const cancel = () => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+
+    pendingThis = undefined;
+    pendingArgs = null;
+    lastCallAt = null;
+    lastInvokeAt = 0;
+  };
+
+  // Like Lodash, `flush` leaves the running timer in place.
   const flush = () => {
-    _debounced.flush();
+    if (timeoutId === null) {
+      return result;
+    }
+
+    timeoutId = null;
+
+    if (trailing && pendingArgs !== null) {
+      invoke();
+    } else {
+      pendingThis = undefined;
+      pendingArgs = null;
+    }
+
     return result;
   };
 
-  debounced.cancel = _debounced.cancel;
+  const debounced = function (this: any, ...args: Parameters<F>) {
+    const now = Date.now();
+    const isDue = isInvokeDue(now);
+
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    pendingThis = this;
+    pendingArgs = args;
+    lastCallAt = now;
+
+    if (isDue && timeoutId === null) {
+      lastInvokeAt = now;
+      schedule(wait);
+
+      if (leading) {
+        invoke();
+      }
+    } else if (isDue && maxWait !== null) {
+      // A synchronous loop never lets the timer run, so `maxWait` is enforced here.
+      clearTimeout(timeoutId as ReturnType<typeof setTimeout>);
+      schedule(wait);
+      invoke();
+    } else if (timeoutId === null) {
+      schedule(wait);
+    }
+
+    return result;
+  };
+
+  debounced.cancel = cancel;
   debounced.flush = flush;
 
   return debounced;
