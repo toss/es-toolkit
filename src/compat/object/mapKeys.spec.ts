@@ -40,4 +40,13 @@ describe('mapKeys', () => {
   it('should return empty object when object is undefined', () => {
     expect(mapKeys(undefined)).toEqual({});
   });
+
+  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+    const mapped: any = mapKeys({ a: { isAdmin: true } }, () => '__proto__');
+
+    expect(Object.keys(mapped)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(mapped)).toBe(Object.prototype);
+    expect(mapped.isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(mapped, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
 });

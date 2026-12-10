@@ -1,3 +1,4 @@
+import { setProperty } from '../_internal/setProperty.ts';
 import type { ObjectKeys } from '../types/ObjectKeys.ts';
 
 /**
@@ -28,7 +29,7 @@ export function mapKeys<T extends Record<PropertyKey, any>, K extends PropertyKe
     const key = keys[i];
     const value = object[key];
 
-    result[getNewKey(value, key, object)] = value;
+    setProperty(result, getNewKey(value, key, object), value);
   }
 
   return result;

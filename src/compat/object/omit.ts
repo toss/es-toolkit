@@ -1,7 +1,9 @@
 import { cloneDeepWith } from './cloneDeepWith.ts';
 import { keysIn } from './keysIn.ts';
 import { unset } from './unset.ts';
+import { setProperty } from '../../_internal/setProperty.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
+import { hasOwn } from '../_internal/hasOwn.ts';
 import { isDeepKey } from '../_internal/isDeepKey.ts';
 import type { Many } from '../_internal/Many.ts';
 import { flatten } from '../array/flatten.ts';
@@ -92,13 +94,17 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
     switch (typeof keys) {
       case 'object': {
         if (Array.isArray(keys)) {
-          // A key array is a single deep path (e.g. `['a', 'b']` targets `a.b`), matching lodash.
-          unset(result, keys);
+          if (keys.length === 1 && keys[0] === '__proto__') {
+            omitSingleKey(result, '__proto__');
+          } else {
+            // A key array is a single deep path (e.g. `['a', 'b']` targets `a.b`), matching lodash.
+            unset(result, keys);
+          }
         } else {
           const arrayLikeKeys = Array.from(keys as PropertyKey[]);
 
           for (let j = 0; j < arrayLikeKeys.length; j++) {
-            unset(result, arrayLikeKeys[j]);
+            omitSingleKey(result, arrayLikeKeys[j]);
           }
         }
 
@@ -107,13 +113,25 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
       case 'string':
       case 'symbol':
       case 'number': {
-        unset(result, keys);
+        omitSingleKey(result, keys);
         break;
       }
     }
   }
 
   return result;
+}
+
+function omitSingleKey(result: any, key: PropertyKey): void {
+  if (key === '__proto__') {
+    // Only delete an own `__proto__` data property; never modify the prototype chain.
+    if (hasOwn(result, key)) {
+      delete result[key];
+    }
+    return;
+  }
+
+  unset(result, key);
 }
 
 function cloneInOmit<T extends object>(obj: T, keys: Array<Many<PropertyKey>>): Partial<T> {
@@ -132,7 +150,7 @@ function shallowCloneInOmit<T extends object>(obj: T): Partial<T> {
 
   for (let i = 0; i < keysToCopy.length; i++) {
     const key = keysToCopy[i];
-    result[key] = obj[key];
+    setProperty(result, key, obj[key]);
   }
 
   return result;
@@ -144,13 +162,17 @@ function deepCloneInOmit<T extends object>(obj: T): Partial<T> {
 
   for (let i = 0; i < keysToCopy.length; i++) {
     const key = keysToCopy[i];
-    result[key] = cloneDeepWith(obj[key], valueToClone => {
-      if (isPlainObject(valueToClone)) {
-        return undefined;
-      }
+    setProperty(
+      result,
+      key,
+      cloneDeepWith(obj[key], valueToClone => {
+        if (isPlainObject(valueToClone)) {
+          return undefined;
+        }
 
-      return valueToClone;
-    });
+        return valueToClone;
+      })
+    );
   }
 
   return result;
