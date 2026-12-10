@@ -12,14 +12,12 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 当您想要限制函数调用的时间间隔时,请使用 `throttle`。这在处理频繁发生的事件(如滚动、调整大小、鼠标移动)时优化性能很有用。
 
-与 `debounce` 不同,throttle 保证函数在指定时间内至少执行一次。
-
 持续调用时,第一次调用会立即执行,之后函数会以每 `throttleMs` 毫秒一次的固定间隔执行,并使用最近一次调用的参数。停止调用后,最后一次调用也不会被丢弃,而是在 `throttleMs` 毫秒内执行,因此不会漏掉最后的值。
 
-![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行,throttle 在 0、50、100、300、350ms 执行。](/assets/debounce-vs-throttle.svg){.light-only}
-![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行,throttle 在 0、50、100、300、350ms 执行。](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 在 0、50、100、300、350ms 执行。](/assets/throttle-timing.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 在 0、50、100、300、350ms 执行。](/assets/throttle-timing-dark.svg){.dark-only}
 
-这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。`debounce` 在调用停止后执行一次,`throttle` 在持续调用期间以固定间隔执行。虚线表示每次执行都使用最近一次调用的参数。
+这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。虚线将每次执行连接到提供其参数的调用。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

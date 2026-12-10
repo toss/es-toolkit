@@ -12,10 +12,10 @@ const debouncedFunc = debounce(func, debounceMs, options);
 
 当您想要将连续调用合并为一次时,请使用 `debounce`。防抖函数会在最后一次调用后等待指定时间才执行。这对于处理快速事件(如搜索框输入或窗口调整大小)很有用。
 
-![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行,throttle 在 0、50、100、300、350ms 执行。](/assets/debounce-vs-throttle.svg){.light-only}
-![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行,throttle 在 0、50、100、300、350ms 执行。](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行。](/assets/debounce-timing.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行。](/assets/debounce-timing-dark.svg){.dark-only}
 
-这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。`debounce` 在调用停止后执行一次,`throttle` 在持续调用期间以固定间隔执行。虚线表示每次执行都使用最近一次调用的参数。
+这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。虚线将每次执行连接到提供其参数的调用。
 
 ```typescript
 import { debounce } from 'es-toolkit/function';

@@ -12,10 +12,10 @@ const debouncedFunc = debounce(func, debounceMs, options);
 
 Use `debounce` when you want to combine consecutive calls into one. The debounced function executes after the specified time has passed since the last call. This is useful for handling rapid events like search input or window resizing.
 
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms, and throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/debounce-vs-throttle.svg){.light-only}
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms, and throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, debounce runs at 130 and 370 ms.](/assets/debounce-timing.svg){.light-only}
+![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, debounce runs at 130 and 370 ms.](/assets/debounce-timing-dark.svg){.dark-only}
 
-This example uses a 50 ms wait. Gray bars are calls, and green dots are executions. `debounce` runs once after the calls stop, while `throttle` keeps running at a steady pace while the calls continue. The dotted lines show that each execution uses the arguments of the most recent call.
+This example uses a 50 ms wait. Gray bars mark calls, and green dots mark executions. The dotted lines connect each execution to the call whose arguments it uses.
 
 ```typescript
 import { debounce } from 'es-toolkit/function';

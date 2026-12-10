@@ -12,14 +12,12 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 関数呼び出しを一定の時間間隔で制限したい場合は `throttle` を使用します。スクロール、リサイズ、マウス移動のように頻繁に発生するイベントを処理する際にパフォーマンスを最適化するのに便利です。
 
-`debounce` とは異なり、throttle は指定された時間内に関数が少なくとも1回は実行されることを保証します。
-
 呼び出し続けると、最初の呼び出しはすぐに実行され、その後は `throttleMs` ミリ秒ごとに1回、一定の間隔で実行されます。このとき、最も新しい呼び出しの引数が使われます。呼び出しをやめても最後の呼び出しは捨てられず、`throttleMs` ミリ秒以内に実行されるので、最後の値を取りこぼしません。
 
-![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce は 130、370ms に、throttle は 0、50、100、300、350ms に実行されます。](/assets/debounce-vs-throttle.svg){.light-only}
-![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce は 130、370ms に、throttle は 0、50、100、300、350ms に実行されます。](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、100、300、350ms に実行されます。](/assets/throttle-timing.svg){.light-only}
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、100、300、350ms に実行されます。](/assets/throttle-timing-dark.svg){.dark-only}
 
-待機時間が 50ms の例です。灰色の棒は呼び出し、緑の点は実行です。`debounce` は呼び出しが止まった後に1回実行され、`throttle` は呼び出しが続いている間、一定の間隔で実行されます。点線は、各実行が最も新しい呼び出しの引数を使うことを表しています。
+待機時間が 50ms の例です。灰色の棒は呼び出し、緑の点は実行を表します。点線は、各実行で使われる引数がどの呼び出しのものかを示します。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

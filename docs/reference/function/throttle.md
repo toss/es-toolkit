@@ -12,14 +12,12 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 Use `throttle` when you want to limit function calls to a specific time interval. This is useful for optimizing performance when handling frequently occurring events like scrolling, resizing, or mouse movement.
 
-Unlike `debounce`, throttle ensures the function is executed at least once during the specified time period.
-
 If you keep calling it, the first call runs right away, and after that the function runs at a steady pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop calling, the last call isn't dropped. It runs within `throttleMs` milliseconds, so you never miss the final value.
 
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms, and throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/debounce-vs-throttle.svg){.light-only}
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms, and throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing.svg){.light-only}
+![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing-dark.svg){.dark-only}
 
-This example uses a 50 ms wait. Gray bars are calls, and green dots are executions. `debounce` runs once after the calls stop, while `throttle` keeps running at a steady pace while the calls continue. The dotted lines show that each execution uses the arguments of the most recent call.
+This example uses a 50 ms wait. Gray bars mark calls, and green dots mark executions. The dotted lines connect each execution to the call whose arguments it uses.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

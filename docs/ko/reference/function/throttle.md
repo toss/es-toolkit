@@ -12,14 +12,12 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 함수 호출을 일정 시간 간격으로 제한하고 싶을 때 `throttle`을 사용하세요. 스크롤, 리사이즈, 마우스 이동 같은 자주 발생하는 이벤트를 처리할 때 성능을 최적화하는 데 유용해요.
 
-`debounce`와 달리 throttle은 지정된 시간 동안 함수가 최소 한 번은 실행되도록 보장해요.
-
 계속 호출하면 첫 호출은 바로 실행되고, 그 뒤로는 `throttleMs` 밀리초마다 한 번씩 일정한 간격으로 실행돼요. 이때 가장 최근 호출의 인자를 써요. 호출을 멈춰도 마지막 호출은 버려지지 않고 `throttleMs` 밀리초 안에 실행되기 때문에, 마지막 값을 놓치지 않아요.
 
-![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 130, 370ms에, throttle은 0, 50, 100, 300, 350ms에 실행돼요.](/assets/debounce-vs-throttle.svg){.light-only}
-![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce는 130, 370ms에, throttle은 0, 50, 100, 300, 350ms에 실행돼요.](/assets/debounce-vs-throttle-dark.svg){.dark-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing-dark.svg){.dark-only}
 
-대기 시간이 50ms인 예시예요. 회색 막대는 호출, 초록 점은 실행이에요. `debounce`는 호출이 멈춘 뒤에 한 번 실행되고, `throttle`은 호출이 이어지는 동안 일정한 간격으로 실행돼요. 점선은 각 실행이 가장 최근 호출의 인자를 쓴다는 걸 보여 줘요.
+대기 시간이 50ms인 예시예요. 회색 막대는 호출을, 초록 점은 실행을 나타내요. 점선은 각 실행에 사용된 인자가 어느 호출에서 왔는지 보여 줘요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
