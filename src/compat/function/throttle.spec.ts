@@ -403,6 +403,40 @@ describe('throttle', () => {
     expect(calledAt).toEqual([0, 50, 110, 300, 350]);
   });
 
+  it('should match Lodash timing for the calls in the issue #1611 with `leading: false`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 50, { leading: false });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      throttled();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([50, 110, 350]);
+  });
+
+  it('should match Lodash timing for the calls in the issue #1611 with `trailing: false`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 50, { trailing: false });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      throttled();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 60, 300]);
+  });
+
   it('should not restart the window when called inside it', () => {
     vi.useFakeTimers({ now: 0 });
     onTestFinished(() => {

@@ -611,6 +611,23 @@ describe('debounce', () => {
     expect(func).toHaveBeenCalledTimes(2);
   });
 
+  it('should invoke at `maxWait` and again after the calls stop', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, { maxWait: 150 });
+
+    for (const at of [0, 60, 120, 180]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([150, 280]);
+  });
+
   it('should not invoke `func` on `flush` when `trailing` is `false`', () => {
     const func = vi.fn();
     const debounced = debounce(func, 100, { leading: true, trailing: false });

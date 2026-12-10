@@ -248,4 +248,55 @@ describe('debounce', () => {
     expect(func).toHaveBeenCalledTimes(1);
     expect(func).toHaveBeenCalledWith('b');
   });
+
+  it('should invoke after the calls stop for the calls in the issue #1611', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50);
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([130, 370]);
+  });
+
+  it('should invoke only on the first call of each burst with `edges: ["leading"]`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50, { edges: ['leading'] });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 300]);
+  });
+
+  it('should invoke at the start and the end of each burst with `edges: ["leading", "trailing"]`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50, { edges: ['leading', 'trailing'] });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 130, 300, 370]);
+  });
 });

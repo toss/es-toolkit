@@ -12,9 +12,14 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 함수 호출을 일정 시간 간격으로 제한하고 싶을 때 `throttle`을 사용하세요. 스크롤, 리사이즈, 마우스 이동 같은 자주 발생하는 이벤트를 처리할 때 성능을 최적화하는 데 유용해요.
 
-`debounce`와 달리 throttle은 지정된 시간 동안 함수가 최소 한 번은 실행되도록 보장해요.
-
 계속 호출하면 첫 호출은 바로 실행되고, 그 뒤로는 `throttleMs` 밀리초마다 한 번씩 일정한 간격으로 실행돼요. 이때 가장 최근 호출의 인자를 써요. 호출을 멈춰도 마지막 호출은 버려지지 않고 `throttleMs` 밀리초 안에 실행되기 때문에, 마지막 값을 놓치지 않아요.
+
+예를 들어, 실행 간격을 50ms로 해서 `throttle`하는 상황을 생각해 볼게요. 다음과 같이 0~80ms에 호출이 이어지면 0ms, 50ms, 100ms에 함수가 실행돼요. 마찬가지로 300~320ms에 호출이 이어지면 300ms와 350ms에 함수가 실행돼요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing-dark.svg){.dark-only}
+
+코드로는 `throttle`로 함수를 감싸고, 감싼 함수를 평소처럼 호출하면 돼요. 아래 예시에서 첫 호출은 바로 로그를 출력하고, 그 뒤 1초 안에 들어온 호출은 1초가 지났을 때 가장 최근 호출로 한 번 실행돼요. 스크롤 이벤트나 검색 요청을 줄일 때도 같은 방식으로 써요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
@@ -52,7 +57,19 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-leading과 trailing 옵션을 조정할 수 있어요.
+`edges`로 함수가 실행되는 시점을 바꿀 수 있어요. 기본값인 `['leading', 'trailing']`에서는 위에서 본 것처럼 호출한 순간에도, 기다린 뒤에도 실행돼요.
+
+`['leading']`이면 호출한 순간에만 실행돼서 0ms, 60ms, 300ms에 실행돼요. 0ms에 실행한 뒤 50ms까지는 기다리면서 그사이 들어온 20ms, 40ms 호출은 버려요. 기다림이 끝난 뒤 처음 들어온 새 호출이 60ms 호출이라서 이때 바로 실행돼요. 같은 이유로 80ms와 320ms 호출은 버려져서, 마지막 호출은 실행되지 않아요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['leading']인 throttle은 0, 60, 300ms에 실행돼요.](/assets/throttle-leading.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['leading']인 throttle은 0, 60, 300ms에 실행돼요.](/assets/throttle-leading-dark.svg){.dark-only}
+
+`['trailing']`이면 호출한 순간에는 실행하지 않고, 50ms를 기다린 뒤 가장 최근 호출로 실행해서 50ms, 100ms, 350ms에 실행돼요. 0ms 호출이 들어오면 50ms까지 기다렸다가 그사이 가장 최근 호출인 40ms 호출로 실행해요. 이어서 다시 기다렸다가 100ms에 80ms 호출로 실행해요. 300ms부터의 호출도 마찬가지로 350ms에 320ms 호출로 한 번 실행돼요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['trailing']인 throttle은 50, 100, 350ms에 실행돼요.](/assets/throttle-trailing.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['trailing']인 throttle은 50, 100, 350ms에 실행돼요.](/assets/throttle-trailing-dark.svg){.dark-only}
+
+아래 예시는 간격을 1초로 설정했어요. `leadingOnly`는 첫 호출만 바로 실행하고 이어지는 두 호출은 무시해요. `trailingOnly`는 바로 실행하지 않고, 1초가 지나면 한 번 실행해요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
