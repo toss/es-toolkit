@@ -1,4 +1,6 @@
 import { keys as keysToolkit } from './keys.ts';
+import { setProperty } from '../../_internal/setProperty.ts';
+import { hasOwn } from '../_internal/hasOwn.ts';
 import { eq } from '../util/eq.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -204,8 +206,8 @@ function assignWithImpl(
     const customized = getValueToAssign?.(objValue, srcValue, key, object, source);
     const newValue = customized === undefined ? srcValue : customized;
 
-    if (!(key in object) || !eq(objValue, newValue)) {
-      object[key] = newValue;
+    if (!hasOwn(object, key) || !eq(objValue, newValue)) {
+      setProperty(object, key, newValue);
     }
   }
 }
