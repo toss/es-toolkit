@@ -23,10 +23,12 @@ const throttledFunc = throttle(func, wait, options);
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、110、300、350ms に実行されます。](/assets/compat-throttle-timing.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、110、300、350ms に実行されます。](/assets/compat-throttle-timing-dark.svg){.dark-only}
 
-`leading: false` ではすぐには実行されず、50ms、110ms、350ms に実行されます。`trailing: false` では呼び出した瞬間にだけ実行され、0ms、60ms、300ms に実行されます。
+`leading: false` ではすぐには実行されず、50ms、110ms、350ms に実行されます。`trailing: false` では実行後 50ms の間の呼び出しは捨てられ、その後最初に来た呼び出しがすぐに実行されます。そのため 0ms、60ms、300ms に実行されます。
 
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、110、300、350ms に、leading: false では 50、110、350ms に、trailing: false では 0、60、300ms に実行されます。](/assets/compat-throttle-edges.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、110、300、350ms に、leading: false では 50、110、350ms に、trailing: false では 0、60、300ms に実行されます。](/assets/compat-throttle-edges-dark.svg){.dark-only}
+
+コードでは、`throttle` で関数を包み、必要に応じてオプションに `leading` や `trailing` を渡します。下の例では、`throttledLog` は 1秒に最大1回実行されます。`throttledScroll` はスクロールイベントが来ると 100ms に最大1回すぐに実行され、最後には実行されません。
 
 ```typescript
 import { throttle } from 'es-toolkit/compat';

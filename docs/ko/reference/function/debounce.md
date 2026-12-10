@@ -17,6 +17,8 @@ const debouncedFunc = debounce(func, debounceMs, options);
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce 함수는 130, 370ms에 실행돼요.](/assets/debounce-timing.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 debounce 함수는 130, 370ms에 실행돼요.](/assets/debounce-timing-dark.svg){.dark-only}
 
+코드로는 `debounce`로 함수를 감싸고, 감싼 함수를 평소처럼 호출하면 돼요. 아래 예시에서는 마지막 호출에서 1초가 지나면 로그가 출력돼요. `cancel`은 기다리던 실행을 취소하고, `flush`는 기다리던 실행을 바로 해요.
+
 ```typescript
 import { debounce } from 'es-toolkit/function';
 

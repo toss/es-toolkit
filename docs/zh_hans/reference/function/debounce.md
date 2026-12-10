@@ -17,6 +17,8 @@ const debouncedFunc = debounce(func, debounceMs, options);
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行。](/assets/debounce-timing.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行。](/assets/debounce-timing-dark.svg){.dark-only}
 
+在代码中,用 `debounce` 包装函数,然后像平常一样调用包装后的函数。在下面的示例中,最后一次调用 1 秒后会输出日志。`cancel` 会取消等待中的执行,`flush` 会立即执行等待中的调用。
+
 ```typescript
 import { debounce } from 'es-toolkit/function';
 

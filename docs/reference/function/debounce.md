@@ -17,6 +17,8 @@ For example, say you debounce a function with a 50 ms wait. If calls keep coming
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, debounce runs at 130 and 370 ms.](/assets/debounce-timing.svg){.light-only}
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, debounce runs at 130 and 370 ms.](/assets/debounce-timing-dark.svg){.dark-only}
 
+In code, wrap a function with `debounce` and call the wrapped function as usual. In the example below, the log is printed 1 second after the last call. `cancel` drops the waiting execution, and `flush` runs it right away.
+
 ```typescript
 import { debounce } from 'es-toolkit/function';
 

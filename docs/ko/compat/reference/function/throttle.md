@@ -23,10 +23,12 @@ const throttledFunc = throttle(func, wait, options);
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 0, 50, 110, 300, 350ms에 실행돼요.](/assets/compat-throttle-timing.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 0, 50, 110, 300, 350ms에 실행돼요.](/assets/compat-throttle-timing-dark.svg){.dark-only}
 
-`leading: false`이면 바로 실행하지 않아서 50ms, 110ms, 350ms에 실행돼요. `trailing: false`이면 호출한 순간에만 실행돼서 0ms, 60ms, 300ms에 실행돼요.
+`leading: false`이면 바로 실행하지 않아서 50ms, 110ms, 350ms에 실행돼요. `trailing: false`이면 실행한 뒤 50ms 동안 들어온 호출은 버리고, 그 뒤에 처음 들어온 호출을 바로 실행해요. 그래서 0ms, 60ms, 300ms에 실행돼요.
 
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 110, 300, 350ms에, leading: false일 때 50, 110, 350ms에, trailing: false일 때 0, 60, 300ms에 실행돼요.](/assets/compat-throttle-edges.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 110, 300, 350ms에, leading: false일 때 50, 110, 350ms에, trailing: false일 때 0, 60, 300ms에 실행돼요.](/assets/compat-throttle-edges-dark.svg){.dark-only}
+
+코드로는 `throttle`로 함수를 감싸고, 필요하면 옵션에 `leading`이나 `trailing`을 넘겨요. 아래 예시에서 `throttledLog`는 1초에 최대 한 번 실행돼요. `throttledScroll`은 스크롤 이벤트가 들어오면 100ms에 최대 한 번 바로 실행되고, 끝날 때는 실행하지 않아요.
 
 ```typescript
 import { throttle } from 'es-toolkit/compat';

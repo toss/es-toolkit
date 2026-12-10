@@ -19,6 +19,8 @@ const throttledFunc = throttle(func, throttleMs, options);
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing-dark.svg){.dark-only}
 
+코드로는 `throttle`로 함수를 감싸고, 감싼 함수를 평소처럼 호출하면 돼요. 아래 예시에서 첫 호출은 바로 로그를 출력하고, 그 뒤 1초 안에 들어온 호출은 1초가 지났을 때 가장 최근 호출로 한 번 실행돼요. 스크롤 이벤트나 검색 요청을 줄일 때도 같은 방식으로 써요.
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -55,10 +57,12 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-`edges`로 함수가 실행되는 시점을 바꿀 수 있어요. 위와 같이 호출하면 기본값에서는 0ms, 50ms, 100ms, 300ms, 350ms에 실행돼요. `['leading']`이면 호출한 순간에만 실행돼서 0ms, 60ms, 300ms에 실행돼요. `['trailing']`이면 바로 실행하지 않고 50ms, 100ms, 350ms에 실행돼요.
+`edges`로 함수가 실행되는 시점을 바꿀 수 있어요. 위와 같이 호출하면 기본값에서는 0ms, 50ms, 100ms, 300ms, 350ms에 실행돼요. `['leading']`이면 실행한 뒤 50ms 동안 들어온 호출은 버리고, 그 뒤에 처음 들어온 호출을 바로 실행해요. 그래서 0ms, 60ms, 300ms에 실행돼요. `['trailing']`이면 바로 실행하지 않고 50ms, 100ms, 350ms에 실행돼요.
 
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges-dark.svg){.dark-only}
+
+아래 예시는 간격을 1초로 설정했어요. `leadingOnly`는 첫 호출만 바로 실행하고 이어지는 두 호출은 무시해요. `trailingOnly`는 바로 실행하지 않고, 1초가 지나면 한 번 실행해요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

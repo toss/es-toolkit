@@ -86,6 +86,8 @@ bothDebounce(); // 1초 대기
 ![대기 시간 100ms로 0, 60, 120, 180ms에 호출하면 debounce는 280ms에만 실행되고, maxWait: 150이면 150ms에도 실행돼요.](/assets/debounce-max-wait.svg){.light-only}
 ![대기 시간 100ms로 0, 60, 120, 180ms에 호출하면 debounce는 280ms에만 실행되고, maxWait: 150이면 150ms에도 실행돼요.](/assets/debounce-max-wait-dark.svg){.dark-only}
 
+아래 예시는 함수를 100ms마다 호출해요. `wait` 500ms만 설정하면 호출이 이어지는 동안 한 번도 실행되지 않지만, `maxWait`를 2000ms로 설정했기 때문에 2초마다 로그를 출력해요.
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

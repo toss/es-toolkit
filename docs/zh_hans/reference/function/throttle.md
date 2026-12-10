@@ -19,6 +19,8 @@ const throttledFunc = throttle(func, throttleMs, options);
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 在 0、50、100、300、350ms 执行。](/assets/throttle-timing.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 在 0、50、100、300、350ms 执行。](/assets/throttle-timing-dark.svg){.dark-only}
 
+在代码中,用 `throttle` 包装函数,然后像平常一样调用包装后的函数。在下面的示例中,第一次调用会立即输出日志,之后 1 秒内的调用会在 1 秒后以最近一次调用执行一次。减少滚动事件或搜索请求时也可以这样使用。
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -55,10 +57,12 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-可以通过 `edges` 改变函数执行的时机。按上面的方式调用时,默认在 0ms、50ms、100ms、300ms、350ms 执行。使用 `['leading']` 时只在调用的瞬间执行,即 0ms、60ms、300ms。使用 `['trailing']` 时不会立即执行,而是在 50ms、100ms、350ms 执行。
+可以通过 `edges` 改变函数执行的时机。按上面的方式调用时,默认在 0ms、50ms、100ms、300ms、350ms 执行。使用 `['leading']` 时,执行后 50ms 内的调用会被丢弃,之后的第一次调用会立即执行,因此在 0ms、60ms、300ms 执行。使用 `['trailing']` 时不会立即执行,而是在 50ms、100ms、350ms 执行。
 
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges-dark.svg){.dark-only}
+
+下面的示例将间隔设为 1 秒。`leadingOnly` 只立即执行第一次调用,并忽略之后的两次调用。`trailingOnly` 不会立即执行,而是在 1 秒后执行一次。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

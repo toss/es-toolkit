@@ -17,6 +17,8 @@ const debouncedFunc = debounce(func, debounceMs, options);
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce は 130、370ms に実行されます。](/assets/debounce-timing.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce は 130、370ms に実行されます。](/assets/debounce-timing-dark.svg){.dark-only}
 
+コードでは、`debounce` で関数を包み、包んだ関数を普段どおりに呼び出します。下の例では、最後の呼び出しから 1秒経つとログが出力されます。`cancel` は待っている実行を取り消し、`flush` は待っている実行をすぐに行います。
+
 ```typescript
 import { debounce } from 'es-toolkit/function';
 

@@ -86,6 +86,8 @@ bothDebounce(); // 等待 1 秒
 ![等待时间为 100ms,在 0、60、120、180ms 调用时,debounce 只在 280ms 执行,使用 maxWait: 150 时在 150ms 也会执行。](/assets/debounce-max-wait.svg){.light-only}
 ![等待时间为 100ms,在 0、60、120、180ms 调用时,debounce 只在 280ms 执行,使用 maxWait: 150 时在 150ms 也会执行。](/assets/debounce-max-wait-dark.svg){.dark-only}
 
+下面的示例每 100ms 调用一次函数。如果只设置 500ms 的 `wait`,在持续调用期间一次也不会执行,但由于 `maxWait` 设为 2000ms,每 2 秒会输出一次日志。
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

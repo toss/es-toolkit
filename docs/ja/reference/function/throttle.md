@@ -19,6 +19,8 @@ const throttledFunc = throttle(func, throttleMs, options);
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、100、300、350ms に実行されます。](/assets/throttle-timing.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、100、300、350ms に実行されます。](/assets/throttle-timing-dark.svg){.dark-only}
 
+コードでは、`throttle` で関数を包み、包んだ関数を普段どおりに呼び出します。下の例では、最初の呼び出しはすぐにログを出力し、その後 1秒以内の呼び出しは 1秒経ったときに最も新しい呼び出しで1回実行されます。スクロールイベントや検索リクエストを減らすときも同じように使います。
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -55,10 +57,12 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-`edges` で関数が実行されるタイミングを変えられます。上と同じように呼び出すと、デフォルトでは 0ms、50ms、100ms、300ms、350ms に実行されます。`['leading']` では呼び出した瞬間にだけ実行され、0ms、60ms、300ms に実行されます。`['trailing']` ではすぐには実行されず、50ms、100ms、350ms に実行されます。
+`edges` で関数が実行されるタイミングを変えられます。上と同じように呼び出すと、デフォルトでは 0ms、50ms、100ms、300ms、350ms に実行されます。`['leading']` では実行後 50ms の間の呼び出しは捨てられ、その後最初に来た呼び出しがすぐに実行されます。そのため 0ms、60ms、300ms に実行されます。`['trailing']` ではすぐには実行されず、50ms、100ms、350ms に実行されます。
 
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、100、300、350ms に、edges: ['leading'] では 0、60、300ms に、edges: ['trailing'] では 50、100、350ms に実行されます。](/assets/throttle-edges.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、100、300、350ms に、edges: ['leading'] では 0、60、300ms に、edges: ['trailing'] では 50、100、350ms に実行されます。](/assets/throttle-edges-dark.svg){.dark-only}
+
+下の例では間隔を 1秒にしています。`leadingOnly` は最初の呼び出しだけをすぐに実行し、続く2回の呼び出しは無視します。`trailingOnly` はすぐには実行せず、1秒経つと1回実行します。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

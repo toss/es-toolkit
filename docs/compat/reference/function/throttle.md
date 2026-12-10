@@ -23,10 +23,12 @@ For example, say you throttle a function with a 50 ms `wait`. If calls come from
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms.](/assets/compat-throttle-timing.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms.](/assets/compat-throttle-timing-dark.svg){.dark-only}
 
-With `leading: false`, it doesn't run right away and runs at 50, 110, and 350 ms. With `trailing: false`, it runs only right when called, at 0, 60, and 300 ms.
+With `leading: false`, it doesn't run right away and runs at 50, 110, and 350 ms. With `trailing: false`, calls within 50 ms after a run are dropped, and the first call after that runs right away, so it runs at 0, 60, and 300 ms.
 
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges-dark.svg){.dark-only}
+
+In code, wrap a function with `throttle` and pass `leading` or `trailing` in the options when needed. In the example below, `throttledLog` runs at most once per second. `throttledScroll` runs right away on a scroll event, at most once per 100 ms, and skips the run at the end.
 
 ```typescript
 import { throttle } from 'es-toolkit/compat';

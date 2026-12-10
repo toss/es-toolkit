@@ -86,6 +86,8 @@ bothDebounce(); // 1秒待機
 ![待機時間 100ms で 0、60、120、180ms に呼び出すと、debounce は 280ms にだけ実行され、maxWait: 150 では 150ms にも実行されます。](/assets/debounce-max-wait.svg){.light-only}
 ![待機時間 100ms で 0、60、120、180ms に呼び出すと、debounce は 280ms にだけ実行され、maxWait: 150 では 150ms にも実行されます。](/assets/debounce-max-wait-dark.svg){.dark-only}
 
+下の例では関数を 100ms ごとに呼び出します。`wait` 500ms だけだと呼び出しが続く間は一度も実行されませんが、`maxWait` を 2000ms にしているので 2秒ごとにログを出力します。
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

@@ -86,6 +86,8 @@ Use `maxWait` to make sure the function runs even while calls keep coming. For e
 ![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait.svg){.light-only}
 ![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait-dark.svg){.dark-only}
 
+The example below calls the function every 100 ms. With only a 500 ms `wait`, it would never run while the calls continue, but because `maxWait` is 2000 ms, it prints a log every 2 seconds.
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 

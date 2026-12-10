@@ -19,6 +19,8 @@ For example, say you throttle a function with a 50 ms interval. If calls keep co
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing.svg){.light-only}
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing-dark.svg){.dark-only}
 
+In code, wrap a function with `throttle` and call the wrapped function as usual. In the example below, the first call prints a log right away, and the calls made during the next second run once, 1 second later, with the most recent call. You can limit scroll handlers or search requests the same way.
+
 ```typescript
 import { throttle } from 'es-toolkit/function';
 
@@ -55,10 +57,12 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-Use `edges` to change when the function runs. With the same calls as above, the default runs at 0, 50, 100, 300, and 350 ms. With `['leading']`, it runs only right when called, at 0, 60, and 300 ms. With `['trailing']`, it doesn't run right away and runs at 50, 100, and 350 ms.
+Use `edges` to change when the function runs. With the same calls as above, the default runs at 0, 50, 100, 300, and 350 ms. With `['leading']`, calls within 50 ms after a run are dropped, and the first call after that runs right away, so it runs at 0, 60, and 300 ms. With `['trailing']`, it doesn't run right away and runs at 50, 100, and 350 ms.
 
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges-dark.svg){.dark-only}
+
+The example below uses a 1-second interval. `leadingOnly` runs only the first call right away and ignores the two calls that follow. `trailingOnly` doesn't run right away and runs once after 1 second.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
