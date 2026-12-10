@@ -14,10 +14,10 @@ Use `throttle` when you want to limit function calls to a specific time interval
 
 If you keep calling it, the first call runs right away, and after that the function runs at a steady pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop calling, the last call isn't dropped. It runs within `throttleMs` milliseconds, so you never miss the final value.
 
+With a 50 ms interval, the call at 0 ms runs immediately. Calls keep coming, so the function runs again at 50 and 100 ms, each time with the latest arguments. The call at 300 ms starts a new interval, and the call at 320 ms runs at 350 ms. Gray bars mark calls, green dots mark executions, and dotted lines show which call supplies the arguments.
+
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing.svg){.light-only}
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing-dark.svg){.dark-only}
-
-This example uses a 50 ms wait. Gray bars mark calls, and green dots mark executions. The dotted lines connect each execution to the call whose arguments it uses.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
@@ -55,12 +55,10 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-You can adjust the leading and trailing options.
+Use `edges` to choose when the function runs within each 50 ms interval. By default, the first call runs immediately, and the latest additional call runs at the end of the interval. With `['leading']`, only the first call runs. With `['trailing']`, the function waits until the interval ends and runs with the latest arguments. Gray bars mark calls, and green dots mark executions.
 
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges-dark.svg){.dark-only}
-
-Gray bars are the same calls as above, and green dots are executions. By default, `throttle` runs both right when called and after 50 ms. With `['leading']`, it runs only right when called, and calls during the next 50 ms are dropped. With `['trailing']`, it doesn't run right away and runs only after 50 ms.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

@@ -14,10 +14,10 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 계속 호출하면 첫 호출은 바로 실행되고, 그 뒤로는 `throttleMs` 밀리초마다 한 번씩 일정한 간격으로 실행돼요. 이때 가장 최근 호출의 인자를 써요. 호출을 멈춰도 마지막 호출은 버려지지 않고 `throttleMs` 밀리초 안에 실행되기 때문에, 마지막 값을 놓치지 않아요.
 
+실행 간격이 50ms이면 0ms에 들어온 첫 호출은 바로 실행돼요. 호출이 이어지면 50ms와 100ms에 각각 가장 최근 호출의 인자로 실행돼요. 300ms 호출은 새 구간을 시작하고, 320ms 호출은 350ms에 실행돼요. 그림에서 회색 막대는 호출, 초록 점은 실행을 나타내요. 점선은 어느 호출의 인자로 실행하는지 보여 줘요.
+
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle 함수는 0, 50, 100, 300, 350ms에 실행돼요.](/assets/throttle-timing-dark.svg){.dark-only}
-
-대기 시간이 50ms인 예시예요. 회색 막대는 호출을, 초록 점은 실행을 나타내요. 점선은 각 실행에 사용된 인자가 어느 호출에서 왔는지 보여 줘요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
@@ -55,12 +55,10 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-leading과 trailing 옵션을 조정할 수 있어요.
+`edges`로 50ms 구간 안에서 언제 실행할지 고를 수 있어요. 기본값에서는 첫 호출이 바로 실행되고, 그 구간에 후속 호출이 들어오면 마지막 호출이 구간 끝에 실행돼요. `['leading']`이면 첫 호출만 실행돼요. `['trailing']`이면 구간이 끝날 때 가장 최근 호출의 인자로 실행돼요. 그림에서 회색 막대는 호출, 초록 점은 실행을 나타내요.
 
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges-dark.svg){.dark-only}
-
-회색 막대는 위와 같은 호출, 초록 점은 실행이에요. 기본값에서는 호출한 순간에도, 50ms가 지난 뒤에도 실행돼요. `['leading']`이면 호출한 순간에만 실행되고, 그 뒤 50ms 동안 들어온 호출은 버려요. `['trailing']`이면 바로 실행하지 않고 50ms가 지난 뒤에만 실행돼요.
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

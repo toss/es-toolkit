@@ -12,10 +12,10 @@ const debouncedFunc = debounce(func, debounceMs, options);
 
 連続した呼び出しを1つにまとめたいときに `debounce` を使用してください。デバウンスされた関数は、最後の呼び出し後、指定された時間が経過してから実行されます。検索入力やウィンドウサイズ変更のような高速なイベント処理に便利です。
 
+待機時間を 50ms にすると、80ms の呼び出しは 130ms に実行されます。300ms からは新しい呼び出しのまとまりが始まり、最後の 320ms の呼び出しは 370ms に実行されます。灰色の棒は呼び出し、緑の点は実行を表します。点線は、実行時にどの呼び出しの引数が使われるかを示します。
+
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce は 130、370ms に実行されます。](/assets/debounce-timing.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce は 130、370ms に実行されます。](/assets/debounce-timing-dark.svg){.dark-only}
-
-待機時間が 50ms の例です。灰色の棒は呼び出し、緑の点は実行を表します。点線は、各実行で使われる引数がどの呼び出しのものかを示します。
 
 ```typescript
 import { debounce } from 'es-toolkit/function';
@@ -67,12 +67,10 @@ debouncedWithSignalFunction();
 controller.abort();
 ```
 
-`edges` で関数が実行されるタイミングを選べます。
+`edges` で一連の呼び出しのどの時点で実行するかを選べます。待機時間が 50ms の場合、デフォルトでは最後の呼び出しから 50ms 後に実行されます。`['leading']` では最初の呼び出しがすぐに実行されます。`['leading', 'trailing']` では最初の呼び出しがすぐに実行され、後続の呼び出しがあれば最後の呼び出しから 50ms 後に再び実行されます。灰色の棒は呼び出し、緑の点は実行を表します。
 
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce はデフォルトでは 130、370ms に、edges: ['leading'] では 0、300ms に、edges: ['leading', 'trailing'] では 0、130、300、370ms に実行されます。](/assets/debounce-edges.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、debounce はデフォルトでは 130、370ms に、edges: ['leading'] では 0、300ms に、edges: ['leading', 'trailing'] では 0、130、300、370ms に実行されます。](/assets/debounce-edges-dark.svg){.dark-only}
-
-待機時間が 50ms の例です。灰色の棒は呼び出し、緑の点は実行です。デフォルトでは、呼び出しが止まって 50ms 経過すると実行されます。`['leading']` では最初の呼び出しですぐに実行され、呼び出しが 50ms 止まるまで続く呼び出しは無視されます。`['leading', 'trailing']` では最初の呼び出しで実行され、呼び出しが止まって 50ms 経過するともう一度実行されます。
 
 #### パラメータ
 

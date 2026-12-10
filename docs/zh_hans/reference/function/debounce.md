@@ -12,10 +12,10 @@ const debouncedFunc = debounce(func, debounceMs, options);
 
 当您想要将连续调用合并为一次时,请使用 `debounce`。防抖函数会在最后一次调用后等待指定时间才执行。这对于处理快速事件(如搜索框输入或窗口调整大小)很有用。
 
+等待时间为 50ms 时,80ms 的调用会在 130ms 执行。从 300ms 开始形成新的一组调用,其中最后一次调用发生在 320ms,会在 370ms 执行。图中的灰色竖线表示调用,绿色圆点表示执行,虚线表示每次执行使用哪次调用的参数。
+
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行。](/assets/debounce-timing.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 在 130、370ms 执行。](/assets/debounce-timing-dark.svg){.dark-only}
-
-这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。虚线将每次执行连接到提供其参数的调用。
 
 ```typescript
 import { debounce } from 'es-toolkit/function';
@@ -67,12 +67,10 @@ debouncedWithSignalFunction();
 controller.abort();
 ```
 
-可以通过 `edges` 选择函数执行的时机。
+使用 `edges` 可以选择每组调用的执行时机。等待时间为 50ms 时,默认在每组最后一次调用的 50ms 后执行。使用 `['leading']` 时,每组的首次调用会立即执行。使用 `['leading', 'trailing']` 时,首次调用会立即执行,如果还有后续调用,则在最后一次调用的 50ms 后再次执行。图中的灰色竖线表示调用,绿色圆点表示执行。
 
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 默认在 130、370ms 执行,edges: ['leading'] 时在 0、300ms 执行,edges: ['leading', 'trailing'] 时在 0、130、300、370ms 执行。](/assets/debounce-edges.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,debounce 默认在 130、370ms 执行,edges: ['leading'] 时在 0、300ms 执行,edges: ['leading', 'trailing'] 时在 0、130、300、370ms 执行。](/assets/debounce-edges-dark.svg){.dark-only}
-
-这是等待时间为 50ms 的示例。灰色竖线表示调用,绿色圆点表示执行。默认情况下,调用停止 50ms 后执行。使用 `['leading']` 时在第一次调用时立即执行,并忽略之后的调用,直到调用停止 50ms。使用 `['leading', 'trailing']` 时在第一次调用时执行,调用停止 50ms 后再执行一次。
 
 #### 参数
 

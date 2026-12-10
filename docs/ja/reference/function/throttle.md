@@ -14,10 +14,10 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 呼び出し続けると、最初の呼び出しはすぐに実行され、その後は `throttleMs` ミリ秒ごとに1回、一定の間隔で実行されます。このとき、最も新しい呼び出しの引数が使われます。呼び出しをやめても最後の呼び出しは捨てられず、`throttleMs` ミリ秒以内に実行されるので、最後の値を取りこぼしません。
 
+実行間隔を 50ms にすると、0ms の最初の呼び出しはすぐに実行されます。呼び出しが続くため、50ms と 100ms にそれぞれ直近の引数で実行されます。300ms の呼び出しから次の区間が始まり、320ms の呼び出しは 350ms に実行されます。灰色の棒は呼び出し、緑の点は実行を表します。点線は、実行時にどの呼び出しの引数が使われるかを示します。
+
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、100、300、350ms に実行されます。](/assets/throttle-timing.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle は 0、50、100、300、350ms に実行されます。](/assets/throttle-timing-dark.svg){.dark-only}
-
-待機時間が 50ms の例です。灰色の棒は呼び出し、緑の点は実行を表します。点線は、各実行で使われる引数がどの呼び出しのものかを示します。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';
@@ -55,12 +55,10 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-leading と trailing オプションを調整できます。
+`edges` で 50ms の区間のどの時点で実行するかを選べます。デフォルトでは最初の呼び出しがすぐに実行され、区間内に後続の呼び出しがあれば、最後の呼び出しが区間の終わりに実行されます。`['leading']` では最初の呼び出しだけが実行されます。`['trailing']` では区間の終わりに直近の呼び出しの引数で実行されます。灰色の棒は呼び出し、緑の点は実行を表します。
 
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、100、300、350ms に、edges: ['leading'] では 0、60、300ms に、edges: ['trailing'] では 50、100、350ms に実行されます。](/assets/throttle-edges.svg){.light-only}
 ![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、100、300、350ms に、edges: ['leading'] では 0、60、300ms に、edges: ['trailing'] では 50、100、350ms に実行されます。](/assets/throttle-edges-dark.svg){.dark-only}
-
-灰色の棒は上と同じ呼び出し、緑の点は実行です。デフォルトでは、呼び出した瞬間にも、50ms 経過した後にも実行されます。`['leading']` では呼び出した瞬間にだけ実行され、その後 50ms の間の呼び出しは捨てられます。`['trailing']` ではすぐには実行されず、50ms 経過した後にだけ実行されます。
 
 ```typescript
 import { throttle } from 'es-toolkit/function';

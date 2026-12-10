@@ -12,10 +12,10 @@ const debouncedFunc = debounce(func, debounceMs, options);
 
 Use `debounce` when you want to combine consecutive calls into one. The debounced function executes after the specified time has passed since the last call. This is useful for handling rapid events like search input or window resizing.
 
+With a 50 ms wait, the call at 80 ms runs at 130 ms. The calls starting at 300 ms form a new group, so the call at 320 ms runs at 370 ms. Gray bars mark calls, green dots mark executions, and dotted lines show which call supplies the arguments.
+
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, debounce runs at 130 and 370 ms.](/assets/debounce-timing.svg){.light-only}
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, debounce runs at 130 and 370 ms.](/assets/debounce-timing-dark.svg){.dark-only}
-
-This example uses a 50 ms wait. Gray bars mark calls, and green dots mark executions. The dotted lines connect each execution to the call whose arguments it uses.
 
 ```typescript
 import { debounce } from 'es-toolkit/function';
@@ -67,12 +67,10 @@ debouncedWithSignalFunction();
 controller.abort();
 ```
 
-Use `edges` to choose when the function runs.
+Use `edges` to choose when each group of calls runs. With a 50 ms wait, the default runs 50 ms after the last call in each group. With `['leading']`, the first call in each group runs immediately. With `['leading', 'trailing']`, the first call runs immediately, and if another call follows, the last one runs after 50 ms of silence. Gray bars mark calls, and green dots mark executions.
 
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms by default, at 0 and 300 ms with edges: ['leading'], and at 0, 130, 300, and 370 ms with edges: ['leading', 'trailing'].](/assets/debounce-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, debounce runs at 130 and 370 ms by default, at 0 and 300 ms with edges: ['leading'], and at 0, 130, 300, and 370 ms with edges: ['leading', 'trailing'].](/assets/debounce-edges-dark.svg){.dark-only}
-
-This example uses a 50 ms wait. Gray bars are calls, and green dots are executions. By default, `debounce` runs 50 ms after the calls stop. With `['leading']`, it runs right on the first call and ignores the calls that follow until they stop for 50 ms. With `['leading', 'trailing']`, it runs on the first call and again 50 ms after the calls stop.
 
 #### Parameters
 

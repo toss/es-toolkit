@@ -18,10 +18,10 @@ const throttledFunc = throttle(func, wait, options);
 
 Use `throttle` when you want to limit function calls to execute at most once per specified time interval. It's useful for limiting the frequency of event handlers or API calls.
 
+In this example, `wait` is 50 ms. Set `leading: false` to skip the immediate execution or `trailing: false` to skip the execution at the end of the interval. The gap between executions can exceed `wait`, as it does between 50 and 110 ms. Gray bars mark calls, and green dots mark executions.
+
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges-dark.svg){.dark-only}
-
-This example uses a 50 ms wait. Gray bars are calls, and green dots are executions. With `leading: false`, it doesn't run right when called, and with `trailing: false`, it doesn't run after the wait. To match Lodash, the gap between executions can be longer than `wait`, as from 50 to 110 ms.
 
 ```typescript
 import { throttle } from 'es-toolkit/compat';

@@ -81,12 +81,10 @@ bothDebounce(); // 1秒待機
 // 1秒後に "実行されました" と出力(trailing)
 ```
 
-maxWait オプション:
+呼び出しが続いている間にも関数を実行したい場合は、`maxWait` を設定します。待機時間が 100ms で、0ms から 180ms まで 60ms ごとに呼び出すと、通常は 280ms に実行されます。`maxWait: 150` に設定すると、呼び出しが続いている間の 150ms にも実行されます。灰色の棒は呼び出し、緑の点は実行を表します。
 
 ![待機時間 100ms で 0、60、120、180ms に呼び出すと、debounce は 280ms にだけ実行され、maxWait: 150 では 150ms にも実行されます。](/assets/debounce-max-wait.svg){.light-only}
 ![待機時間 100ms で 0、60、120、180ms に呼び出すと、debounce は 280ms にだけ実行され、maxWait: 150 では 150ms にも実行されます。](/assets/debounce-max-wait-dark.svg){.dark-only}
-
-待機時間が 100ms の例です。灰色の棒は呼び出し、緑の点は実行です。呼び出しが 60ms ごとに続くため、`debounce` だけでは 280ms になるまで実行されません。`maxWait: 150` では 150ms より長く待たずに 150ms に実行され、呼び出しが止まった後にもう一度実行されます。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
