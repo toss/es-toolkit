@@ -18,7 +18,7 @@ const throttledFunc = throttle(func, wait, options);
 
 Use `throttle` when you want to limit function calls to execute at most once per specified time interval. It's useful for limiting the frequency of event handlers or API calls.
 
-In this example, `wait` is 50 ms. Set `leading: false` to skip the immediate execution or `trailing: false` to skip the execution at the end of the interval. The gap between executions can exceed `wait`, as it does between 50 and 110 ms. Gray bars mark calls, and green dots mark executions.
+For example, say you throttle a function with a 50 ms `wait`. If calls come from 0 to 80 ms and from 300 to 320 ms as shown below, the function runs at 0, 50, 110, 300, and 350 ms. With `leading: false`, it doesn't run right away and runs at 50, 110, and 350 ms. With `trailing: false`, it runs only right when called, at 0, 60, and 300 ms.
 
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges-dark.svg){.dark-only}

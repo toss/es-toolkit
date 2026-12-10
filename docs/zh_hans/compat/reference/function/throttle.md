@@ -18,7 +18,7 @@ const throttledFunc = throttle(func, wait, options);
 
 当您想限制函数调用在指定时间间隔内最多执行一次时,请使用 `throttle`。它对于限制事件处理程序或 API 调用的频率很有用。
 
-此示例中的 `wait` 为 50ms。设置 `leading: false` 会跳过首次调用时的立即执行,设置 `trailing: false` 会跳过区间结束时的执行。两次执行的间隔可能超过 `wait`,例如从 50ms 到 110ms。图中的灰色竖线表示调用,绿色圆点表示执行。
+例如,假设将 `wait` 设为 50ms 对函数进行 `throttle`。如下所示,在 0~80ms 和 300~320ms 持续调用时,函数会在 0ms、50ms、110ms、300ms、350ms 执行。使用 `leading: false` 时不会立即执行,而是在 50ms、110ms、350ms 执行。使用 `trailing: false` 时只在调用的瞬间执行,即 0ms、60ms、300ms。
 
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、110、300、350ms 执行,leading: false 时在 50、110、350ms 执行,trailing: false 时在 0、60、300ms 执行。](/assets/compat-throttle-edges.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、110、300、350ms 执行,leading: false 时在 50、110、350ms 执行,trailing: false 时在 0、60、300ms 执行。](/assets/compat-throttle-edges-dark.svg){.dark-only}

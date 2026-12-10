@@ -81,7 +81,7 @@ bothDebounce(); // Wait 1 second
 // Logs "Executed" after 1 second (trailing)
 ```
 
-Use `maxWait` to make the function run even when calls keep arriving. With a 100 ms wait and calls every 60 ms from 0 through 180 ms, the function normally runs at 280 ms. Set `maxWait: 150` and it also runs at 150 ms, while calls are still coming in. Gray bars mark calls, and green dots mark executions.
+Use `maxWait` to make sure the function runs even while calls keep coming. For example, with a 100 ms `wait` and a call every 60 ms from 0 to 180 ms, the function doesn't run until 280 ms, after the calls stop. With `maxWait: 150`, it also runs at 150 ms, while the calls are still coming.
 
 ![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait.svg){.light-only}
 ![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait-dark.svg){.dark-only}

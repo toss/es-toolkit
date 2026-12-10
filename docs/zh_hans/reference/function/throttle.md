@@ -14,7 +14,7 @@ const throttledFunc = throttle(func, throttleMs, options);
 
 持续调用时,第一次调用会立即执行,之后函数会以每 `throttleMs` 毫秒一次的固定间隔执行,并使用最近一次调用的参数。停止调用后,最后一次调用也不会被丢弃,而是在 `throttleMs` 毫秒内执行,因此不会漏掉最后的值。
 
-执行间隔为 50ms 时,0ms 的首次调用会立即执行。调用持续到来时,函数会在 50ms 和 100ms 使用最近一次调用的参数执行。300ms 的调用开启一个新区间,320ms 的调用会在 350ms 执行。图中的灰色竖线表示调用,绿色圆点表示执行,虚线表示每次执行使用哪次调用的参数。
+例如,假设以 50ms 的执行间隔对函数进行 `throttle`。如下所示,在 0~80ms 持续调用时,函数会在 0ms、50ms、100ms 执行。同样,在 300~320ms 持续调用时,函数会在 300ms 和 350ms 执行。
 
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 在 0、50、100、300、350ms 执行。](/assets/throttle-timing.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 在 0、50、100、300、350ms 执行。](/assets/throttle-timing-dark.svg){.dark-only}
@@ -55,7 +55,7 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-使用 `edges` 可以选择函数在 50ms 区间内的执行时机。默认情况下,首次调用会立即执行,如果区间内还有后续调用,则最后一次调用会在区间结束时执行。使用 `['leading']` 时,只有首次调用会执行。使用 `['trailing']` 时,函数会在区间结束时使用最近一次调用的参数执行。图中的灰色竖线表示调用,绿色圆点表示执行。
+可以通过 `edges` 改变函数执行的时机。按上面的方式调用时,默认在 0ms、50ms、100ms、300ms、350ms 执行。使用 `['leading']` 时只在调用的瞬间执行,即 0ms、60ms、300ms。使用 `['trailing']` 时不会立即执行,而是在 50ms、100ms、350ms 执行。
 
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges.svg){.light-only}
 ![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges-dark.svg){.dark-only}

@@ -14,7 +14,7 @@ Use `throttle` when you want to limit function calls to a specific time interval
 
 If you keep calling it, the first call runs right away, and after that the function runs at a steady pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop calling, the last call isn't dropped. It runs within `throttleMs` milliseconds, so you never miss the final value.
 
-With a 50 ms interval, the call at 0 ms runs immediately. Calls keep coming, so the function runs again at 50 and 100 ms, each time with the latest arguments. The call at 300 ms starts a new interval, and the call at 320 ms runs at 350 ms. Gray bars mark calls, green dots mark executions, and dotted lines show which call supplies the arguments.
+For example, say you throttle a function with a 50 ms interval. If calls keep coming from 0 to 80 ms as shown below, the function runs at 0, 50, and 100 ms. Likewise, if calls come from 300 to 320 ms, it runs at 300 and 350 ms.
 
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing.svg){.light-only}
 ![With a 50 ms wait and calls at 0, 20, 40, 60, 80, 300, and 320 ms, throttle runs at 0, 50, 100, 300, and 350 ms.](/assets/throttle-timing-dark.svg){.dark-only}
@@ -55,7 +55,7 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-Use `edges` to choose when the function runs within each 50 ms interval. By default, the first call runs immediately, and the latest additional call runs at the end of the interval. With `['leading']`, only the first call runs. With `['trailing']`, the function waits until the interval ends and runs with the latest arguments. Gray bars mark calls, and green dots mark executions.
+Use `edges` to change when the function runs. With the same calls as above, the default runs at 0, 50, 100, 300, and 350 ms. With `['leading']`, it runs only right when called, at 0, 60, and 300 ms. With `['trailing']`, it doesn't run right away and runs at 50, 100, and 350 ms.
 
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges-dark.svg){.dark-only}

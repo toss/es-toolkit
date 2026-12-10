@@ -18,7 +18,7 @@ const throttledFunc = throttle(func, wait, options);
 
 함수 호출을 지정된 시간 간격마다 최대 한 번만 실행되도록 제한하고 싶을 때 `throttle`을 사용하세요. 이벤트 핸들러나 API 호출 빈도를 제한할 때 유용해요.
 
-이 예시의 `wait`는 50ms예요. `leading: false`를 설정하면 첫 호출에서의 즉시 실행을 건너뛰고, `trailing: false`를 설정하면 구간이 끝날 때 실행하지 않아요. 50ms에서 110ms 사이처럼 실행 간격이 `wait`보다 길어질 수도 있어요. 그림에서 회색 막대는 호출, 초록 점은 실행을 나타내요.
+예를 들어, `wait`를 50ms로 해서 `throttle`하는 상황을 생각해 볼게요. 다음과 같이 0~80ms와 300~320ms에 호출이 이어지면 0ms, 50ms, 110ms, 300ms, 350ms에 함수가 실행돼요. `leading: false`이면 바로 실행하지 않아서 50ms, 110ms, 350ms에 실행돼요. `trailing: false`이면 호출한 순간에만 실행돼서 0ms, 60ms, 300ms에 실행돼요.
 
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 110, 300, 350ms에, leading: false일 때 50, 110, 350ms에, trailing: false일 때 0, 60, 300ms에 실행돼요.](/assets/compat-throttle-edges.svg){.light-only}
 ![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 110, 300, 350ms에, leading: false일 때 50, 110, 350ms에, trailing: false일 때 0, 60, 300ms에 실행돼요.](/assets/compat-throttle-edges-dark.svg){.dark-only}
