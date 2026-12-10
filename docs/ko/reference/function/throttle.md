@@ -57,10 +57,17 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-`edges`로 함수가 실행되는 시점을 바꿀 수 있어요. 위와 같이 호출하면 기본값에서는 0ms, 50ms, 100ms, 300ms, 350ms에 실행돼요. `['leading']`이면 실행한 뒤 50ms 동안 들어온 호출은 버리고, 그 뒤에 처음 들어온 호출을 바로 실행해요. 그래서 0ms, 60ms, 300ms에 실행돼요. `['trailing']`이면 바로 실행하지 않고 50ms, 100ms, 350ms에 실행돼요.
+`edges`로 함수가 실행되는 시점을 바꿀 수 있어요. 기본값인 `['leading', 'trailing']`에서는 위에서 본 것처럼 호출한 순간에도, 기다린 뒤에도 실행돼요.
 
-![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges.svg){.light-only}
-![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 throttle은 기본값일 때 0, 50, 100, 300, 350ms에, edges: ['leading']일 때 0, 60, 300ms에, edges: ['trailing']일 때 50, 100, 350ms에 실행돼요.](/assets/throttle-edges-dark.svg){.dark-only}
+`['leading']`이면 호출한 순간에만 실행돼서 0ms, 60ms, 300ms에 실행돼요. 0ms에 실행한 뒤 50ms까지는 기다리면서 그사이 들어온 20ms, 40ms 호출은 버려요. 기다림이 끝난 뒤 처음 들어온 새 호출이 60ms 호출이라서 이때 바로 실행돼요. 같은 이유로 80ms와 320ms 호출은 버려져서, 마지막 호출은 실행되지 않아요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['leading']인 throttle은 0, 60, 300ms에 실행돼요.](/assets/throttle-leading.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['leading']인 throttle은 0, 60, 300ms에 실행돼요.](/assets/throttle-leading-dark.svg){.dark-only}
+
+`['trailing']`이면 호출한 순간에는 실행하지 않고, 50ms를 기다린 뒤 가장 최근 호출로 실행해서 50ms, 100ms, 350ms에 실행돼요. 0ms 호출이 들어오면 50ms까지 기다렸다가 그사이 가장 최근 호출인 40ms 호출로 실행해요. 이어서 다시 기다렸다가 100ms에 80ms 호출로 실행해요. 300ms부터의 호출도 마찬가지로 350ms에 320ms 호출로 한 번 실행돼요.
+
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['trailing']인 throttle은 50, 100, 350ms에 실행돼요.](/assets/throttle-trailing.svg){.light-only}
+![대기 시간 50ms로 0, 20, 40, 60, 80, 300, 320ms에 호출하면 edges: ['trailing']인 throttle은 50, 100, 350ms에 실행돼요.](/assets/throttle-trailing-dark.svg){.dark-only}
 
 아래 예시는 간격을 1초로 설정했어요. `leadingOnly`는 첫 호출만 바로 실행하고 이어지는 두 호출은 무시해요. `trailingOnly`는 바로 실행하지 않고, 1초가 지나면 한 번 실행해요.
 

@@ -57,10 +57,17 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-`edges` で関数が実行されるタイミングを変えられます。上と同じように呼び出すと、デフォルトでは 0ms、50ms、100ms、300ms、350ms に実行されます。`['leading']` では実行後 50ms の間の呼び出しは捨てられ、その後最初に来た呼び出しがすぐに実行されます。そのため 0ms、60ms、300ms に実行されます。`['trailing']` ではすぐには実行されず、50ms、100ms、350ms に実行されます。
+`edges` で関数が実行されるタイミングを変えられます。デフォルトの `['leading', 'trailing']` では、上で見たように呼び出した瞬間にも、待った後にも実行されます。
 
-![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、100、300、350ms に、edges: ['leading'] では 0、60、300ms に、edges: ['trailing'] では 50、100、350ms に実行されます。](/assets/throttle-edges.svg){.light-only}
-![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、throttle はデフォルトでは 0、50、100、300、350ms に、edges: ['leading'] では 0、60、300ms に、edges: ['trailing'] では 50、100、350ms に実行されます。](/assets/throttle-edges-dark.svg){.dark-only}
+`['leading']` では 呼び出した瞬間にだけ実行され、0ms、60ms、300ms に実行されます。0ms に実行した後は 50ms まで待ち、その間に来た 20ms と 40ms の呼び出しは捨てられます。待ち時間が終わった後に最初に来た新しい呼び出しが 60ms の呼び出しなので、このときすぐに実行されます。同じ理由で 80ms と 320ms の呼び出しは捨てられ、最後の呼び出しは実行されません。
+
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、edges: ['leading'] の throttle は 0、60、300ms に実行されます。](/assets/throttle-leading.svg){.light-only}
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、edges: ['leading'] の throttle は 0、60、300ms に実行されます。](/assets/throttle-leading-dark.svg){.dark-only}
+
+`['trailing']` では呼び出した瞬間には実行されず、50ms 待ってから最も新しい呼び出しで実行され、50ms、100ms、350ms に実行されます。0ms の呼び出しが来ると 50ms まで待ち、その間で最も新しい 40ms の呼び出しで実行します。続けてもう一度待ち、100ms に 80ms の呼び出しで実行します。300ms からの呼び出しも同様に、350ms に 320ms の呼び出しで1回実行されます。
+
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、edges: ['trailing'] の throttle は 50、100、350ms に実行されます。](/assets/throttle-trailing.svg){.light-only}
+![待機時間 50ms で 0、20、40、60、80、300、320ms に呼び出すと、edges: ['trailing'] の throttle は 50、100、350ms に実行されます。](/assets/throttle-trailing-dark.svg){.dark-only}
 
 下の例では間隔を 1秒にしています。`leadingOnly` は最初の呼び出しだけをすぐに実行し、続く2回の呼び出しは無視します。`trailingOnly` はすぐには実行せず、1秒経つと1回実行します。
 

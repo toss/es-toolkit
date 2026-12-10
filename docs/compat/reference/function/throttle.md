@@ -23,10 +23,17 @@ For example, say you throttle a function with a 50 ms `wait`. If calls come from
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms.](/assets/compat-throttle-timing.svg){.light-only}
 ![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms.](/assets/compat-throttle-timing-dark.svg){.dark-only}
 
-With `leading: false`, it doesn't run right away and runs at 50, 110, and 350 ms. With `trailing: false`, calls within 50 ms after a run are dropped, and the first call after that runs right away, so it runs at 0, 60, and 300 ms.
+Use the `leading` and `trailing` options to change when the function runs. Both are `true` by default.
 
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges.svg){.light-only}
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 110, 300, and 350 ms by default, at 50, 110, and 350 ms with leading: false, and at 0, 60, and 300 ms with trailing: false.](/assets/compat-throttle-edges-dark.svg){.dark-only}
+With `leading: false`, it doesn't run right when called. Instead, it waits 50 ms and runs with the most recent call, at 50, 110, and 350 ms. The call at 0 ms starts a 50 ms wait, and at 50 ms the function runs with the call made at 40 ms. The next wait starts from the next call, made at 60 ms, so it runs at 110 ms with the call made at 80 ms. The calls from 300 ms run once at 350 ms with the call made at 320 ms.
+
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with leading: false runs at 50, 110, and 350 ms.](/assets/compat-throttle-leading-false.svg){.light-only}
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with leading: false runs at 50, 110, and 350 ms.](/assets/compat-throttle-leading-false-dark.svg){.dark-only}
+
+With `trailing: false`, it runs only right when called, at 0, 60, and 300 ms. After running at 0 ms, it waits until 50 ms and drops the calls made at 20 and 40 ms in the meantime. The call at 60 ms is the first new call after the wait, so it runs right away. For the same reason, the calls at 80 and 320 ms are dropped, so the last call never runs.
+
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with trailing: false runs at 0, 60, and 300 ms.](/assets/compat-throttle-trailing-false.svg){.light-only}
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with trailing: false runs at 0, 60, and 300 ms.](/assets/compat-throttle-trailing-false-dark.svg){.dark-only}
 
 In code, wrap a function with `throttle` and pass `leading` or `trailing` in the options when needed. In the example below, `throttledLog` runs at most once per second. `throttledScroll` runs right away on a scroll event, at most once per 100 ms, and skips the run at the end.
 

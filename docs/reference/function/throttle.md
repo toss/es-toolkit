@@ -57,10 +57,17 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-Use `edges` to change when the function runs. With the same calls as above, the default runs at 0, 50, 100, 300, and 350 ms. With `['leading']`, calls within 50 ms after a run are dropped, and the first call after that runs right away, so it runs at 0, 60, and 300 ms. With `['trailing']`, it doesn't run right away and runs at 50, 100, and 350 ms.
+Use `edges` to change when the function runs. The default, `['leading', 'trailing']`, runs both right when called and after the wait, as shown above.
 
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges.svg){.light-only}
-![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle runs at 0, 50, 100, 300, and 350 ms by default, at 0, 60, and 300 ms with edges: ['leading'], and at 50, 100, and 350 ms with edges: ['trailing'].](/assets/throttle-edges-dark.svg){.dark-only}
+With `['leading']`, it runs only right when called, at 0, 60, and 300 ms. After running at 0 ms, it waits until 50 ms and drops the calls made at 20 and 40 ms in the meantime. The call at 60 ms is the first new call after the wait, so it runs right away. For the same reason, the calls at 80 and 320 ms are dropped, so the last call never runs.
+
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with edges: ['leading'] runs at 0, 60, and 300 ms.](/assets/throttle-leading.svg){.light-only}
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with edges: ['leading'] runs at 0, 60, and 300 ms.](/assets/throttle-leading-dark.svg){.dark-only}
+
+With `['trailing']`, it doesn't run right when called. Instead, it waits 50 ms and runs with the most recent call, at 50, 100, and 350 ms. The call at 0 ms starts a 50 ms wait, and at 50 ms the function runs with the most recent call, made at 40 ms. Then it waits again and runs at 100 ms with the call made at 80 ms. Likewise, the calls from 300 ms run once at 350 ms with the call made at 320 ms.
+
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with edges: ['trailing'] runs at 50, 100, and 350 ms.](/assets/throttle-trailing.svg){.light-only}
+![When called at 0, 20, 40, 60, 80, 300, and 320 ms with a 50 ms wait, throttle with edges: ['trailing'] runs at 50, 100, and 350 ms.](/assets/throttle-trailing-dark.svg){.dark-only}
 
 The example below uses a 1-second interval. `leadingOnly` runs only the first call right away and ignores the two calls that follow. `trailingOnly` doesn't run right away and runs once after 1 second.
 

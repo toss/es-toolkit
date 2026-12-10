@@ -57,10 +57,17 @@ searchThrottled('hello w');
 searchThrottled('hello world');
 ```
 
-可以通过 `edges` 改变函数执行的时机。按上面的方式调用时,默认在 0ms、50ms、100ms、300ms、350ms 执行。使用 `['leading']` 时,执行后 50ms 内的调用会被丢弃,之后的第一次调用会立即执行,因此在 0ms、60ms、300ms 执行。使用 `['trailing']` 时不会立即执行,而是在 50ms、100ms、350ms 执行。
+可以通过 `edges` 改变函数执行的时机。默认值 `['leading', 'trailing']` 如上所示,在调用的瞬间和等待之后都会执行。
 
-![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges.svg){.light-only}
-![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,throttle 默认在 0、50、100、300、350ms 执行,edges: ['leading'] 时在 0、60、300ms 执行,edges: ['trailing'] 时在 50、100、350ms 执行。](/assets/throttle-edges-dark.svg){.dark-only}
+使用 `['leading']` 时只在调用的瞬间执行,即在 0ms、60ms、300ms 执行。0ms 执行后会等待到 50ms,期间到来的 20ms 和 40ms 的调用会被丢弃。等待结束后第一个新调用是 60ms 的调用,所以此时会立即执行。同样,80ms 和 320ms 的调用也会被丢弃,因此最后一次调用不会执行。
+
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,edges: ['leading'] 的 throttle 在 0、60、300ms 执行。](/assets/throttle-leading.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,edges: ['leading'] 的 throttle 在 0、60、300ms 执行。](/assets/throttle-leading-dark.svg){.dark-only}
+
+使用 `['trailing']` 时不会在调用的瞬间执行,而是等待 50ms 后以最近一次调用执行,即在 50ms、100ms、350ms 执行。0ms 的调用到来后会等待到 50ms,然后以期间最近的 40ms 的调用执行。接着再次等待,在 100ms 以 80ms 的调用执行。从 300ms 开始的调用也一样,在 350ms 以 320ms 的调用执行一次。
+
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,edges: ['trailing'] 的 throttle 在 50、100、350ms 执行。](/assets/throttle-trailing.svg){.light-only}
+![等待时间为 50ms,在 0、20、40、60、80、300、320ms 调用时,edges: ['trailing'] 的 throttle 在 50、100、350ms 执行。](/assets/throttle-trailing-dark.svg){.dark-only}
 
 下面的示例将间隔设为 1 秒。`leadingOnly` 只立即执行第一次调用,并忽略之后的两次调用。`trailingOnly` 不会立即执行,而是在 1 秒后执行一次。
 
