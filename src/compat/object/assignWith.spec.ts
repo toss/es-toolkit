@@ -20,4 +20,14 @@ describe('assignWith', () => {
     const result = assignWith(target, source);
     expect(result).toEqual({ a: 1, b: 2 });
   });
+
+  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const result: any = assignWith({}, source);
+
+    expect(Object.keys(result)).toEqual(['__proto__', 'x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(result, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
 });

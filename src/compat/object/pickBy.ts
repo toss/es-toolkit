@@ -1,4 +1,5 @@
 import { keysIn } from './keysIn.ts';
+import { setProperty } from '../../_internal/setProperty.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
 import type { ValueKeyIteratee } from '../_internal/ValueKeyIteratee.ts';
 import type { ValueKeyIterateeTypeGuard } from '../_internal/ValueKeyIterateeTypeGuard.ts';
@@ -138,7 +139,7 @@ export function pickBy<T, S extends T>(
     const value = obj[key as keyof typeof obj];
 
     if (predicate(value, key, obj)) {
-      result[key] = value;
+      setProperty(result, key, value);
     }
   }
 

@@ -9,11 +9,11 @@ describe('mapKeys bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'mapKeys');
-    expect(bundleSize).toMatchInlineSnapshot(`138`);
+    expect(bundleSize).toMatchInlineSnapshot(`260`);
   });
 
   it('es-toolkit/compat', async () => {
     const bundleSize = await getBundleSize('es-toolkit/compat', 'mapKeys');
-    expect(bundleSize).toMatchInlineSnapshot(`8157`);
+    expect(bundleSize).toMatchInlineSnapshot(`8281`);
   });
 });

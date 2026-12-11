@@ -143,4 +143,14 @@ describe('compat/pick', () => {
 
     expect(Reflect.ownKeys(result)).toEqual([]);
   });
+
+  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const picked: any = pick(source, ['x', '__proto__']);
+
+    expect(Object.keys(picked)).toEqual(['x', '__proto__']);
+    expect(Object.getPrototypeOf(picked)).toBe(Object.prototype);
+    expect(picked.isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(picked, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
 });

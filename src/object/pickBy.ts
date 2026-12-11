@@ -1,3 +1,4 @@
+import { setProperty } from '../_internal/setProperty.ts';
 import type { ObjectKeys } from '../types/ObjectKeys.ts';
 
 /**
@@ -32,7 +33,7 @@ export function pickBy<T extends Record<string, any>>(
     const value = obj[objectKey];
 
     if (shouldPick(value, key)) {
-      result[objectKey] = value;
+      setProperty(result, objectKey, value);
     }
   }
 

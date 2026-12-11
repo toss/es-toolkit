@@ -144,4 +144,24 @@ describe('omit', () => {
 
     expect(omit(object, ['a.constructor', 'a.prototype'])).toEqual({ a: { b: 3 } });
   });
+
+  it('should keep an own `__proto__` key when omitting other properties', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const actual: any = omit(source, 'x');
+
+    expect(Object.keys(actual)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+    expect(actual.isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(actual, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
+
+  it('should omit an own `__proto__` key without affecting the prototype', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const actual: any = omit(source, '__proto__');
+
+    expect(Object.keys(actual)).toEqual(['x']);
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+    expect(actual.isAdmin).toBeUndefined();
+    expect(Object.hasOwn(actual, '__proto__')).toBe(false);
+  });
 });

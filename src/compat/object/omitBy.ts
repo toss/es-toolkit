@@ -1,4 +1,5 @@
 import { keysIn } from './keysIn.ts';
+import { setProperty } from '../../_internal/setProperty.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
 import type { ValueKeyIteratee } from '../_internal/ValueKeyIteratee.ts';
 import { identity } from '../function/identity.ts';
@@ -93,7 +94,7 @@ export function omitBy<T, S extends T>(
     const value = object[key as keyof typeof object];
 
     if (!predicate(value, key, object)) {
-      result[key] = value;
+      setProperty(result, key, value);
     }
   }
 
