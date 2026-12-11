@@ -222,4 +222,10 @@ describe('has', () => {
     expect(has({ a: { '-0': 1 } }, ['a', -0])).toBe(true);
     expect(has({ 0: 'a' }, 0)).toBe(true);
   });
+
+  it(`should check empty-string keys produced by a leading or trailing dot`, () => {
+    const object = { a: { '': 1 }, '': { b: 2 } };
+    expect(has(object, 'a.')).toBe(true);
+    expect(has(object, '.b')).toBe(true);
+  });
 });
