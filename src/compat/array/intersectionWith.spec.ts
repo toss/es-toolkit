@@ -129,4 +129,21 @@ describe('intersectionWith', () => {
     const actual = func([-0, 0], [0], (a, b) => Object.is(a, b));
     expect(actual).toEqual([0]);
   });
+
+  it('should return an empty array when an argument is not an array-like object', () => {
+    expect(func('ab', ['a'], eq)).toEqual([]);
+    expect(func(['a', 'b'], 'ab', eq)).toEqual([]);
+    expect(func('abc')).toEqual([]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(func([1, 2], 1, eq)).toEqual([]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(func(1, [1, 2], eq)).toEqual([]);
+  });
+
+  it('should work with array-like objects', () => {
+    expect(func({ 0: 1, 1: 2, length: 2 }, [2], eq)).toEqual([2]);
+    expect(func([1, 2], { 0: 2, length: 1 }, eq)).toEqual([2]);
+  });
 });
