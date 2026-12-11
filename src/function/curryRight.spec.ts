@@ -17,6 +17,17 @@ describe('curryRight', () => {
     expect(curried(1)(2)(3)(4)).toEqual(expected);
   });
 
+  it('should preserve this context', () => {
+    const object = {
+      base: 10,
+      add: curryRight(function (this: { base: number }, a: number, b: number) {
+        return this.base + a + b;
+      })(1),
+    };
+
+    expect(object.add(2)).toBe(13);
+  });
+
   it('should inference type correctly', () => {
     const fn = (a: number, b: string, c: boolean) => ({ a, b, c });
     const curried = curryRight(fn);
