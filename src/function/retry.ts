@@ -143,21 +143,16 @@ export async function retry<T>(func: () => Promise<T>, _options?: number | Retry
       return await func();
     } catch (err) {
       error = err;
+    }
 
-      // Determine if we should retry based on the provided shouldRetry function
-      if (!shouldRetry(err, attempts)) {
-        throw err;
-      }
+    if (!shouldRetry(error, attempts)) {
+      throw error;
+    }
 
-      if (attempts < retries) {
-        const currentDelay = typeof delay === 'function' ? delay(attempts, error) : delay;
-        try {
-          await delayToolkit(currentDelay, { signal });
-        } catch {
-          // `delay` only rejects when the signal is aborted while waiting.
-          throw error;
-        }
-      }
+    if (attempts < retries) {
+      const currentDelay = typeof delay === 'function' ? delay(attempts, error) : delay;
+      // When the signal is aborted, the check at the top of the loop throws the last error.
+      await delayToolkit(currentDelay, { signal }).catch(() => {});
     }
   }
 
