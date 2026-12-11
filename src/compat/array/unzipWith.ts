@@ -1,6 +1,4 @@
-import { unzip as unzipToolkit } from '../../array/unzip.ts';
-import { isArray } from '../predicate/isArray.ts';
-import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
+import { unzip } from './unzip.ts';
 
 /**
  * This method is like `unzip` except that it accepts an iteratee to specify
@@ -55,11 +53,7 @@ export function unzipWith<T>(
   array: T[][] | ArrayLike<ArrayLike<T>> | null | undefined,
   iteratee?: ((...args: any[]) => unknown) | null
 ): any[] {
-  if (!isArrayLikeObject(array) || !array.length) {
-    return [];
-  }
-
-  const unzipped = isArray(array) ? unzipToolkit(array) : unzipToolkit(Array.from(array, value => Array.from(value)));
+  const unzipped = unzip(array);
 
   if (!iteratee) {
     return unzipped;
