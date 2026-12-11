@@ -210,4 +210,4 @@ function composeArgs(providedArgs: any[], partialArgs: any[]): any[] {
 }
 
 const curryRightPlaceholder: unique symbol = Symbol('curryRight.placeholder');
-curryRight.placeholder = curryRightPlaceholder;
+curryRight.placeholder = curryRightPlaceholder as typeof curryRightPlaceholder | Toolkit;

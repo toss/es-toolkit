@@ -276,4 +276,4 @@ function composeArgs(providedArgs: any[], partialArgs: any[]): any[] {
 }
 
 const curryPlaceholder: unique symbol = Symbol('curry.placeholder');
-curry.placeholder = curryPlaceholder;
+curry.placeholder = curryPlaceholder as typeof curryPlaceholder | Toolkit;

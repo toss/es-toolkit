@@ -14,12 +14,10 @@ export const toolkit: Toolkit = ((value: any) => {
 // Assign properties from compat module
 Object.assign(toolkit, compat);
 
-// Set the placeholder for partial and partialRight
+// Use `_` as the placeholder, like lodash
+toolkit.bind.placeholder = toolkit;
+toolkit.bindKey.placeholder = toolkit;
+toolkit.curry.placeholder = toolkit;
+toolkit.curryRight.placeholder = toolkit;
 toolkit.partial.placeholder = toolkit;
 toolkit.partialRight.placeholder = toolkit;
-
-// Set the placeholder for bind, bindKey, curry and curryRight
-(toolkit.bind as { placeholder: unknown }).placeholder = toolkit;
-(toolkit.bindKey as { placeholder: unknown }).placeholder = toolkit;
-(toolkit.curry as { placeholder: unknown }).placeholder = toolkit;
-(toolkit.curryRight as { placeholder: unknown }).placeholder = toolkit;
