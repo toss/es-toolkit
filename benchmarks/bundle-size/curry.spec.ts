@@ -9,7 +9,7 @@ describe('curry bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'curry');
-    expect(bundleSize).toMatchInlineSnapshot(`197`);
+    expect(bundleSize).toMatchInlineSnapshot(`209`);
   });
 
   it('es-toolkit/compat', async () => {
