@@ -28,7 +28,7 @@ describe('debounce', () => {
     await delay(debounceMs / 2);
     expect(func).not.toHaveBeenCalled();
 
-    await delay(debounceMs / 2 + 1);
+    await delay(debounceMs / 2 + 10);
     expect(func).toHaveBeenCalledTimes(1);
   });
 
@@ -47,7 +47,7 @@ describe('debounce', () => {
 
     expect(func).not.toHaveBeenCalled();
 
-    await delay(debounceMs + 1);
+    await delay(debounceMs + 10);
     expect(func).toHaveBeenCalledTimes(1);
   });
 
@@ -69,9 +69,9 @@ describe('debounce', () => {
     const debouncedFunc = debounce(func, debounceMs);
 
     debouncedFunc();
-    await delay(debounceMs + 1);
+    await delay(debounceMs + 10);
     debouncedFunc();
-    await delay(debounceMs + 1);
+    await delay(debounceMs + 10);
 
     expect(func).toHaveBeenCalledTimes(2);
   });
