@@ -46,3 +46,16 @@ maxBy([], x => x.value); // undefined
 #### 반환 값
 
 (`T | undefined`): 변환 함수가 반환한 값 중 가장 큰 값을 가진 요소예요. 배열이 비어 있다면 `undefined`를 반환해요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+const items = [{ value: 10 }, { value: 20 }, { value: 15 }];
+maxBy(items, (item, index) => item.value + index);
+// Returns: { value: 20 }
+
+// 배열 파라미터를 사용해요.
+maxBy(items, (item, _index, array) => item.value * array.length);
+// Returns: { value: 20 }
+```

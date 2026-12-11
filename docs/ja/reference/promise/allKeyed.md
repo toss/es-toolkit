@@ -7,7 +7,7 @@ Promiseのオブジェクトを並行して解決し、同じキーと解決さ�
 const { a, b } = await allKeyed({ a: doA(), b: doB() });
 ```
 
-## 使い方
+## 使用法
 
 ### `allKeyed(tasks)`
 

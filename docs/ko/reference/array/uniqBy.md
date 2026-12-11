@@ -64,3 +64,16 @@ console.log(uniqueByCategory);
 #### 반환 값
 
 (`T[]`): 변환 함수의 결과를 기준으로 중복이 제거된 새로운 배열이에요. 원본 배열에서 처음 나타나는 순서를 유지해요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+const items = [{ value: 1 }, { value: 2 }, { value: 1 }];
+uniqBy(items, (item, index) => `${item.value}-${index}`);
+// Returns: [{ value: 1 }, { value: 2 }, { value: 1 }]
+
+// 배열 파라미터를 사용해요.
+uniqBy(items, (item, _index, array) => item.value * array.length);
+// Returns: [{ value: 1 }, { value: 2 }]
+```

@@ -59,3 +59,8 @@
     font-size: 15px;
   }
 }
+
+html:not(.dark) .dark-only,
+html.dark .light-only {
+  display: none;
+}

@@ -1,4 +1,4 @@
-# shuffle(Lodash 兼容性)
+# shuffle (Lodash 兼容性)
 
 ::: warning 使用 `es-toolkit` 的 `shuffle`
 
@@ -53,8 +53,8 @@ shuffle(undefined);
 
 #### 参数
 
-- `collection` (`ArrayLike<T> | T | null | undefined`)：要打乱的数组或对象。
+- `collection` (`ArrayLike<T> | T | null | undefined`): 要打乱的数组或对象。
 
 #### 返回值
 
-(`T[]`)：返回元素被随机打乱的新数组。
+(`T[]`): 返回元素被随机打乱的新数组。

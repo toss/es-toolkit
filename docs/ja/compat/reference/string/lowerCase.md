@@ -41,7 +41,7 @@ lowerCase(undefined); // ''
 
 #### パラメータ
 
-- `str` (`string | object`,オプション): 小文字形式に変換する値です。
+- `str` (`string | object`, オプション): 小文字形式に変換する値です。
 
 #### 戻り値
 

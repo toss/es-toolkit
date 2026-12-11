@@ -36,3 +36,15 @@ takeRightWhile(['hello', 'world', 'foo', 'bar'], str => str.length <= 5);
 #### 戻り値
 
 (`T[]`): 条件関数が真を返す間、配列の最後から取得した要素を含む新しい配列です。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+takeRightWhile([10, 20, 30, 40], (x, index) => index > 1);
+// 結果: [30, 40]
+
+// 配列パラメータを使用します。
+takeRightWhile([1, 2, 3, 4], (x, index, arr) => x >= arr.length / 2);
+// 結果: [2, 3, 4]
+```

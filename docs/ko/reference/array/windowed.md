@@ -74,4 +74,4 @@ console.log(windowed(small, 5, 1, { partialWindows: true })); // [[1, 2], [2]]
 
 #### 에러
 
-- `size`나 `step`이 양의 정수가 아닌 경우 에러를 던져요.
+`size`나 `step`이 양의 정수가 아닌 경우 에러를 던져요.

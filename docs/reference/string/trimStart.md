@@ -49,6 +49,6 @@ trimStart('  __hello', ['_', ' ']); // 'hello'
 
 (`string`): Returns a new string with the specified characters removed from the start.
 
-#### Errors
+#### Throws
 
 Throws an error if `chars` is a string with a length other than 1.

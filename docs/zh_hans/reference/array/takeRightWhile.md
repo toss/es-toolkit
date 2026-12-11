@@ -36,3 +36,15 @@ takeRightWhile(['hello', 'world', 'foo', 'bar'], str => str.length <= 5);
 #### 返回值
 
 (`T[]`): 包含从数组末尾开始获取的、条件函数返回真的元素的新数组。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+takeRightWhile([10, 20, 30, 40], (x, index) => index > 1);
+// 结果: [30, 40]
+
+// 使用数组参数。
+takeRightWhile([1, 2, 3, 4], (x, index, arr) => x >= arr.length / 2);
+// 结果: [2, 3, 4]
+```

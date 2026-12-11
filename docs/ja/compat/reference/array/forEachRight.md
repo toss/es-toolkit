@@ -72,7 +72,7 @@ forEachRight([1, 2, 3, 4], value => {
 #### パラメータ
 
 - `collection` (`ArrayLike<T> | Record<any, any> | string | null | undefined`): 走査するコレクションです。配列、オブジェクト、文字列、またはnull/undefinedを指定できます。
-- `callback` (`(item: any, index: any, arr: any) => unknown`, 選択): 各要素に対して実行する関数です。`false`を返すと走査を中断します。デフォルトは`identity`関数です。
+- `callback` (`(item: any, index: any, arr: any) => unknown`, オプション): 各要素に対して実行する関数です。`false`を返すと走査を中断します。デフォルトは`identity`関数です。
 
 #### 戻り値
 

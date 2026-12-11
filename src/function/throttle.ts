@@ -1,5 +1,3 @@
-import { debounce } from './debounce.ts';
-
 export interface ThrottleOptions {
   /**
    * An optional AbortSignal to cancel the throttled function.
@@ -24,8 +22,11 @@ export interface ThrottledFunction<F extends (...args: any[]) => void> {
 
 /**
  * Creates a throttled function that only invokes the provided function at most once
- * per every `throttleMs` milliseconds. Subsequent calls to the throttled function
- * within the wait time will not trigger the execution of the original function.
+ * per every `throttleMs` milliseconds.
+ *
+ * If you keep calling it, the first call runs right away, and after that the function runs at a steady
+ * pace of once every `throttleMs` milliseconds, with the arguments of the most recent call. When you stop
+ * calling, the last call isn't dropped. It runs within `throttleMs` milliseconds.
  *
  * @template F - The type of function.
  * @param func - The function to throttle.
@@ -40,49 +41,87 @@ export interface ThrottledFunction<F extends (...args: any[]) => void> {
  * // Will log 'Function executed' immediately
  * throttledFunction();
  *
- * // Will not log anything as it is within the throttle time
+ * // Will log 'Function executed' after 1 second
  * throttledFunction();
- *
- * // After 1 second
- * setTimeout(() => {
- *   throttledFunction(); // Will log 'Function executed'
- * }, 1000);
  */
 export function throttle<F extends (...args: any[]) => void>(
   func: F,
   throttleMs: number,
   { signal, edges = ['leading', 'trailing'] }: ThrottleOptions = {}
 ): ThrottledFunction<F> {
-  let pendingAt: number | null = null;
+  const leading = edges.includes('leading');
+  const trailing = edges.includes('trailing');
 
-  const debounced = debounce(
-    function (this: any, ...args: Parameters<F>) {
-      pendingAt = Date.now();
-      func.apply(this, args);
-    },
-    throttleMs,
-    { signal, edges }
-  );
+  let pendingThis: any = undefined;
+  let pendingArgs: Parameters<F> | null = null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  const throttled = function (this: any, ...args: Parameters<F>) {
-    if (pendingAt == null) {
-      pendingAt = Date.now();
+  const openWindow = () => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
     }
 
-    if (Date.now() - pendingAt >= throttleMs) {
-      pendingAt = Date.now();
-      func.apply(this, args);
+    timeoutId = setTimeout(onWindowEnd, throttleMs);
+  };
 
-      debounced.cancel();
-      debounced.schedule();
+  const invoke = (thisArg: any, args: Parameters<F>) => {
+    openWindow();
+    func.apply(thisArg, args);
+  };
+
+  const flush = () => {
+    if (pendingArgs === null) {
       return;
     }
 
-    debounced.apply(this, args);
+    const thisArg = pendingThis;
+    const args = pendingArgs;
+
+    pendingThis = undefined;
+    pendingArgs = null;
+    invoke(thisArg, args);
   };
 
-  throttled.cancel = debounced.cancel;
-  throttled.flush = debounced.flush;
+  const onWindowEnd = () => {
+    timeoutId = null;
+    flush();
+  };
+
+  const cancel = () => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+
+    pendingThis = undefined;
+    pendingArgs = null;
+  };
+
+  const throttled = function (this: any, ...args: Parameters<F>) {
+    if (signal?.aborted) {
+      return;
+    }
+
+    if (timeoutId === null) {
+      if (leading) {
+        invoke(this, args);
+        return;
+      }
+
+      openWindow();
+    }
+
+    if (trailing) {
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      pendingThis = this;
+      pendingArgs = args;
+    }
+  };
+
+  throttled.cancel = cancel;
+  throttled.flush = flush;
+
+  signal?.addEventListener('abort', cancel, { once: true });
 
   return throttled;
 }

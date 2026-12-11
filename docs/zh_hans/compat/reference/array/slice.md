@@ -1,4 +1,4 @@
-# slice(Lodash 兼容性)
+# slice (Lodash 兼容性)
 
 ::: warning 使用 `Array.prototype.slice`
 
@@ -67,10 +67,10 @@ slice([1, 2, 3, 4, 5], -3, -1);
 
 #### 参数
 
-- `array` (`ArrayLike<T> | null | undefined`)：要切割的数组。
-- `start` (`number`，可选）：开始位置。负值从末尾计算。默认值为 `0`。
-- `end` (`number`，可选）：结束位置（不包含）。负值从末尾计算。默认值为数组的长度。
+- `array` (`ArrayLike<T> | null | undefined`): 要切割的数组。
+- `start` (`number`, 可选): 开始位置。负值从末尾计算。默认值为 `0`。
+- `end` (`number`, 可选): 结束位置（不包含）。负值从末尾计算。默认值为数组的长度。
 
 #### 返回值
 
-(`T[]`)：返回包含从 `start` 到 `end` 之前的元素的新数组。
+(`T[]`): 返回包含从 `start` 到 `end` 之前的元素的新数组。

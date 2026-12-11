@@ -12,5 +12,7 @@
  * // result will be [1, 3, 5]
  */
 export function negate<F extends (...args: any[]) => boolean>(func: F): F {
-  return ((...args: any[]) => !func(...args)) as F;
+  return function (this: unknown, ...args: any[]) {
+    return !func.apply(this, args);
+  } as F;
 }

@@ -134,9 +134,9 @@ console.log(result);
 #### パラメータ
 
 - `object` (`object`): フラット化するオブジェクトです。
-- `options` (`FlattenObjectOptions`, 選択): フラット化オプションです。
-  - `delimiter` (`string`, 選択): ネストされたキーを連結する区切り文字です。デフォルトは`'.'`です。
-  - `preserveArrays` (`boolean`, 選択): `true`の場合、配列はフラット化されず値のまま保持されます。デフォルトは`false`です。
+- `options` (`FlattenObjectOptions`, オプション): フラット化オプションです。
+  - `delimiter` (`string`, オプション): ネストされたキーを連結する区切り文字です。デフォルトは`'.'`です。
+  - `preserveArrays` (`boolean`, オプション): `true`の場合、配列はフラット化されず値のまま保持されます。デフォルトは`false`です。
 
 #### 戻り値
 

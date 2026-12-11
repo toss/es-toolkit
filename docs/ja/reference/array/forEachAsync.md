@@ -41,11 +41,11 @@ await forEachAsync(files, async file => await uploadFile(file), { concurrency: 1
 
 #### パラメータ
 
-- `array` (`readonly T[]`)：反復処理する配列です。
-- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<void>`)：各要素に対して実行する非同期関数です。
-- `options` (`ForEachAsyncOptions`, オプショナル)：並行実行を制御するオプションです。
-  - `concurrency` (`number`, オプショナル)：同時に実行できる最大操作数です。指定しない場合、すべての操作が同時に実行されます。
+- `array` (`readonly T[]`): 反復処理する配列です。
+- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<void>`): 各要素に対して実行する非同期関数です。
+- `options` (`ForEachAsyncOptions`, オプション): 並行実行を制御するオプションです。
+  - `concurrency` (`number`, オプション): 同時に実行できる最大操作数です。指定しない場合、すべての操作が同時に実行されます。
 
 #### 戻り値
 
-(`Promise<void>`)：すべての操作が完了したときに解決されるPromiseを返します。
+(`Promise<void>`): すべての操作が完了したときに解決されるPromiseを返します。

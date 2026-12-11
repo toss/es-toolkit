@@ -52,3 +52,16 @@ flatMap(arr, item => [[[item, item]]], 3);
 #### 반환 값
 
 (`Array<FlatArray<U[], D>>`): 각 요소가 변환되고 지정된 깊이까지 평탄화된 새 배열을 반환해요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+const arr = [1, 2, 3];
+flatMap(arr, (item, index) => [item + index]);
+// Returns: [1, 3, 5]
+
+// 배열 파라미터를 사용해요.
+flatMap(arr, (item, _index, array) => [item * array.length]);
+// Returns: [3, 6, 9]
+```

@@ -36,3 +36,15 @@ takeRightWhile(['hello', 'world', 'foo', 'bar'], str => str.length <= 5);
 #### 반환 값
 
 (`T[]`): 조건 함수가 참을 반환하는 동안 배열의 끝에서부터 가져온 요소들을 포함하는 새 배열이에요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+takeRightWhile([10, 20, 30, 40], (x, index) => index > 1);
+// 결과: [30, 40]
+
+// 배열 파라미터를 사용해요.
+takeRightWhile([1, 2, 3, 4], (x, index, arr) => x >= arr.length / 2);
+// 결과: [2, 3, 4]
+```

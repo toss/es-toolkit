@@ -81,7 +81,12 @@ bothDebounce(); // 等待 1 秒
 // 1 秒后输出 "执行了"(trailing)
 ```
 
-maxWait 选项:
+如果希望在持续调用期间也能执行函数,请使用 `maxWait`。例如,将 `wait` 设为 100ms,在 0~180ms 每 60ms 调用一次,函数要到调用停止后的 280ms 才会执行。设置 `maxWait: 150` 后,在调用仍在继续的 150ms 也会执行。
+
+![等待时间为 100ms,在 0、60、120、180ms 调用时,debounce 只在 280ms 执行,使用 maxWait: 150 时在 150ms 也会执行。](/assets/debounce-max-wait.svg){.light-only}
+![等待时间为 100ms,在 0、60、120、180ms 调用时,debounce 只在 280ms 执行,使用 maxWait: 150 时在 150ms 也会执行。](/assets/debounce-max-wait-dark.svg){.dark-only}
+
+下面的示例每 100ms 调用一次函数。如果只设置 500ms 的 `wait`,在持续调用期间一次也不会执行,但由于 `maxWait` 设为 2000ms,每 2 秒会输出一次日志。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
