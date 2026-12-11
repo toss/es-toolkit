@@ -51,6 +51,6 @@ export function percentile(arr: readonly number[], percentile: number): number {
     return sorted[0];
   }
 
-  const index = Math.ceil(sorted.length * (percentile / 100)) - 1;
+  const index = Math.ceil((sorted.length * percentile) / 100) - 1;
   return sorted[index];
 }

@@ -30,6 +30,12 @@ describe('percentile', () => {
     expect(percentile([1n, 2n], 50)).toBe(1n);
   });
 
+  it('returns the exact nearest rank when percentile / 100 is not representable', () => {
+    const list = Array.from({ length: 100 }, (_, i) => BigInt(i + 1));
+    expect(percentile(list, 7)).toBe(7n);
+    expect(percentile(list, 14)).toBe(14n);
+  });
+
   it('throws for a percentile below 0', () => {
     expect(() => percentile([1n], -1)).toThrowError('Expected percentile to be >= 0 but got "-1".');
   });
