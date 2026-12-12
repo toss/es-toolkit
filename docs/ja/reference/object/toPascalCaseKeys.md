@@ -1,4 +1,4 @@
-# toCamelCaseKeys
+# toPascalCaseKeys
 
 オブジェクトと配列のすべてのキーをパスカルケース表記に変換した新しいオブジェクトを返します。
 

@@ -64,3 +64,16 @@ console.log(uniqueByCategory);
 #### 返回值
 
 (`T[]`): 根据转换函数的结果去除重复项后的新数组。保持原数组中首次出现的顺序。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const items = [{ value: 1 }, { value: 2 }, { value: 1 }];
+uniqBy(items, (item, index) => `${item.value}-${index}`);
+// Returns: [{ value: 1 }, { value: 2 }, { value: 1 }]
+
+// 使用数组参数。
+uniqBy(items, (item, _index, array) => item.value * array.length);
+// Returns: [{ value: 1 }, { value: 2 }]
+```

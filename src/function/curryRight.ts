@@ -175,12 +175,17 @@ export function curryRight(func: (...args: any[]) => any): (...args: any[]) => a
   };
 }
 
-function makeCurryRight<F extends (...args: any) => any>(origin: F, argsLength: number, args: any[]) {
+function makeCurryRight<F extends (...args: any) => any>(
+  origin: F,
+  argsLength: number,
+  args: any[],
+  thisArg?: unknown
+) {
   if (args.length === argsLength) {
-    return origin(...args);
+    return origin.apply(thisArg, args);
   } else {
-    const next = function (arg: Parameters<F>[0]) {
-      return makeCurryRight(origin, argsLength, [arg, ...args]);
+    const next = function (this: unknown, arg: Parameters<F>[0]) {
+      return makeCurryRight(origin, argsLength, [arg, ...args], this);
     };
     return next;
   }

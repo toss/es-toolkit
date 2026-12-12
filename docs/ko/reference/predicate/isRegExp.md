@@ -181,15 +181,15 @@ function createFilter(patterns: unknown[]) {
 
 // 스팸 필터 예시
 const spamPatterns = [
-  /(광고|홍보)/,
+  /(ad|promo)/,
   /\d{3}-\d{4}-\d{4}/, // 전화번호 패턴
   'invalid', // RegExp가 아님, 필터에서 제외
   /\$\d+/, // 가격 패턴
 ];
 
 const spamFilter = createFilter(spamPatterns);
-console.log(spamFilter('긴급 광고입니다!')); // true
-console.log(spamFilter('안녕하세요')); // false
+console.log(spamFilter('Urgent ad!')); // true
+console.log(spamFilter('Hello')); // false
 ```
 
 정규식 플래그와 속성 활용:

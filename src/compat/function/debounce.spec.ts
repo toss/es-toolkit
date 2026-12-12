@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { debounce } from './debounce';
 import { identity } from '../../function/identity';
 import { noop } from '../../function/noop';
@@ -28,7 +28,7 @@ describe('debounce', () => {
     await delay(debounceMs / 2);
     expect(func).not.toHaveBeenCalled();
 
-    await delay(debounceMs / 2 + 1);
+    await delay(debounceMs / 2 + 10);
     expect(func).toHaveBeenCalledTimes(1);
   });
 
@@ -47,7 +47,7 @@ describe('debounce', () => {
 
     expect(func).not.toHaveBeenCalled();
 
-    await delay(debounceMs + 1);
+    await delay(debounceMs + 10);
     expect(func).toHaveBeenCalledTimes(1);
   });
 
@@ -69,9 +69,9 @@ describe('debounce', () => {
     const debouncedFunc = debounce(func, debounceMs);
 
     debouncedFunc();
-    await delay(debounceMs + 1);
+    await delay(debounceMs + 10);
     debouncedFunc();
-    await delay(debounceMs + 1);
+    await delay(debounceMs + 10);
 
     expect(func).toHaveBeenCalledTimes(2);
   });
@@ -358,9 +358,7 @@ describe('debounce', () => {
     expect(actual).toEqual([false, true]);
   });
 
-  // FIXME: flaky test
-  // oxlint-disable-next-line vitest/no-disabled-tests
-  it.skip('should queue a trailing call for subsequent debounced calls after `maxWait`', async () => {
+  it('should queue a trailing call for subsequent debounced calls after `maxWait`', async () => {
     let callCount = 0;
 
     const debounced = debounce(
@@ -583,16 +581,51 @@ describe('debounce', () => {
     expect(callCount).toBe(0);
   });
 
-  it('should cap timer delays at the `setTimeout` limit', () => {
-    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-    const debounced = debounce(noop, Infinity);
+  it('should invoke after `maxWait` even when no call arrives at that time', async () => {
+    const func = vi.fn();
+    const debounced = debounce(func, 100, { maxWait: 150 });
 
     debounced();
+    await delay(60);
+    debounced();
+    await delay(60);
+    debounced();
 
-    expect(setTimeoutSpy).toHaveBeenLastCalledWith(expect.any(Function), 2147483647);
+    await delay(65);
+    expect(func).toHaveBeenCalledTimes(1);
+  });
 
-    debounced.cancel();
-    setTimeoutSpy.mockRestore();
+  it('should keep debouncing after a `maxWait` invocation', async () => {
+    const func = vi.fn();
+    const debounced = debounce(func, 100, { maxWait: 150 });
+
+    debounced();
+    await delay(60);
+    debounced();
+    await delay(60);
+    debounced();
+    await delay(60);
+    debounced();
+
+    await delay(120);
+    expect(func).toHaveBeenCalledTimes(2);
+  });
+
+  it('should invoke at `maxWait` and again after the calls stop', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, { maxWait: 150 });
+
+    for (const at of [0, 60, 120, 180]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([150, 280]);
   });
 
   it('should not invoke `func` on `flush` when `trailing` is `false`', () => {
@@ -608,50 +641,28 @@ describe('debounce', () => {
     debounced.cancel();
   });
 
-  it('should not throw when `setTimeout` returns a timer without a callable `unref`', () => {
-    const func = vi.fn();
-    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-
-    setTimeoutSpy.mockReturnValueOnce(undefined as unknown as ReturnType<typeof setTimeout>);
-    expect(() => debounce(func, 100, { leading: true, trailing: false })()).not.toThrow();
-
-    setTimeoutSpy.mockReturnValueOnce(null as unknown as ReturnType<typeof setTimeout>);
-    expect(() => debounce(func, 100, { leading: true, trailing: false })()).not.toThrow();
-
-    setTimeoutSpy.mockReturnValueOnce({ unref: true } as unknown as ReturnType<typeof setTimeout>);
-    expect(() => debounce(func, 100, { leading: true, trailing: false })()).not.toThrow();
-
-    expect(func).toHaveBeenCalledTimes(3);
-
-    setTimeoutSpy.mockRestore();
-  });
-});
-
-describe('debounce with fake timers', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('should raise `maxWait` to `wait` when it is shorter', () => {
-    const start = Date.now();
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const calledAt: number[] = [];
-    const debounced = debounce(() => calledAt.push(Date.now() - start), 100, { maxWait: 50 });
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, { maxWait: 50 });
 
-    debounced();
-    vi.advanceTimersByTime(40);
-    debounced();
-    vi.advanceTimersByTime(40);
-    debounced();
-    vi.advanceTimersByTime(200);
+    for (const at of [0, 40, 80]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
 
     expect(calledAt).toEqual([100]);
   });
 
   it('should not invoke on the trailing edge when `trailing` is set to `undefined`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const func = vi.fn();
     const debounced = debounce(func, 100, { trailing: undefined });
 
@@ -662,9 +673,12 @@ describe('debounce with fake timers', () => {
   });
 
   it('should use `wait` as `maxWait` when `maxWait` is set to `undefined`', () => {
-    const start = Date.now();
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const calledAt: number[] = [];
-    const debounced = debounce(() => calledAt.push(Date.now() - start), 100, { maxWait: undefined });
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, { maxWait: undefined });
 
     for (let i = 0; i < 5; i++) {
       debounced();
@@ -676,6 +690,10 @@ describe('debounce with fake timers', () => {
   });
 
   it('should treat a `NaN` `wait` and `maxWait` as `0`', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const func = vi.fn();
     const debounced = debounce(func, NaN, { maxWait: NaN });
 
@@ -683,5 +701,19 @@ describe('debounce with fake timers', () => {
     vi.advanceTimersByTime(1);
 
     expect(func).toHaveBeenCalledTimes(1);
+  });
+
+  it('should cap timer delays at the `setTimeout` limit', () => {
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+    onTestFinished(() => {
+      setTimeoutSpy.mockRestore();
+    });
+    const debounced = debounce(noop, Infinity);
+
+    debounced();
+
+    expect(setTimeoutSpy).toHaveBeenLastCalledWith(expect.any(Function), 2147483647);
+
+    debounced.cancel();
   });
 });

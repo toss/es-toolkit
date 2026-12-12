@@ -11,7 +11,7 @@ Use the faster and more modern [flatMapDeep](../../../reference/array/flatMapDee
 Applies a function to each element and recursively flattens the result.
 
 ```typescript
-const result = flatMapDeep(collection, iteratee);
+const result = flatMapDeep(collection, iteratee?);
 ```
 
 ## Usage

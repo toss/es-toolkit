@@ -83,6 +83,6 @@ const result = await Promise.race([
 
 (`Promise<never>`): Returns a Promise that rejects with a `TimeoutError` after the specified time. If the `AbortSignal` is aborted first, the Promise never settles.
 
-#### Errors
+#### Throws
 
 Throws `TimeoutError` after the specified time has passed. Aborting the `AbortSignal` does not throw; it cancels the timeout so the Promise stays pending.

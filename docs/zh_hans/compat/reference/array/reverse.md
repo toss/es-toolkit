@@ -1,4 +1,4 @@
-# reverse(Lodash 兼容性)
+# reverse (Lodash 兼容性)
 
 ::: warning 使用 `Array.prototype.reverse()`
 
@@ -54,8 +54,8 @@ console.log(original); // => [3, 2, 1]（原数组被修改）
 
 #### 参数
 
-- `array` (`T[] | null | undefined`)：要反转的数组。如果是 `null` 或 `undefined`，则原样返回。
+- `array` (`T[] | null | undefined`): 要反转的数组。如果是 `null` 或 `undefined`，则原样返回。
 
 #### 返回值
 
-(`T[] | null | undefined`)：返回反转后的数组。如果输入是 `null` 或 `undefined`，则原样返回该值。
+(`T[] | null | undefined`): 返回反转后的数组。如果输入是 `null` 或 `undefined`，则原样返回该值。

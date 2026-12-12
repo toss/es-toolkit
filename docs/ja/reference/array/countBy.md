@@ -44,3 +44,17 @@ countBy(users, user => user.age);
 #### 戻り値
 
 (`Record<K, number>`): 各分類基準別に要素がいくつあるかを示すオブジェクト。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+const arr = ['a', 'b', 'c', 'd'];
+const result = countBy(arr, (item, index) => (index < 2 ? 'first' : 'rest'));
+// 戻り値: { first: 2, rest: 2 }
+
+// 配列パラメータを使用します。
+const numbers = [1, 2, 3, 4];
+const result2 = countBy(numbers, (item, index, arr) => (item < arr.length / 2 ? 'small' : 'large'));
+// 戻り値: { small: 1, large: 3 }
+```

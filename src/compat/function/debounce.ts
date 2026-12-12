@@ -1,5 +1,3 @@
-const MAX_SET_TIMEOUT_DELAY = 2147483647;
-
 interface DebounceSettings {
   /**
    * If `true`, the function will be invoked on the leading edge of the timeout.
@@ -168,167 +166,105 @@ export function debounce<F extends (...args: any[]) => any>(
   }
 
   const { leading = false } = options;
-  // Like Lodash, check whether `trailing` and `maxWait` are set, not whether they are `undefined`:
-  // `{ trailing: undefined }` turns off the trailing call, and `{ maxWait: undefined }` sets `maxWait` to `wait`.
+  // Like Lodash, check whether `trailing` is set, not whether it is `undefined`:
+  // `{ trailing: undefined }` turns off the trailing call.
   const trailing = 'trailing' in options ? Boolean(options.trailing) : true;
-  const waitMs = debounceMs || 0;
-  let maxWaitMs: number | undefined = undefined;
+  const wait = Number(debounceMs) || 0;
+  const maxWait = 'maxWait' in options ? Math.max(Number(options.maxWait) || 0, wait) : null;
 
-  if ('maxWait' in options) {
-    maxWaitMs = Math.max(options.maxWait || 0, waitMs);
-  }
+  let pendingThis: any = undefined;
+  let pendingArgs: Parameters<F> | null = null;
+  let result: ReturnType<F> | undefined = undefined;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let lastCallAt: number | null = null;
+  let lastInvokeAt = 0;
 
-  let timer: ReturnType<typeof setTimeout> | undefined = undefined;
-  let lastCalledAt: number | undefined = undefined;
-  let maxWaitStartedAt = 0;
-  const pendingCall: { thisArg: unknown; args: Parameters<F> | undefined } = { thisArg: undefined, args: undefined };
-  let lastResult: ReturnType<F> | undefined = undefined;
+  const invoke = () => {
+    const thisArg = pendingThis;
+    const args = pendingArgs as Parameters<F>;
 
-  function debounced(this: unknown, ...args: Parameters<F>): ReturnType<F> | undefined {
+    pendingThis = undefined;
+    pendingArgs = null;
+    lastInvokeAt = Date.now();
+    result = func.apply(thisArg, args);
+  };
+
+  const isInvokeDue = (now: number) =>
+    lastCallAt === null || now - lastCallAt >= wait || (maxWait !== null && now - lastInvokeAt >= maxWait);
+
+  const schedule = (ms: number) => {
+    timeoutId = setTimeout(onTimerEnd, Math.min(ms, 2147483647));
+  };
+
+  const onTimerEnd = () => {
     const now = Date.now();
-    const isDue = isInvokeDue(now);
-    const isTimerRunning = timer !== undefined;
 
-    pendingCall.thisArg = this;
-    pendingCall.args = args;
-    lastCalledAt = now;
-
-    if (isDue && !isTimerRunning) {
-      return handleLeadingEdge(now);
-    }
-
-    // Calls in a tight loop never let the timer fire, so `maxWait` is enforced here too,
-    // regardless of `leading` and `trailing` (as in Lodash).
-    if (isDue && maxWaitMs !== undefined) {
-      clearTimeout(timer);
-      startTimer(now, waitMs);
-      return invokePendingCall(now);
-    }
-
-    if (!isTimerRunning) {
-      startTimer(now, waitMs);
-    }
-
-    return lastResult;
-  }
-
-  function cancel(): void {
-    clearTimeout(timer);
-    timer = undefined;
-    lastCalledAt = undefined;
-    maxWaitStartedAt = 0;
-    clearPendingCall();
-  }
-
-  function flush(): ReturnType<F> | undefined {
-    if (timer === undefined) {
-      return lastResult;
-    }
-
-    // Like Lodash, the timer set before the flush keeps running.
-    // Clearing it would change when the next `maxWait` invocation happens.
-    return handleTrailingEdge(Date.now());
-  }
-
-  function onTimerExpired(dueAt: number): void {
-    const now = Date.now();
-    // Node.js timers can fire about 1ms before `Date.now()` reaches `dueAt`.
-    const checkedAt = Math.max(now, dueAt);
-
-    if (isInvokeDue(checkedAt)) {
-      handleTrailingEdge(now);
+    if (isInvokeDue(now)) {
+      flush();
       return;
     }
 
-    startTimer(now, getRemainingWaitMs(checkedAt));
-  }
+    const untilWait = wait - (now - (lastCallAt as number));
+    schedule(maxWait === null ? untilWait : Math.min(untilWait, maxWait - (now - lastInvokeAt)));
+  };
 
-  function isInvokeDue(time: number): boolean {
-    if (lastCalledAt === undefined) {
-      return true;
+  const cancel = () => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
     }
 
-    const msSinceLastCall = time - lastCalledAt;
-    const isWaitOver = msSinceLastCall >= waitMs;
-    const hasClockMovedBackward = msSinceLastCall < 0;
-    const isMaxWaitOver = maxWaitMs !== undefined && time - maxWaitStartedAt >= maxWaitMs;
+    pendingThis = undefined;
+    pendingArgs = null;
+    lastCallAt = null;
+    lastInvokeAt = 0;
+  };
 
-    return isWaitOver || hasClockMovedBackward || isMaxWaitOver;
-  }
-
-  function getRemainingWaitMs(time: number): number {
-    const msUntilWaitEnds = waitMs - (time - (lastCalledAt as number));
-
-    if (maxWaitMs === undefined) {
-      return msUntilWaitEnds;
+  // Like Lodash, `flush` leaves the running timer in place.
+  const flush = () => {
+    if (timeoutId === null) {
+      return result;
     }
 
-    const msUntilMaxWaitEnds = maxWaitMs - (time - maxWaitStartedAt);
+    timeoutId = null;
 
-    return Math.min(msUntilWaitEnds, msUntilMaxWaitEnds);
-  }
-
-  function handleLeadingEdge(now: number): ReturnType<F> | undefined {
-    maxWaitStartedAt = now;
-    startTimer(now, waitMs);
-
-    if (leading) {
-      return invokePendingCall(now);
+    if (trailing && pendingArgs !== null) {
+      invoke();
+    } else {
+      pendingThis = undefined;
+      pendingArgs = null;
     }
 
-    return lastResult;
-  }
-
-  function handleTrailingEdge(now: number): ReturnType<F> | undefined {
-    const hasPendingCall = pendingCall.args !== undefined;
-
-    timer = undefined;
-
-    if (trailing && hasPendingCall) {
-      return invokePendingCall(now);
-    }
-
-    clearPendingCall();
-    return lastResult;
-  }
-
-  function invokePendingCall(now: number): ReturnType<F> {
-    const thisArg = pendingCall.thisArg;
-    const args = pendingCall.args as Parameters<F>;
-
-    clearPendingCall();
-    maxWaitStartedAt = now;
-
-    const result: ReturnType<F> = func.apply(thisArg, args);
-
-    lastResult = result;
     return result;
-  }
+  };
 
-  function clearPendingCall(): void {
-    pendingCall.thisArg = undefined;
-    pendingCall.args = undefined;
-  }
+  const debounced = function (this: any, ...args: Parameters<F>) {
+    const now = Date.now();
+    const isDue = isInvokeDue(now);
 
-  function startTimer(now: number, delayMs: number): void {
-    const cappedDelayMs = Math.min(delayMs, MAX_SET_TIMEOUT_DELAY);
-    const dueAt = now + cappedDelayMs;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    pendingThis = this;
+    pendingArgs = args;
+    lastCallAt = now;
 
-    timer = setTimeout(() => onTimerExpired(dueAt), cappedDelayMs);
+    if (isDue && timeoutId === null) {
+      lastInvokeAt = now;
+      schedule(wait);
 
-    // Without a trailing call the timer only tracks time, so it should not keep Node.js running.
-    const timerHandle: unknown = timer;
-
-    if (
-      !trailing &&
-      typeof timerHandle === 'object' &&
-      timerHandle !== null &&
-      'unref' in timerHandle &&
-      typeof timerHandle.unref === 'function'
-    ) {
-      timerHandle.unref();
+      if (leading) {
+        invoke();
+      }
+    } else if (isDue && maxWait !== null) {
+      // A synchronous loop never lets the timer run, so `maxWait` is enforced here.
+      clearTimeout(timeoutId as ReturnType<typeof setTimeout>);
+      schedule(wait);
+      invoke();
+    } else if (timeoutId === null) {
+      schedule(wait);
     }
-  }
+
+    return result;
+  };
 
   debounced.cancel = cancel;
   debounced.flush = flush;

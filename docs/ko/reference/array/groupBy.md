@@ -59,3 +59,17 @@ const byParity = groupBy(numbers, num => (num % 2 === 0 ? 'even' : 'odd'));
 #### 반환 값
 
 (`Record<K, T[]>`): 키에 따라 요소들이 그룹화된 객체를 반환해요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+const items = ['a', 'b', 'c', 'd'];
+const result = groupBy(items, (item, index) => (index % 2 === 0 ? 'even' : 'odd'));
+// 결과: { even: ['a', 'c'], odd: ['b', 'd'] }
+
+// 배열 파라미터를 사용해요.
+const numbers = [1, 2, 3, 4];
+const result2 = groupBy(numbers, (item, index, arr) => (item < arr.length / 2 ? 'small' : 'large'));
+// 결과: { small: [1], large: [2, 3, 4] }
+```

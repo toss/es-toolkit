@@ -70,12 +70,12 @@ const config = reduce(settings, (acc, value, key) => ({ ...acc, [key]: value }),
 
 - `map` (`Map<K, V>`): 要归约的Map。
 - `callback` (`(accumulator: A, value: V, key: K, map: Map<K, V>) => A`): 处理每个条目并更新累加器的函数。
-- `initialValue` (`A`,可选): 累加器的初始值。如果未提供,则使用Map中的第一个值。
+- `initialValue` (`A`, 可选): 累加器的初始值。如果未提供,则使用Map中的第一个值。
 
 #### 返回值
 
 (`A`): 最终累积的值。
 
-#### 抛出
+#### 错误
 
 (`TypeError`): 如果Map为空且未提供初始值。
