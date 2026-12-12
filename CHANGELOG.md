@@ -1,5 +1,207 @@
 # es-toolkit Changelog
 
+## Version v1.54.0
+
+Released on December 11th, 2026.
+
+- Fixed `retry` to stop waiting for the delay when the signal is aborted. ([#2223],
+  [#2256])
+- Fixed `isJSONValue` to return `false` for `NaN` and `Infinity`. ([#2241])
+- Fixed `reduce` in `es-toolkit/map` and `es-toolkit/set` to treat a `null` or
+  `undefined` initial value as a real accumulator. ([#2196])
+- Improved the performance of `camelCase`, `kebabCase`, `snakeCase`, and `merge`.
+  ([#2233], [#2197])
+
+The following change results that v1.53.2 produced, so review them if you relied on
+the previous behavior.
+
+- `throttle` now runs once at the end of each window during continuous calls, instead
+  of running late or dropping calls. `flush` now opens a new window from that point.
+  ([#2247])
+- `round` now rounds a number as the decimal it is written as, so `round(1.005, 2)`
+  returns `1.01` instead of `1`. ([#2248])
+- `before`, `after`, `negate`, `curry`, and `curryRight` now call the function with
+  the caller's `this`. ([#2246], [#2251], [#2253])
+
+The following bring `es-toolkit/compat` closer to Lodash. Behavior for the affected
+edge cases now matches Lodash, so results may differ if you relied on the previous output.
+
+- Fixed `compat/debounce` and `compat/throttle` to match Lodash's timing for
+  `maxWait`, `flush`, and trailing calls. ([#2201], [#2247], [#2257])
+- Fixed `compat/bind`, `compat/bindKey`, `compat/curry`, and `compat/curryRight` to
+  accept `_` as the placeholder. ([#2230], [#2254])
+- Fixed `compat/capitalize` to lowercase the string before capitalizing it. ([#2199])
+- Fixed `compat/truncate` to treat an explicit `undefined` length as `0`. ([#2205])
+- Fixed `compat/keysIn` and `compat/defaults` to handle inherited keys like Lodash.
+  ([#2203])
+- Fixed `compat/rest` to treat a negative or `NaN` start as `0`. ([#2200])
+- Fixed `compat/invoke` to return `undefined` when an intermediate path is missing.
+  ([#2217])
+- Fixed `compat/matchesProperty` to not match `undefined` against a defined value.
+  ([#2220])
+- Exported the `MemoizedFunction`, `MapCache`, and `MapCacheConstructor` types from
+  `es-toolkit/compat`. ([#2194])
+
+- Added timing diagrams to the `debounce` and `throttle` documentation. ([#2250])
+- Aligned the reference documentation across the four languages, and added a lint
+  that checks translations against the English pages. ([#2235], [#2240], [#2245])
+- Switched benchmarks to run with mitata on plain Node.js. ([#2202], [#2204])
+
+We sincerely thank @arba-octo, @Archibald1948, @D-Sketon, @dayongkr, @g4lb, @h00ns,
+@itisrmk, @KooYS, @ljjunh, @raon0211, and @taham8875 for their contributions. We
+appreciate your great efforts!
+
+[#2194]: https://github.com/toss/es-toolkit/pull/2194
+[#2196]: https://github.com/toss/es-toolkit/pull/2196
+[#2197]: https://github.com/toss/es-toolkit/pull/2197
+[#2199]: https://github.com/toss/es-toolkit/pull/2199
+[#2200]: https://github.com/toss/es-toolkit/pull/2200
+[#2201]: https://github.com/toss/es-toolkit/pull/2201
+[#2202]: https://github.com/toss/es-toolkit/pull/2202
+[#2203]: https://github.com/toss/es-toolkit/pull/2203
+[#2204]: https://github.com/toss/es-toolkit/pull/2204
+[#2205]: https://github.com/toss/es-toolkit/pull/2205
+[#2217]: https://github.com/toss/es-toolkit/pull/2217
+[#2220]: https://github.com/toss/es-toolkit/pull/2220
+[#2223]: https://github.com/toss/es-toolkit/pull/2223
+[#2230]: https://github.com/toss/es-toolkit/pull/2230
+[#2233]: https://github.com/toss/es-toolkit/pull/2233
+[#2235]: https://github.com/toss/es-toolkit/pull/2235
+[#2240]: https://github.com/toss/es-toolkit/pull/2240
+[#2241]: https://github.com/toss/es-toolkit/pull/2241
+[#2245]: https://github.com/toss/es-toolkit/pull/2245
+[#2246]: https://github.com/toss/es-toolkit/pull/2246
+[#2247]: https://github.com/toss/es-toolkit/pull/2247
+[#2248]: https://github.com/toss/es-toolkit/pull/2248
+[#2250]: https://github.com/toss/es-toolkit/pull/2250
+[#2251]: https://github.com/toss/es-toolkit/pull/2251
+[#2253]: https://github.com/toss/es-toolkit/pull/2253
+[#2254]: https://github.com/toss/es-toolkit/pull/2254
+[#2256]: https://github.com/toss/es-toolkit/pull/2256
+[#2257]: https://github.com/toss/es-toolkit/pull/2257
+
+## Version v1.53.2
+
+Released on November 6th, 2026.
+
+- Added support for per-function imports like `es-toolkit/array/chunk`. ([#2173](https://github.com/toss/es-toolkit/pull/2173))
+- Fixed `reduceAsync` to preserve explicitly provided `null` and `undefined` initial values. ([#2176](https://github.com/toss/es-toolkit/pull/2176))
+- Fixed circular dependency warnings in bundlers when importing `orderBy` or `sortBy`. ([#2187](https://github.com/toss/es-toolkit/pull/2187))
+- Fixed `truncate` in `es-toolkit/compat` to preserve separator boundaries, matching Lodash's behavior. ([#2180](https://github.com/toss/es-toolkit/pull/2180))
+- Fixed `isError` in `es-toolkit/compat` to return `true` for `DOMException` and error-like objects, matching Lodash's behavior. ([#2188](https://github.com/toss/es-toolkit/pull/2188))
+- Fixed incorrect example outputs in the documentation for `random`, `keysIn`, `setWith`, and `curryRight`. ([#2183](https://github.com/toss/es-toolkit/pull/2183))
+- Replaced Prettier and ESLint with oxfmt and oxlint, and forbade circular imports. ([#2185](https://github.com/toss/es-toolkit/pull/2185), [#2189](https://github.com/toss/es-toolkit/pull/2189), [#2190](https://github.com/toss/es-toolkit/pull/2190))
+- Enhanced the dist and browser compatibility checks to verify the packed tarball and only exported functions. ([#2182](https://github.com/toss/es-toolkit/pull/2182), [#2192](https://github.com/toss/es-toolkit/pull/2192))
+
+We sincerely thank @D-Sketon, @frogscooper, @MycroCosmo, @raon0211, @subotac, and @ys0v9 for their contributions. We appreciate your great efforts!
+
+## Version v1.53.1
+
+Released on October 31st, 2026.
+
+This release includes security fixes for `es-toolkit/compat`, and we recommend upgrading.
+The fixes match Lodash, so results may differ if you relied on the previous behavior.
+
+- Fixed `compat/template` to reject `variable` values and `imports` keys that are not
+  plain parameter names, and to replace all whitespace in `sourceURL`, preventing code injection.
+- Fixed `compat/defaultsDeep` to ignore `__proto__` keys, preventing prototype pollution.
+- Fixed `compat/unset`, `compat/omit`, and `compat/pullAt` to stop when `__proto__`,
+  `constructor`, or `prototype` appears before the last path key, preventing the deletion
+  of built-in prototype properties.
+
+The following are other fixes in this release.
+
+- Fixed `clone` to preserve the offset and length of a `DataView`. ([#2166])
+- Fixed `split` to keep surrogate pairs and combining marks together for an empty separator. ([#2171])
+- Fixed `withTimeout` to clear its timer after the operation completes. ([#2170])
+- Fixed `compat/pickBy` to not treat objects with a numeric length as array-like. ([#2165])
+- Fixed `compat/findLast` and `compat/some` to not treat `length` as an element of
+  array-likes. ([#2168])
+
+We sincerely thank @arba-octo, @dayongkr, @frogscooper, and @KooYS for their contributions.
+We appreciate your great efforts!
+
+## Version v1.53.0
+
+Released on October 24th, 2026.
+
+- Added `serialize` to `es-toolkit/util`, and `hash` in the new `es-toolkit/util/hash`
+  entrypoint. ([#2067], [#2154])
+- Added `Queue` to `es-toolkit/util`. ([#2150], [#2153])
+- Added `stringify` to `es-toolkit/query-string`. ([#2121])
+- Added `sentenceCase`. ([#2079])
+- Added `lerp` and `inverseLerp`. ([#2078])
+- Added the `DistributiveOmit` type. ([#2142])
+- `es-toolkit/compat` now runs on Node.js 6 and ES2015 environments without
+  transpilation or polyfills. ([#2097], [#2161])
+
+- Fixed `deepFreeze` to freeze symbol and non-enumerable properties. ([#2143])
+- Fixed `Semaphore` to keep `release` fast when many tasks are waiting. ([#2149])
+- Fixed `DeepPartial` and `DeepReadonly` to preserve branded primitive types. ([#2074])
+- Fixed the `Merge` type to keep the input type when merging a type with itself or a
+  narrower type, and to use the source type when a defined source replaces a nullable
+  or primitive value. ([#2148], [#2155])
+- Fixed the `fp` `intersectionBy` to match each mapped value at most once in lazy
+  pipes. ([#2146])
+
+The following change results or types that v1.52.0 produced, so review them if you
+relied on the previous behavior.
+
+- `dedent` now leaves interpolated values out of the indentation calculation ([#2099]),
+  and throws a `TypeError` for a malformed template literal, like `String.dedent` ([#2100]).
+- `deburr` now keeps letters of non-Latin scripts as they are. ([#2124])
+- `orderBy` and `sortBy` now sort `NaN` in a consistent position. ([#2133])
+- `once` now calls the function with the caller's `this`. ([#2069])
+- `findKey` and `mapKeys` now type keys like `Object.keys`, so numeric keys are
+  strings. ([#2077], [#2156])
+- The `fp` `head`, `last`, `maxBy`, and `minBy` now always return `T | undefined`.
+  ([#2113])
+
+The following bring `es-toolkit/compat` closer to Lodash. Behavior for the affected
+edge cases now matches Lodash, so results may differ if you relied on the previous output.
+
+- Fixed `compat/add`, `compat/subtract`, `compat/multiply`, and `compat/divide` to
+  match Lodash on `null` operands. ([#2056])
+- Fixed `compat/ceil`, `compat/floor`, and `compat/round` to coerce arguments like
+  Lodash. ([#2064])
+- Fixed `compat/toString` to read sparse array holes as `undefined`. ([#2091])
+- Fixed `compat/dropWhile`, `compat/dropRightWhile`, and `compat/some` to normalize
+  the predicate. ([#2072])
+- Fixed `compat/countBy` to return a plain object. ([#2090])
+- Fixed `compat/pull`, `compat/pullAll`, `compat/pullAllBy`, and `compat/remove` to
+  handle nullish inputs. ([#2095])
+- Fixed `compat/xorBy` and `compat/xorWith` to ignore the iteratee and comparator for
+  a single array. ([#2098])
+- Fixed `compat/reduce` and `compat/reduceRight` to resolve the iteratee like Lodash,
+  and `compat/forEach`, `compat/forEachRight`, `compat/forIn`, `compat/forInRight`,
+  `compat/forOwn`, and `compat/forOwnRight` to treat a non-function iteratee as
+  `identity`. ([#2101], [#2158])
+- Fixed `compat/words` to match titlecase letters, emoji sequences, and non-ASCII
+  numerals and symbols, and to keep combining marks attached to their letter.
+  ([#2102], [#2103], [#2110])
+- Fixed `compat/unionWith` to pass comparator arguments in Lodash's order. ([#2114])
+- Fixed `compat/groupBy`, `compat/maxBy`, and `compat/minBy` to call the iteratee
+  with only the element. ([#2122])
+- Fixed `compat/deburr` to only deburr Latin letters. ([#2123])
+- Fixed `compat/truncate` to escape a string `separator`. ([#2130])
+- Fixed `compat/cloneDeep` and `compat/cloneDeepWith` to keep errors uncloned, and
+  `compat/isMatch` and `compat/matches` to compare errors like Lodash. ([#2159])
+- Fixed `compat/startCase` to only uppercase the first letter of each word. ([#2160])
+- Exported the `PropertyPath` type from `es-toolkit/compat`. ([#2145])
+
+- Reduced the CommonJS bundle size of `compat/every` and `compat/findLastIndex`. ([#2162])
+- Fixed documentation examples whose results did not match the code. ([#2071],
+  [#2109], [#2132], [#2136], [#2138])
+- Listed the iterator docs under the es-toolkit and fp tabs. ([#2137])
+- Clarified which compat behavior fixes the contributing guide accepts. ([#2107],
+  [#2108], [#2125])
+
+We sincerely thank @arba-octo, @Archibald1948, @cyclomati, @D-Sketon, @dayongkr,
+@HyoYoonNam, @jaideeppyne, @jeonghoon11, @jeynes-log, @JonghwanWon, @mariazuheros,
+@MFA-G, @minseonkkim, @minsoo-web, @Patrick-SCH03, @poketopa, @raon0211, @ssi02014,
+@TalhaHunter101, and @Tnalxmsk for their contributions. We appreciate your great
+efforts!
+
 ## Version v1.52.0
 
 Released on August 28th, 2026.

@@ -96,6 +96,10 @@ export function forIn<T>(
     return object;
   }
 
+  if (typeof iteratee !== 'function') {
+    iteratee = identity;
+  }
+
   for (const key in object) {
     const result = iteratee(object[key as keyof T], key, object);
 

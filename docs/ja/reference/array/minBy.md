@@ -46,3 +46,16 @@ minBy([], x => x.value); // undefined
 #### 戻り値
 
 (`T | undefined`): 変換関数が返した値の中で最も小さな値を持つ要素です。配列が空の場合は `undefined` を返します。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+const items = [{ value: 10 }, { value: 20 }, { value: 15 }];
+minBy(items, (item, index) => item.value + index);
+// Returns: { value: 10 }
+
+// 配列パラメータを使用します。
+minBy(items, (item, _index, array) => item.value * array.length);
+// Returns: { value: 10 }
+```

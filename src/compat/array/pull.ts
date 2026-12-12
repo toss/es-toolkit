@@ -1,4 +1,4 @@
-import { pull as pullToolkit } from '../../array/pull.ts';
+import { basePull } from '../_internal/basePull.ts';
 
 /**
  * Removes all provided values from array using SameValueZero for equality comparisons.
@@ -55,5 +55,9 @@ export function pull<L extends ArrayLike<any>>(array: L extends readonly any[] ?
  * console.log(numbers); // [1, 3, 5]
  */
 export function pull<T>(arr: T[], ...valuesToRemove: readonly unknown[]): T[] {
-  return pullToolkit(arr, valuesToRemove);
+  if (arr?.length == null) {
+    return arr;
+  }
+
+  return basePull(arr, valuesToRemove);
 }

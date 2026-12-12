@@ -96,6 +96,10 @@ export function forInRight<T>(
     return object;
   }
 
+  if (typeof iteratee !== 'function') {
+    iteratee = identity;
+  }
+
   const keys: string[] = [];
 
   for (const key in object) {

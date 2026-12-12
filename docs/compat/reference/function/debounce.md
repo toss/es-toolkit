@@ -81,7 +81,12 @@ bothDebounce(); // Wait 1 second
 // Logs "Executed" after 1 second (trailing)
 ```
 
-maxWait option:
+Use `maxWait` to make sure the function runs even while calls keep coming. For example, with a 100 ms `wait` and a call every 60 ms from 0 to 180 ms, the function doesn't run until 280 ms, after the calls stop. With `maxWait: 150`, it also runs at 150 ms, while the calls are still coming.
+
+![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait.svg){.light-only}
+![When called at 0, 60, 120, and 180 ms with a 100 ms wait, debounce runs only at 280 ms, and with maxWait: 150 it also runs at 150 ms.](/assets/debounce-max-wait-dark.svg){.dark-only}
+
+The example below calls the function every 100 ms. With only a 500 ms `wait`, it would never run while the calls continue, but because `maxWait` is 2000 ms, it prints a log every 2 seconds.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';

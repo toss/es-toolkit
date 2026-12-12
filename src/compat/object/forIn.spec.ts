@@ -36,4 +36,33 @@ describe('forIn', () => {
 
     expect(obj).toEqual({ a: 3, b: 2 });
   });
+  it('should resolve a non-function `iteratee` like lodash instead of throwing', () => {
+    const object = { a: { a: 1 }, b: { a: 2 } };
+
+    // @ts-expect-error - lodash accepts a nullish iteratee
+    expect(forIn(object, null)).toBe(object);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forIn(object, 'a')).toBe(object);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forIn(object, { a: 1 })).toBe(object);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forIn(object, ['a', 1])).toBe(object);
+  });
+
+  it('should treat a non-function `iteratee` as `identity`', () => {
+    let visited = 0;
+    const object: Record<string, unknown> = { x: false };
+    Object.defineProperty(object, 'y', {
+      enumerable: true,
+      get() {
+        visited++;
+        return true;
+      },
+    });
+
+    // @ts-expect-error - a non-function iteratee falls back to identity
+    forIn(object, 'a');
+
+    expect(visited).toBe(0);
+  });
 });

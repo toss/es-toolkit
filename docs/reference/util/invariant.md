@@ -61,6 +61,6 @@ It is particularly useful for validating code assumptions during development or 
 
 (`void`): Returns nothing if the condition is true.
 
-#### Errors
+#### Throws
 
 Throws the provided message or error object if the condition evaluates to false.

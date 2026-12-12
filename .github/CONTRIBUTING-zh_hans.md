@@ -65,7 +65,10 @@ es-toolkit 提供的所有函数应比替代库提供的函数性能更高或相
 
 以此方式，我们不提供复杂的选项或充分利用重载等来支持边缘情况，我们的目标是为最常见的 85% 的用例提供最简单的接口和实现。
 
-我们认识到实现相同功能有多种方法。如果性能差异小于 10%，请遵循我们的编码风格指南：
+我们认识到实现相同功能有多种方法。在它们之间做选择时，我们按以下方式决定：
+
+- 如果性能差异小于 10%，始终以下面的编码风格指南为准。
+- 即使性能差异达到 10% 或以上，更快的实现也不会被自动接受。我们会权衡性能提升与实现的现代程度和可读性，逐案决定。
 
 <details>
 <summary>
@@ -99,6 +102,33 @@ export function keyBy<T, K extends PropertyKey>(arr: readonly T[], getKeyFromIte
 我们倾向于使用 JavaScript 内置函数、方法或操作符，如 `Array.isArray()`、`typeof value === 'string'` 和 `Number.isNaN()`。避免使用来自 `es-toolkit` 或其他库的自定义函数，如 `isArray()`、`isString()` 或 `isNaN()`。
 
 这有助于保持代码更简洁，消除不必要的函数调用，并减少函数间的耦合。
+
+</details>
+
+<details>
+<summary>
+3. 不要在迭代之间复用可变状态。
+</summary>
+
+在使用值的地方创建它，而不是预先分配一次再在循环中反复覆盖。读者不应该需要追踪一个变量随时间如何变化。
+
+```typescript
+// 避免
+const args = Array(arrs.length + 1);
+for (let i = 0; i < maxIndex; i++) {
+  for (let j = 0; j < arrs.length; j++) {
+    args[j] = arrs[j][i];
+  }
+  args[arrs.length] = i;
+  result[i] = combine(...args);
+}
+
+// 推荐
+for (let i = 0; i < maxIndex; i++) {
+  const elements = arrs.map(arr => arr[i]);
+  result[i] = combine(...elements, i);
+}
+```
 
 </details>
 
@@ -157,6 +187,8 @@ const result2 = sample(arr); // 同样应推断为 `number`
 > 我们不关心您提交历史中的提交数量或风格，因为我们会对每个 PR 进行压缩合并到主分支。<br/>
 > 请以您觉得舒适的任何风格自由提交。
 
+请不要在拉取请求中修改 `CHANGELOG.md`。维护者会在每次发布时更新它。
+
 ### 4.1 我们接受哪些改动
 
 合并进来的代码，在这个库存续期间都要持续维护，而等待审查的拉取请求也已经排了很长的队。因此我们把接受的改动范围划得比较窄，也希望提前告诉你，而不是等你做完之后才发现。
@@ -179,11 +211,20 @@ discussion 被接受之后，请在拉取请求中一并提供实现、测试、
 
 我们这样要求，是因为仅靠读代码无法分辨真正的提速和只是看起来更快的改动。现代 JavaScript 引擎的优化方式很难预测，写得更紧凑的代码，实测下来常常持平甚至更慢。如果只说变快了却没有数据，我们无从核实，只能关闭。
 
+基准测试结果是必要的，但并不充分。正如 [1.3 简洁性](#13-简洁性) 中所述，我们还会权衡性能提升与实现的现代程度和可读性。
+
 我们的基准测试使用 [Vitest 的基准测试功能](https://vitest.dev/api/#bench)，代码集中在[基准测试目录](https://github.com/toss/es-toolkit/tree/main/benchmarks)。
 
 #### 修复与 Lodash 不一致的行为
 
-**欢迎。** 这针对的是 `es-toolkit/compat`。与 Lodash 行为完全一致正是 compat 存在的意义——一旦返回值不同，正在迁移的项目就会以很难排查的方式出问题。
+我们欢迎针对 Lodash 自身类型所允许的输入的修复。`es-toolkit/compat` 与 Lodash 行为完全一致非常重要——一旦返回值不同，正在迁移的项目就会以很难排查的方式出问题。
+
+不过，Lodash 也支持一些遗留行为，例如在字符串位置传入 `null` 或数字这类无效输入。每一项这样的行为都会给频繁执行的代码增加分支，而对应的调用在有类型的项目里根本写不出来。因此，只有满足以下至少一条时，我们才接受修复这类差异：
+
+1. **该调用能在 TypeScript `strict` 模式下通过 `@types/lodash` 的编译。** 请以 `import { fn } from 'lodash'` 的形式编写复现代码，并用 `tsc` 检查。如果类型拒绝了这个调用，这个差异就不在范围内。
+2. **真实代码里存在这样的调用。** 请链接到 GitHub 公开仓库中传入这类输入的文件 permalink。它必须是其他人在使用的项目：不能是你为了展示 bug 而创建的仓库，不能是 fork，也不能是 Lodash 自己的测试代码——测试只说明 Lodash 如何运行，并不说明有人如何使用它。
+
+如果两条都不满足，即使修复本身是正确的，我们也会关闭这个拉取请求。
 
 请用代码展示差异，而不是用文字描述：对于同一个输入，Lodash 返回什么，现在的 `es-toolkit/compat` 又返回什么。同时补上一个在改动前会失败、改动后会通过的测试，这样行为就不会再次跑偏。如果你改动的函数位于热点路径，请一并附上基准测试结果——compat 的修复往往会给频繁执行的代码增加分支。
 
@@ -290,3 +331,9 @@ import { {函数名} } from 'es-toolkit/{category}';
 - 使用通俗易懂的词语（例如使用 "长度相同的数组" 而不是 "均匀的数组"）。
 - 使用 JavaScript 中更常见的术语（例如使用 "数组或对象" 而不是 "集合"）。
 - 在非英文版本中，将英文术语展开为自然的本地表达（例如使用 "判断为真的值" 而不是 "truthy"）。
+
+### 5.4 翻译
+
+英文文档是基准。翻译文档要与英文文档保持相同的标题、除注释和字符串以外的代码，以及参数、返回值、错误各项的名称和类型。标题、标题后缀和 `optional`（`선택`、`オプション`、`可选`）使用 [`docs/.markdownlint/terms.mjs`](../docs/.markdownlint/terms.mjs) 中的术语。
+
+运行 `yarn lint:docs` 检查翻译。`yarn lint:docs:fix` 会修正术语、标题和参数类型，其余问题需要手动修改。在 VS Code 中，[markdownlint 扩展](https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint) 会显示同样的错误。

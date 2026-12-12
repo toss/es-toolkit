@@ -91,6 +91,10 @@ export function forOwnRight<T>(
     return object;
   }
 
+  if (typeof iteratee !== 'function') {
+    iteratee = identity;
+  }
+
   const iterable = Object(object);
   const keys = keysToolkit(object);
 

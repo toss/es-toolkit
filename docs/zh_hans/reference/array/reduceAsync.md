@@ -12,6 +12,8 @@ const result = await reduceAsync(array, reducer, initialValue);
 
 当需要通过顺序处理每个元素将数组归约为单个值时，使用 `reduceAsync`。归约函数从左到右顺序应用于每个元素，将一个调用的累积结果传递给下一个调用。
 
+如果不传入初始值，则使用数组的第一个元素作为初始值，并从第二个元素开始应用归约函数。也可以使用 `null` 或 `undefined` 作为初始值。
+
 ```typescript
 import { reduceAsync } from 'es-toolkit/array';
 
@@ -38,13 +40,13 @@ const userMap = await reduceAsync(
 
 #### 参数
 
-- `array` (`readonly T[]`)：要归约的数组。
-- `reducer` (`(accumulator: U, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<U>`)：处理每个元素的异步函数。它接收累积值和当前值，并返回新的累积值。
-- `initialValue` (`U`)：累加器的初始值。
+- `array` (`readonly T[]`): 要归约的数组。
+- `reducer` (`(accumulator: U, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<U>`): 处理每个元素的异步函数。它接收累积值和当前值，并返回新的累积值。
+- `initialValue` (`U`): 累加器的初始值。
 
 #### 返回值
 
-(`Promise<U>`)：一个解析为最终累积值的 Promise。
+(`Promise<U>`): 一个解析为最终累积值的 Promise。
 
 ---
 
@@ -70,9 +72,9 @@ const result = await reduceAsync(emptyArray, async (acc, n) => acc + n);
 
 #### 参数
 
-- `array` (`readonly T[]`)：要归约的数组。
-- `reducer` (`(accumulator: T, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<T>`)：处理每个元素的异步函数。它接收累积值和当前值，并返回新的累积值。
+- `array` (`readonly T[]`): 要归约的数组。
+- `reducer` (`(accumulator: T, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<T>`): 处理每个元素的异步函数。它接收累积值和当前值，并返回新的累积值。
 
 #### 返回值
 
-(`Promise<T | undefined>`)：一个解析为最终累积值的 Promise。如果数组为空，则返回 `undefined`。
+(`Promise<T | undefined>`): 一个解析为最终累积值的 Promise。如果数组为空，则返回 `undefined`。

@@ -177,4 +177,34 @@ describe('forEachRight', () => {
 
     expect(result).toBe(array);
   });
+  it('should resolve a non-function `iteratee` like lodash instead of throwing', () => {
+    const array = [{ a: 1 }, { a: 2 }];
+
+    // @ts-expect-error - lodash accepts a nullish iteratee
+    expect(forEachRight(array, null)).toBe(array);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forEachRight(array, 'a')).toBe(array);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forEachRight(array, { a: 1 })).toBe(array);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forEachRight(array, ['a', 1])).toBe(array);
+  });
+
+  it('should treat a non-function `iteratee` as `identity`', () => {
+    let visited = 0;
+    const array: unknown[] = [];
+    Object.defineProperty(array, 0, {
+      enumerable: true,
+      get() {
+        visited++;
+        return true;
+      },
+    });
+    array[1] = false;
+
+    // @ts-expect-error - a non-function iteratee falls back to identity
+    forEachRight(array, 'a');
+
+    expect(visited).toBe(0);
+  });
 });

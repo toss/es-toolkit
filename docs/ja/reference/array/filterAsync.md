@@ -39,11 +39,11 @@ const items = await filterAsync(largeArray, async item => await validateItem(ite
 
 #### パラメータ
 
-- `array` (`readonly T[]`)：フィルタリングする配列です。
-- `predicate` (`(item: T, index: number, array: readonly T[]) => Promise<boolean>`)：各要素をテストする非同期関数です。真と評価される値を返すと、その要素が結果に含まれます。
-- `options` (`FilterAsyncOptions`, オプショナル)：並行実行を制御するオプションです。
-  - `concurrency` (`number`, オプショナル)：同時に実行できる最大操作数です。指定しない場合、すべての操作が同時に実行されます。
+- `array` (`readonly T[]`): フィルタリングする配列です。
+- `predicate` (`(item: T, index: number, array: readonly T[]) => Promise<boolean>`): 各要素をテストする非同期関数です。真と評価される値を返すと、その要素が結果に含まれます。
+- `options` (`FilterAsyncOptions`, オプション): 並行実行を制御するオプションです。
+  - `concurrency` (`number`, オプション): 同時に実行できる最大操作数です。指定しない場合、すべての操作が同時に実行されます。
 
 #### 戻り値
 
-(`Promise<T[]>`)：条件関数が真と評価される値を返した要素のみを含む新しい配列のPromiseを返します。
+(`Promise<T[]>`): 条件関数が真と評価される値を返した要素のみを含む新しい配列のPromiseを返します。

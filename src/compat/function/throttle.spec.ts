@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { throttle } from './throttle';
 import { identity } from '../../function/identity';
 import { noop } from '../../function/noop';
@@ -384,5 +384,92 @@ describe('throttle', () => {
 
     await delay(64);
     expect(callCount).toBe(2);
+  });
+
+  it('should match Lodash timing for the calls in the issue #1611', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 50);
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      throttled();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 50, 110, 300, 350]);
+  });
+
+  it('should match Lodash timing for the calls in the issue #1611 with `leading: false`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 50, { leading: false });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      throttled();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([50, 110, 350]);
+  });
+
+  it('should match Lodash timing for the calls in the issue #1611 with `trailing: false`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 50, { trailing: false });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      throttled();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 60, 300]);
+  });
+
+  it('should not restart the window when called inside it', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 16);
+
+    throttled();
+    vi.advanceTimersByTime(5);
+    throttled();
+    vi.advanceTimersByTime(100);
+
+    expect(calledAt).toEqual([0, 16]);
+  });
+
+  it('should start a new window when `flush` invokes the waiting call', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calls: string[] = [];
+    const throttled = throttle((value: string) => calls.push(`${Date.now()} ${value}`), 50);
+
+    throttled('a');
+    vi.advanceTimersByTime(10);
+    throttled('b');
+    vi.advanceTimersByTime(10);
+    throttled.flush();
+    vi.advanceTimersByTime(10);
+    throttled('c');
+    vi.advanceTimersByTime(1000);
+
+    expect(calls).toEqual(['0 a', '20 b', '70 c']);
   });
 });

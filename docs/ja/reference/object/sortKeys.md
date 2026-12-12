@@ -6,7 +6,7 @@
 const sorted = sortKeys(object);
 ```
 
-## 使い方
+## 使用法
 
 ### `sortKeys(object, compareKeys?)`
 

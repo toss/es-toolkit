@@ -16,7 +16,7 @@ const result = flatMapDepth(collection, iteratee?, depth?);
 
 ## Usage
 
-### `flatMapDepth(collection, iteratee, depth)`
+### `flatMapDepth(collection, iteratee?, depth?)`
 
 Transforms each element of an array or object with the given function, then flattens the result to the specified depth and returns a new array. Useful when you want to flatten nested array structures only to a desired depth.
 

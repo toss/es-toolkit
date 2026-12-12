@@ -3,7 +3,7 @@
 Set의 각 요소에 대해 제공된 함수를 한 번씩 실행해요.
 
 ```typescript
-forEach(set, callbackfn);
+forEach(set, callback);
 ```
 
 ::: info
@@ -14,7 +14,7 @@ forEach(set, callbackfn);
 
 ## 사용법
 
-### `forEach(set, callbackfn)`
+### `forEach(set, callback)`
 
 Set의 각 요소에 대해 함수를 실행하고 싶을 때 `forEach`를 사용하세요. 콜백 함수는 값을 두 번 (Map.forEach와의 일관성을 위해), 그리고 Set 자체를 인자로 받아요. 로깅, 외부 상태 업데이트, 또는 각 요소에 대한 작업 수행과 같은 부수 효과에 유용해요.
 
@@ -85,7 +85,7 @@ forEach(users, user => {
 #### 파라미터
 
 - `set` (`Set<T>`): 순회할 Set이에요.
-- `callbackfn` (`(value: T, value2: T, set: Set<T>) => void`): 각 요소에 대해 실행할 함수예요.
+- `callback` (`(value: T, value2: T, set: Set<T>) => void`): 각 요소에 대해 실행할 함수예요.
 
 #### 반환 값
 

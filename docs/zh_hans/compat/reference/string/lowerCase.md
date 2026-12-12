@@ -41,7 +41,7 @@ lowerCase(undefined); // ''
 
 #### 参数
 
-- `str` (`string | object`,可选): 要转换为小写格式的值。
+- `str` (`string | object`, 可选): 要转换为小写格式的值。
 
 #### 返回值
 

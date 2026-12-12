@@ -6,7 +6,7 @@ Gets the elements at specified indices from an array and returns a new array.
 const result = at(arr, indices);
 ```
 
-## Reference
+## Usage
 
 ### `at(arr, indices)`
 

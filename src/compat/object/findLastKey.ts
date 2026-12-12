@@ -1,4 +1,4 @@
-import { ObjectIteratee } from '../_internal/ObjectIteratee.ts';
+import type { ObjectIteratee } from '../_internal/ObjectIteratee.ts';
 import { identity } from '../function/identity.ts';
 import { isObject } from '../predicate/isObject.ts';
 import { iteratee as createIteratee } from '../util/iteratee.ts';
@@ -24,5 +24,13 @@ export function findLastKey<T>(obj: T | null | undefined, predicate?: ObjectIter
 
   const keys = Object.keys(obj);
 
-  return keys.findLast(key => iteratee(obj[key as keyof T], key, obj));
+  for (let i = keys.length - 1; i >= 0; i--) {
+    const key = keys[i];
+
+    if (iteratee(obj[key as keyof T], key, obj)) {
+      return key;
+    }
+  }
+
+  return undefined;
 }

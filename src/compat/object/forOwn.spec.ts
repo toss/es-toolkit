@@ -102,6 +102,36 @@ describe('forOwn', () => {
 
     expect(getOwnEnumerableStringKeys(a)).toEqual(['0', '1', '2', '3']);
   });
+
+  it('should resolve a non-function `iteratee` like lodash instead of throwing', () => {
+    const object = { a: { a: 1 }, b: { a: 2 } };
+
+    // @ts-expect-error - lodash accepts a nullish iteratee
+    expect(forOwn(object, null)).toBe(object);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forOwn(object, 'a')).toBe(object);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forOwn(object, { a: 1 })).toBe(object);
+    // @ts-expect-error - lodash accepts iteratee shorthands
+    expect(forOwn(object, ['a', 1])).toBe(object);
+  });
+
+  it('should treat a non-function `iteratee` as `identity`', () => {
+    let visited = 0;
+    const object: Record<string, unknown> = { x: false };
+    Object.defineProperty(object, 'y', {
+      enumerable: true,
+      get() {
+        visited++;
+        return true;
+      },
+    });
+
+    // @ts-expect-error - a non-function iteratee falls back to identity
+    forOwn(object, 'a');
+
+    expect(visited).toBe(0);
+  });
 });
 
 function getOwnEnumerableStringKeys(object: object) {

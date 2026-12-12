@@ -1,4 +1,4 @@
-# size(Lodash 互換性)
+# size (Lodash 互換性)
 
 ::: warning `.length` プロパティを使用してください
 
@@ -66,4 +66,4 @@ size([]); // 0
 
 #### 戻り値
 
-(`number`)：コレクションのサイズを返します。`null` や `undefined` の場合は 0 を返します。
+(`number`): コレクションのサイズを返します。`null` や `undefined` の場合は 0 を返します。

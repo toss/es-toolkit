@@ -61,6 +61,6 @@ const nameList = reduce(uniqueNames, (acc, name) => [...acc, name.toUpperCase()]
 
 (`A`): 最終的に蓄積された値を返します。
 
-#### 例外
+#### エラー
 
 (`TypeError`): Setが空で初期値が提供されない場合にスローされます。

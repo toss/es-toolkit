@@ -41,7 +41,7 @@ kebabCase(undefined); // ''
 
 #### パラメータ
 
-- `str` (`string | object`,オプション): ケバブケースに変換する値です。
+- `str` (`string | object`, オプション): ケバブケースに変換する値です。
 
 #### 戻り値
 

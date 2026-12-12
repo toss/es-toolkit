@@ -44,3 +44,17 @@ countBy(users, user => user.age);
 #### 返回值
 
 (`Record<K, number>`): 表示每个分类标准下有多少个元素的对象。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const arr = ['a', 'b', 'c', 'd'];
+const result = countBy(arr, (item, index) => (index < 2 ? 'first' : 'rest'));
+// 返回: { first: 2, rest: 2 }
+
+// 使用数组参数。
+const numbers = [1, 2, 3, 4];
+const result2 = countBy(numbers, (item, index, arr) => (item < arr.length / 2 ? 'small' : 'large'));
+// 返回: { small: 1, large: 3 }
+```

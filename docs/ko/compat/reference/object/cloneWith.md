@@ -90,7 +90,7 @@ const cloned = cloneWith(obj, value => {
 #### 파라미터
 
 - `value` (`T`): 복사할 값이에요.
-- `customizer` (`function`, 선택적): 복사 방식을 결정하는 함수예요. `(value: any) => any` 형태예요.
+- `customizer` (`function`, 선택): 복사 방식을 결정하는 함수예요. `(value: any) => any` 형태예요.
 
 #### 반환 값
 

@@ -51,6 +51,6 @@ trim('  __hello__  ', ['_', ' ']); // 'hello'
 
 (`string`): Returns a new string with the specified characters removed from the beginning and end.
 
-#### Errors
+#### Throws
 
 Throws an error if `chars` is a string with a length other than 1.

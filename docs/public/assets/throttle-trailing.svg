@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="187" viewBox="0 0 640 187" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">
+  <text x="0" y="29" fill="#3c3c43">fn()</text>
+  <line x1="208.0" y1="8" x2="208.0" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="226.2" y1="8" x2="226.2" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="244.4" y1="8" x2="244.4" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="262.6" y1="8" x2="262.6" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="280.8" y1="8" x2="280.8" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="481.0" y1="8" x2="481.0" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="499.2" y1="8" x2="499.2" y2="36" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <text x="0" y="115" fill="#3c3c43">edges: [&#39;trailing&#39;]</text>
+  <line x1="208.0" y1="108" x2="572.0" y2="108" stroke="#8e8e93" stroke-width="1" stroke-opacity="0.5"/>
+  <line x1="244.4" y1="42" x2="253.5" y2="72" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="253.5" y="92" fill="#3c3c43" text-anchor="middle">50</text>
+  <circle cx="253.5" cy="108" r="7" fill="#18794e"/>
+  <line x1="280.8" y1="42" x2="299.0" y2="72" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="299.0" y="92" fill="#3c3c43" text-anchor="middle">100</text>
+  <circle cx="299.0" cy="108" r="7" fill="#18794e"/>
+  <line x1="499.2" y1="42" x2="526.5" y2="72" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="526.5" y="92" fill="#3c3c43" text-anchor="middle">350</text>
+  <circle cx="526.5" cy="108" r="7" fill="#18794e"/>
+  <line x1="208.0" y1="151" x2="572.0" y2="151" stroke="#67676c" stroke-width="1"/>
+  <line x1="208.0" y1="151" x2="208.0" y2="157" stroke="#67676c" stroke-width="1"/>
+  <text x="208.0" y="179" fill="#67676c" text-anchor="middle">0</text>
+  <line x1="299.0" y1="151" x2="299.0" y2="157" stroke="#67676c" stroke-width="1"/>
+  <text x="299.0" y="179" fill="#67676c" text-anchor="middle">100</text>
+  <line x1="390.0" y1="151" x2="390.0" y2="157" stroke="#67676c" stroke-width="1"/>
+  <text x="390.0" y="179" fill="#67676c" text-anchor="middle">200</text>
+  <line x1="481.0" y1="151" x2="481.0" y2="157" stroke="#67676c" stroke-width="1"/>
+  <text x="481.0" y="179" fill="#67676c" text-anchor="middle">300</text>
+  <line x1="572.0" y1="151" x2="572.0" y2="157" stroke="#67676c" stroke-width="1"/>
+  <text x="572.0" y="179" fill="#67676c" text-anchor="middle">400</text>
+  <text x="598.0" y="179" fill="#67676c">ms</text>
+</svg>
