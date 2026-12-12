@@ -502,4 +502,20 @@ describe('throttle', () => {
 
     expect(calledAt).toEqual([0]);
   });
+
+  it('should use the default options when `options` is `null`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 100, null as any);
+
+    throttled();
+    vi.advanceTimersByTime(50);
+    throttled();
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([0, 100]);
+  });
 });

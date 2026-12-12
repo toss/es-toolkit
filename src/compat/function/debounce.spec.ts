@@ -689,6 +689,20 @@ describe('debounce', () => {
     expect(calledAt).toEqual([100, 200, 300]);
   });
 
+  it('should use the default options when `options` is `null`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, null as any);
+
+    debounced();
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([100]);
+  });
+
   it('should treat a `NaN` `wait` and `maxWait` as `0`', () => {
     vi.useFakeTimers();
     onTestFinished(() => {

@@ -123,7 +123,7 @@ export function throttle<F extends (...args: any[]) => any>(
   throttleMs = 0,
   options: ThrottleSettings = {}
 ): DebouncedFunc<F> {
-  if (typeof options !== 'object') {
+  if (typeof options !== 'object' || options === null) {
     options = {};
   }
 

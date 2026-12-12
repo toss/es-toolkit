@@ -161,7 +161,7 @@ export function debounce<F extends (...args: any[]) => any>(
   debounceMs = 0,
   options: DebounceSettings = {}
 ): DebouncedFunc<F> {
-  if (typeof options !== 'object') {
+  if (typeof options !== 'object' || options === null) {
     options = {};
   }
 
