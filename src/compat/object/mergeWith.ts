@@ -216,8 +216,7 @@ export function mergeWith(object: any, ...otherArgs: any[]): any;
  *     return objValue.concat(srcValue);
  *   }
  * });
- *
- * expect(result).toEqual({ a: [1, 3], b: [2, 4] });
+ * // => { a: [1, 3], b: [2, 4] }
  *
  * @example
  * // Without a customizer, every argument after the target is merged as a source.

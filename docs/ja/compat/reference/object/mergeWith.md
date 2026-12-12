@@ -100,7 +100,7 @@ const merged = mergeWith({}, { a: 1 }, { b: 2 }, { c: 3 });
 
 - `object` (`any`): マージ先となるターゲットオブジェクトです。このオブジェクトは変更されます。
 - `...sources` (`any[]`): マージするソースオブジェクトです。
-- `customizer` (`MergeWithCustomizer`, 省略可能): 値の割り当てをカスタマイズする関数です。形式: `(objValue, srcValue, key, object, source, stack) => any`。最後の引数が関数でない場合、別のソースオブジェクトとして扱われます。
+- `customizer` (`MergeWithCustomizer`, オプション): 値の割り当てをカスタマイズする関数です。形式: `(objValue, srcValue, key, object, source, stack) => any`。最後の引数が関数でない場合、別のソースオブジェクトとして扱われます。
 
 #### 戻り値
 

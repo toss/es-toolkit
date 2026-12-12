@@ -33,7 +33,6 @@
     "promise:promise/timeout#1": "references undefined placeholder function (doWork)",
     "promise:promise/withTimeout#1": "references undefined placeholder function (keepWaitingButton)",
     "object:object/mergeWith#1": "uses testing pseudo-API (expect)",
-    "compat:compat/object/mergeWith#6": "uses testing pseudo-API (expect)",
     "string:string/words#0": "references internal constant (CASE_SPLIT_PATTERN)",
     "function:function/retry#0": "references undefined placeholder function (fetchData)",
     "function:function/retry#1": "references undefined placeholder function (fetchData)",
