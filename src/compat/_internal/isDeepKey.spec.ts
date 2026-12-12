@@ -7,6 +7,8 @@ describe('isDeepKey function', () => {
     expect(isDeepKey('a[b]')).toBe(true);
     expect(isDeepKey('a.b.c')).toBe(true);
     expect(isDeepKey('a[b][c]')).toBe(true);
+    expect(isDeepKey('a.')).toBe(true);
+    expect(isDeepKey('.a')).toBe(true);
   });
 
   it('returns false for non-deep keys', () => {
@@ -16,8 +18,6 @@ describe('isDeepKey function', () => {
   });
 
   it('returns false for invalid deep key patterns', () => {
-    expect(isDeepKey('a.')).toBe(false);
-    expect(isDeepKey('.a')).toBe(false);
     expect(isDeepKey('a[b')).toBe(false);
     expect(isDeepKey('a]b]')).toBe(false);
     expect(isDeepKey('a][b')).toBe(false);

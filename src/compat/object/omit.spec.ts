@@ -144,4 +144,9 @@ describe('omit', () => {
 
     expect(omit(object, ['a.constructor', 'a.prototype'])).toEqual({ a: { b: 3 } });
   });
+
+  it('should omit empty-string keys produced by a leading or trailing dot', () => {
+    const object = { a: { '': 1, b: 2 }, '': { c: 3, d: 4 } };
+    expect(omit(object, ['a.', '.c'])).toEqual({ a: { b: 2 }, '': { d: 4 } });
+  });
 });

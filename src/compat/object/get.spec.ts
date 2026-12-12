@@ -169,4 +169,11 @@ describe('get', () => {
   it('should read empty-string keys produced by consecutive dots', () => {
     expect(get({ a: { '': { b: 1 } } }, 'a..b')).toBe(1);
   });
+
+  it('should read empty-string keys produced by a leading or trailing dot', () => {
+    const object = { a: { '': 1 }, '': { b: 2 } };
+    expect(get(object, 'a.')).toBe(1);
+    expect(get(object, '.b')).toBe(2);
+    expect(get({ 'a.': 3 }, 'a.')).toBe(3);
+  });
 });

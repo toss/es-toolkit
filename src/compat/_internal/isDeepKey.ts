@@ -17,8 +17,8 @@ const regexIsDeepProp = /\.|(\[(?:[^[\]]*|(["'])(?:(?!\2)[^\\]|\\.)*?\2)\])/;
  * isDeepKey(123) // false
  * isDeepKey('a.b.c') // true
  * isDeepKey('a[b][c]') // true
- * isDeepKey('a.') // false
- * isDeepKey('.a') // false
+ * isDeepKey('a.') // true
+ * isDeepKey('.a') // true
  * isDeepKey('a[b') // false
  * isDeepKey('a]b]') // false
  * isDeepKey('a][b') // false
@@ -33,7 +33,7 @@ export function isDeepKey(key: PropertyKey): boolean {
       return false;
     }
     case 'string': {
-      if (key === '' || key.startsWith('.') || key.endsWith('.')) {
+      if (key === '') {
         return false;
       }
 
