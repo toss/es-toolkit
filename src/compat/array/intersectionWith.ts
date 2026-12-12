@@ -3,6 +3,7 @@ import { intersectionWith as intersectionWithToolkit } from '../../array/interse
 import { uniq as uniqToolkit } from '../../array/uniq.ts';
 import { uniqWith } from '../../array/uniqWith.ts';
 import { toArray } from '../_internal/toArray.ts';
+import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
 import { eq } from '../util/eq.ts';
 
 /**
@@ -107,7 +108,7 @@ export function intersectionWith<T>(
  * // result is [{id: 2}]
  */
 export function intersectionWith<T>(firstArr: ArrayLike<T> | null | undefined, ...otherArrs: any[]): T[] {
-  if (firstArr == null) {
+  if (!isArrayLikeObject(firstArr)) {
     return [];
   }
 
@@ -126,7 +127,7 @@ export function intersectionWith<T>(firstArr: ArrayLike<T> | null | undefined, .
   for (let i = 0; i < otherArrs.length; ++i) {
     const otherArr = otherArrs[i] as ArrayLike<T>;
 
-    if (otherArr == null) {
+    if (!isArrayLikeObject(otherArr)) {
       return [];
     }
 

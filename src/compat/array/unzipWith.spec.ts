@@ -82,4 +82,30 @@ describe('unzipWith', () => {
     expect(unzipWith(null)).toEqual([]);
     expect(unzipWith(undefined)).toEqual([]);
   });
+
+  it('should ignore groups that are not array-like objects', () => {
+    const sum = (...values: number[]) => values.reduce((acc, value) => acc + value, 0);
+
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith([[1, 2], 3], sum)).toEqual([1, 2]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith([[1, 2], null], sum)).toEqual([1, 2]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith([[1, 2], undefined], sum)).toEqual([1, 2]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith([[1, 2], 'ab'], sum)).toEqual([1, 2]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith(['a', 'b'], sum)).toEqual([]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith([[1, 2], 3])).toEqual([[1], [2]]);
+    // eslint-disable-next-line
+    // @ts-ignore
+    expect(unzipWith({ length: 2 }, sum)).toEqual([]);
+  });
 });
