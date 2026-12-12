@@ -127,7 +127,6 @@ export function throttle<F extends (...args: any[]) => any>(
     options = {};
   }
 
-  // Like Lodash, `{ leading: undefined }` or `{ trailing: undefined }` turns that call off.
   const leading = 'leading' in options ? Boolean(options.leading) : true;
   const trailing = 'trailing' in options ? Boolean(options.trailing) : true;
 

@@ -166,8 +166,6 @@ export function debounce<F extends (...args: any[]) => any>(
   }
 
   const { leading = false } = options;
-  // Like Lodash, check whether `trailing` is set, not whether it is `undefined`:
-  // `{ trailing: undefined }` turns off the trailing call.
   const trailing = 'trailing' in options ? Boolean(options.trailing) : true;
   const wait = Number(debounceMs) || 0;
   const maxWait = 'maxWait' in options ? Math.max(Number(options.maxWait) || 0, wait) : null;
