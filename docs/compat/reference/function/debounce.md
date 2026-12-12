@@ -20,21 +20,23 @@ const debouncedFunction = debounce(func, wait, options);
 
 Use `debounce` when you want to delay function invocation. It's useful for preventing excessive calls in search inputs, scroll events, button clicks, etc.
 
+Wrap a function with `debounce` and call the wrapped function as usual. In the example below, the function is called three times within 300 ms, so the first two calls never run, and it runs only once with `'Angular'` 300 ms after the last call.
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-// Basic usage
 const searchFunction = debounce(query => {
   console.log('Searching:', query);
 }, 300);
 
-// Only executes if not called again within 300ms
-searchFunction('React'); // Not executed
-searchFunction('Vue'); // Not executed
-searchFunction('Angular'); // Logs "Searching: Angular" after 300ms
+// Call it several times in a row within 300ms
+searchFunction('React');
+searchFunction('Vue');
+searchFunction('Angular');
+// Only 'Searching: Angular' is logged after 300ms
 ```
 
-Comparison with main library debounce:
+Compared with `debounce` from the main library, this function follows Lodash: you choose when it runs with the `leading` and `trailing` options, and it also supports the `maxWait` option. The main library expresses the same setting with a single `edges` array. Both functions below run only when the calls start.
 
 ```typescript
 // compat version (Lodash compatible, additional options like maxWait)
@@ -42,43 +44,41 @@ import { debounce } from 'es-toolkit/compat';
 const debouncedCompat = debounce(func, 300, {
   leading: true,
   trailing: false,
-  maxWait: 1000,
 });
 
 // Main library version (faster, simpler)
 import { debounce } from 'es-toolkit';
 const debouncedMain = debounce(func, 300, {
-  edges: ['leading'], // Uses edges instead of leading/trailing
+  edges: ['leading'],
 });
 ```
 
-Leading and trailing options:
+Use the `leading` and `trailing` options to change when the function runs. When only `trailing` is `true`, as by default, it runs after the calls stop and the wait time passes. When only `leading` is `true`, it runs right away on the first call, and the calls that follow within the wait time are ignored. When both are `true`, it runs right away on the first call, and if it was called again within the wait time, it runs once more after the calls stop.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
 const func = () => console.log('Executed');
 
-// leading: true - Execute immediately on first call
-const leadingDebounce = debounce(func, 1000, { leading: true });
-leadingDebounce(); // Immediately logs "Executed"
-leadingDebounce(); // Wait 1 second
-// No additional execution after 1 second
+// Runs right away on the first call and ignores the calls that follow
+const leadingDebounce = debounce(func, 1000, { leading: true, trailing: false });
+leadingDebounce(); // Logs 'Executed' right away
+leadingDebounce(); // Ignored
 
-// trailing: true (default) - Execute after delay following last call
+// Runs 1 second after the calls stop
 const trailingDebounce = debounce(func, 1000, { trailing: true });
-trailingDebounce(); // Wait 1 second
-trailingDebounce(); // Wait 1 second (cancels previous timer)
-// Logs "Executed" after 1 second
+trailingDebounce();
+trailingDebounce(); // Cancels the previous timer and waits 1 second again
+// Logs 'Executed' after 1 second
 
-// Both true - Execute at start and end
+// Runs right away on the first call, and once more after the calls stop
 const bothDebounce = debounce(func, 1000, {
   leading: true,
   trailing: true,
 });
-bothDebounce(); // Immediately logs "Executed"
-bothDebounce(); // Wait 1 second
-// Logs "Executed" after 1 second (trailing)
+bothDebounce(); // Logs 'Executed' right away
+bothDebounce();
+// Logs 'Executed' once more after 1 second
 ```
 
 Use `maxWait` to make sure the function runs even while calls keep coming. For example, with a 100 ms `wait` and a call every 60 ms from 0 to 180 ms, the function doesn't run until 280 ms, after the calls stop. With `maxWait: 150`, it also runs at 150 ms, while the calls are still coming.
@@ -100,88 +100,7 @@ setInterval(() => {
 }, 100); // Calls every 100ms but logs "Saved" every 2 seconds
 ```
 
-Real-world search example:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class SearchComponent {
-  constructor() {
-    this.searchInput = document.getElementById('search');
-
-    // Debounce user input by 300ms
-    this.debouncedSearch = debounce(this.performSearch.bind(this), 300, {
-      leading: false, // Don't search immediately on input start
-      trailing: true, // Search after input stops
-    });
-
-    this.searchInput.addEventListener('input', e => {
-      this.debouncedSearch(e.target.value);
-    });
-  }
-
-  performSearch(query) {
-    if (query.length < 2) return;
-
-    console.log('API call:', query);
-    // fetch(`/api/search?q=${query}`)...
-  }
-}
-```
-
-Scroll event optimization:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-// Debounce scroll events by 100ms, but execute at least every 500ms
-const optimizedScrollHandler = debounce(
-  () => {
-    const scrollTop = window.pageYOffset;
-    console.log('Scroll position:', scrollTop);
-
-    // Header hide/show logic
-    if (scrollTop > 100) {
-      document.header.classList.add('hidden');
-    } else {
-      document.header.classList.remove('hidden');
-    }
-  },
-  100,
-  { maxWait: 500 }
-);
-
-window.addEventListener('scroll', optimizedScrollHandler);
-```
-
-API call throttling:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class AutoSave {
-  constructor() {
-    // Debounce by 500ms, save at least every 5 seconds
-    this.debouncedSave = debounce(this.saveToServer.bind(this), 500, { maxWait: 5000 });
-  }
-
-  onTextChange(content) {
-    this.pendingContent = content;
-    this.debouncedSave();
-  }
-
-  saveToServer() {
-    if (!this.pendingContent) return;
-
-    console.log('Saving to server:', this.pendingContent);
-    // fetch('/api/save', { ... })
-
-    this.pendingContent = null;
-  }
-}
-```
-
-cancel and flush methods:
+The debounced function has `cancel` and `flush` methods. `cancel` cancels the pending call, and `flush` runs the pending call right away. In the example below, the first call is canceled with `cancel` and never runs, and the second call runs right away with `flush` instead of waiting 1 second.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
@@ -190,68 +109,29 @@ const debouncedFunc = debounce(() => {
   console.log('Executed');
 }, 1000);
 
-debouncedFunc(); // Waiting 1 second
-
-// Cancel pending execution
+// Cancel the pending call
+debouncedFunc();
 debouncedFunc.cancel();
 
-// Or execute immediately
-debouncedFunc(); // Start waiting 1 second
-debouncedFunc.flush(); // Immediately logs "Executed" and cancels timer
+// Run the pending call right away
+debouncedFunc();
+debouncedFunc.flush(); // Logs 'Executed' right away
 ```
 
-Preventing duplicate button clicks:
+It's useful for merging a burst of events into a single task, such as calling a search API as the user types. The example below searches only once, with the last input value, 300 ms after the typing stops.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-const handleSubmit = debounce(
-  async formData => {
-    console.log('Submitting form...');
-    try {
-      const response = await fetch('/api/submit', {
-        method: 'POST',
-        body: formData,
-      });
-      console.log('Submission complete');
-    } catch (error) {
-      console.error('Submission failed:', error);
-    }
-  },
-  1000,
-  { leading: true, trailing: false } // Only handle first click
-);
+const searchInput = document.getElementById('search');
 
-document.getElementById('submit-btn').addEventListener('click', e => {
-  const formData = new FormData(e.target.form);
-  handleSubmit(formData);
-});
-```
+// Searches 300ms after the typing stops
+const debouncedSearch = debounce(query => {
+  console.log('API call:', query);
+}, 300);
 
-Resize event handling:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-const handleResize = debounce(
-  () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    console.log('Window resized:', { width, height });
-
-    // Recalculate layout
-    recalculateLayout();
-  },
-  250,
-  { leading: false, trailing: true }
-);
-
-window.addEventListener('resize', handleResize);
-
-// Cleanup on page unload
-window.addEventListener('beforeunload', () => {
-  handleResize.cancel();
+searchInput.addEventListener('input', e => {
+  debouncedSearch(e.target.value);
 });
 ```
 

@@ -28,28 +28,18 @@ upperFirst('FRED');
 // 반환 값: 'FRED'
 ```
 
-다양한 상황에서 활용할 수 있어요:
+`upperFirst`는 문자열 전체에서 첫 글자 하나만 바꿔요. 그래서 아래 예시처럼 여러 단어로 된 문장에서도 두 번째 단어부터는 그대로 소문자로 남아요. camelCase 이름에 쓰면 나머지 대문자는 그대로 두고 첫 글자만 바꿔서 PascalCase가 돼요.
 
 ```typescript
-// 사용자 이름을 정리할 때
-const userName = 'john';
-const displayName = upperFirst(userName);
-console.log(displayName); // 'John'
+import { upperFirst } from 'es-toolkit/string';
 
-// 문장의 첫 글자를 대문자로 만들 때
-const sentence = 'hello world';
-const capitalizedSentence = upperFirst(sentence);
-console.log(capitalizedSentence); // 'Hello world'
+// 문장의 첫 글자만 대문자로 바꿔요
+upperFirst('hello world');
+// 반환 값: 'Hello world'
 
-// 여러 이름을 처리할 때
-const names = ['alice', 'bob', 'charlie'];
-const capitalizedNames = names.map(name => upperFirst(name));
-console.log(capitalizedNames); // ['Alice', 'Bob', 'Charlie']
-
-// camelCase 문자열의 첫 글자를 대문자로 만들 때
-const camelCase = 'firstName';
-const pascalCase = upperFirst(camelCase);
-console.log(pascalCase); // 'FirstName'
+// camelCase를 PascalCase로 바꿔요
+upperFirst('firstName');
+// 반환 값: 'FirstName'
 ```
 
 #### 파라미터

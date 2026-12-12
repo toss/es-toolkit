@@ -40,9 +40,11 @@ const complexData = {
 console.log(isJSONValue(complexData)); // true
 ```
 
-JSON としてシリアライズできない値を正確に区別します。関数、`undefined`、`Symbol`、クラスインスタンスなどは JSON 仕様でサポートされていない型なので `false` を返します。
+JSON としてシリアライズできない値には `false` を返します。関数、`undefined`、`Symbol`、`BigInt`、そして `Date` や `RegExp` のようなクラスインスタンスは、JSON 仕様にない型です。オブジェクトや配列の中にこのような値が 1 つでも含まれていれば、そのオブジェクトや配列も `false` になります。
 
 ```typescript
+import { isJSONValue } from 'es-toolkit/predicate';
+
 // undefined は JSON でサポートされていません
 console.log(isJSONValue(undefined)); // false
 
@@ -67,111 +69,76 @@ console.log(isJSONValue([1, 2, undefined])); // false
 console.log(isJSONValue(BigInt(123))); // false
 ```
 
-JSON シリアライズ前のデータ検証で便利です。
+`isJSONValue` は型ガードなので、`true` を返すと値が JSON 値の型に絞り込まれます。次の例では、検査を通過した値だけを `JSON.stringify` でシリアライズし、関数を含むオブジェクトのようにシリアライズできない値には `null` を返します。
 
 ```typescript
-// 安全な JSON シリアライズ
+import { isJSONValue } from 'es-toolkit/predicate';
+
 function safeJsonStringify(data: unknown): string | null {
   if (isJSONValue(data)) {
-    // data が有効な JSON 値であることが保証されます
+    // data は JSON 値の型に絞り込まれます
     return JSON.stringify(data);
   }
 
-  console.warn('データが JSON シリアライズ可能ではありません');
   return null;
 }
 
-// API リクエストデータの検証
-function sendApiRequest(data: unknown) {
-  if (isJSONValue(data)) {
-    const jsonPayload = JSON.stringify(data);
-    // API リクエストの送信
-    console.log('送信するデータ:', jsonPayload);
-    return fetch('/api/data', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: jsonPayload,
-    });
-  }
-
-  throw new Error('API データは JSON シリアライズ可能である必要があります');
-}
-
-// localStorage への保存前の検証
-function saveToStorage(key: string, value: unknown) {
-  if (isJSONValue(value)) {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  }
-
-  console.error('localStorage に保存できないデータ型です');
-  return false;
-}
-
-// 設定ファイルの検証
-function validateConfig(config: unknown) {
-  if (isJSONValue(config)) {
-    return {
-      isValid: true,
-      config,
-      serialized: JSON.stringify(config),
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Config must be a valid JSON value',
-  };
-}
+// JSON 値の場合にだけシリアライズします
+console.log(safeJsonStringify({ name: 'test', values: [1, 2, 3] })); // '{"name":"test","values":[1,2,3]}'
+console.log(safeJsonStringify({ name: 'test', callback: () => {} })); // null
 ```
 
-他の型ガードと組み合わせて使用できます。
+[`isJSONObject`](./isJSONObject.md) や [`isJSONArray`](./isJSONArray.md) と組み合わせると、JSON 値の種類に応じて処理を分けられます。次の例では、まず `isJSONValue` で JSON 値かどうかを確認し、オブジェクトならキーの一覧を、配列なら長さを、それ以外のプリミティブ値なら値をそのまま出力します。
 
 ```typescript
-// 具体的な JSON 型の確認
-function processJsonData(data: unknown) {
+import { isJSONArray, isJSONObject, isJSONValue } from 'es-toolkit/predicate';
+
+function describeJsonData(data: unknown) {
   if (!isJSONValue(data)) {
     throw new Error('Invalid JSON value');
   }
 
-  // これで data が有効な JSON 値であることが保証されます
+  // JSON 値の種類に応じて処理を分けます
   if (isJSONObject(data)) {
     console.log('JSON オブジェクトです:', Object.keys(data));
   } else if (isJSONArray(data)) {
     console.log('JSON 配列です:', data.length, '個の項目');
   } else {
-    console.log('プリミティブな JSON 値です:', typeof data, data);
+    console.log('プリミティブな JSON 値です:', data);
   }
 }
-
-// ネストされたデータの検証
-const testData = {
-  valid: { name: 'test', values: [1, 2, 3] },
-  invalid: { name: 'test', callback: () => {} },
-};
-
-console.log(isJSONValue(testData.valid)); // true
-console.log(isJSONValue(testData.invalid)); // false
 ```
 
-エッジケース:
+数値は有限な値の場合だけ `true` を返します。`Infinity`、`-Infinity`、`NaN` は `JSON.stringify` によって `null` に変換され、元の値をそのまま保存できないため `false` になります。空文字列、`0`、`false` は有効な JSON 値なので `true` を返します。
 
 ```typescript
-// 特殊な数値
-console.log(isJSONValue(Infinity)); // false (JSON では null に変換されます)
-console.log(isJSONValue(-Infinity)); // false
-console.log(isJSONValue(NaN)); // false (JSON では null に変換されます)
+import { isJSONValue } from 'es-toolkit/predicate';
 
-// 空の値
-console.log(isJSONValue('')); // true (空の文字列)
+// 有限でない数値は false を返します
+console.log(isJSONValue(Infinity)); // false
+console.log(isJSONValue(-Infinity)); // false
+console.log(isJSONValue(NaN)); // false
+
+// 空の値や偽と評価される値も JSON 値です
+console.log(isJSONValue('')); // true
 console.log(isJSONValue(0)); // true
 console.log(isJSONValue(false)); // true
+```
 
-// プロトタイプを持つオブジェクト
-const obj = Object.create({ inherited: 'value' });
-obj.own = 'property';
-console.log(isJSONValue(obj)); // true (プレーンオブジェクトとして扱われます)
+オブジェクトは、プロトタイプが `Object.prototype` または `null` であるプレーンオブジェクトの場合だけ `true` を返します。`Object.create` で別のオブジェクトをプロトタイプに指定して作ったオブジェクトは `false` を返します。
+
+```typescript
+import { isJSONValue } from 'es-toolkit/predicate';
+
+// プロトタイプが null のオブジェクトは true を返します
+const bareObject = Object.create(null);
+bareObject.own = 'property';
+console.log(isJSONValue(bareObject)); // true
+
+// 別のオブジェクトをプロトタイプに持つオブジェクトは false を返します
+const derivedObject = Object.create({ inherited: 'value' });
+derivedObject.own = 'property';
+console.log(isJSONValue(derivedObject)); // false
 ```
 
 #### パラメータ

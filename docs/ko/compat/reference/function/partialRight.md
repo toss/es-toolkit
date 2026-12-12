@@ -2,7 +2,7 @@
 
 ::: warning `es-toolkit`의 `partialRight`를 사용하세요
 
-이 `partialRight` 함수는 많은 오버로드와 공용체 타입 처리로 인해 비효율적이에요. 또한 대부분의 경우 더 간단한 냄자마 함수로 대체할 수 있어요.
+이 `partialRight` 함수는 많은 오버로드와 공용체 타입 처리로 인해 비효율적이에요. 또한 대부분의 경우 더 간단한 화살표 함수로 대체할 수 있어요.
 
 대신 더 빠르고 현대적인 `es-toolkit`의 [partialRight](../../../reference/function/partialRight.md)를 사용하세요.
 
@@ -41,7 +41,7 @@ const greetAliceWithCustom = partialRight(greet, 'Alice', partialRight.placehold
 greetAliceWithCustom('Hello', '?'); // 'Hello Alice?'
 ```
 
-대부분의 경우 화살표 함수로 대체할 수 있어요:
+대부분의 경우 화살표 함수로 대체할 수 있어요. 뒤쪽 인수를 미리 넣어 원래 함수를 호출하고, 앞쪽 인수만 받는 화살표 함수를 만들면 `partialRight`와 똑같이 동작해요.
 
 ```typescript
 // partialRight 대신 화살표 함수 사용 (권장)

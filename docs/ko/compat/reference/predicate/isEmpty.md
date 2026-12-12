@@ -43,7 +43,7 @@ isEmpty({ 0: 'a', length: 1 }); // false
 isEmpty({ length: 0 }); // false
 ```
 
-원시 값들은 모두 빈 값으로 처리돼요:
+숫자나 불리언 같은 원시 값은 값과 관계없이 항상 비어 있다고 판단해서 `true`를 반환해요. 단, 문자열은 길이로 판단하기 때문에 `'text'`처럼 글자가 있으면 `false`를 반환해요.
 
 ```typescript
 import { isEmpty } from 'es-toolkit/compat';

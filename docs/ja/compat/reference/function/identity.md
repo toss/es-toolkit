@@ -45,7 +45,7 @@ console.log(processData('hello')); // 'hello'
 console.log(processData('hello', x => x.toUpperCase())); // 'HELLO'
 ```
 
-ほとんどの場合、より簡単なアロー関数 `x => x` で置き換えることができます:
+ほとんどの場合、アロー関数 `x => x` で置き換えることができます。`x => x` も受け取った値をそのまま返すので、`identity` の代わりに `map` や `filter` に渡しても同じように動作します。
 
 ```typescript
 // identity の代わりにアロー関数を使用（推奨）

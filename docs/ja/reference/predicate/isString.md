@@ -31,50 +31,24 @@ console.log(isString({})); // false
 console.log(isString(new String('hello'))); // false (String オブジェクト)
 ```
 
-データ検証や型安全な文字列処理に便利です:
+`isString` は型ガードなので、`true` を返した分岐では値が `string` に絞り込まれ、`trim` のような文字列メソッドをそのまま呼び出せます。次の例では、文字列なら前後の空白を取り除いて小文字に変換し、文字列でなければ `String` で変換します。
 
 ```typescript
-// 安全な文字列操作
-function processText(input: unknown): string {
+import { isString } from 'es-toolkit/predicate';
+
+function normalizeText(input: unknown): string {
   if (isString(input)) {
-    // TypeScript が input を string として推論
+    // input は string 型に絞り込まれます
     return input.trim().toLowerCase();
   }
 
-  // 他のタイプを文字列に変換
   return String(input);
 }
 
-// 使用例
-console.log(processText('  HELLO  ')); // 'hello'
-console.log(processText(123)); // '123'
-console.log(processText(true)); // 'true'
-console.log(processText(null)); // 'null'
-
-// フォームデータの検証
-function validateForm(data: Record<string, unknown>) {
-  const errors: string[] = [];
-
-  if (!isString(data.name) || data.name.length === 0) {
-    errors.push('名前は必須入力項目です');
-  }
-
-  if (!isString(data.email) || !data.email.includes('@')) {
-    errors.push('有効なメールアドレスを入力してください');
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
-}
-
-// 使用例
-console.log(validateForm({ name: 'John', email: 'john@example.com' }));
-// { isValid: true, errors: [] }
-
-console.log(validateForm({ name: 123, email: 'invalid-email' }));
-// { isValid: false, errors: ['名前は必須入力項目です', '有効なメールアドレスを入力してください'] }
+// 文字列だけ空白を取り除いて小文字に変換します
+console.log(normalizeText('  HELLO  ')); // 'hello'
+console.log(normalizeText(123)); // '123'
+console.log(normalizeText(null)); // 'null'
 ```
 
 #### パラメータ

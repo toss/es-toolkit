@@ -27,9 +27,11 @@ async function example() {
 example();
 ```
 
-您也可以使用 AbortSignal 取消延迟:
+向 `signal` 选项传入 `AbortSignal`,就可以在等待过程中取消延迟。在下面的示例中,50ms 后会调用 `abort`,因此 `delay` 返回的 Promise 不会等满 1 秒,而是以 `AbortError` 被拒绝。于是 `try` 块中剩余的代码不会执行,而是转到 `catch` 块。
 
 ```typescript
+import { delay } from 'es-toolkit/promise';
+
 async function cancellableDelay() {
   const controller = new AbortController();
   const { signal } = controller;

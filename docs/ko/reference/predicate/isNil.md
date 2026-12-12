@@ -27,9 +27,11 @@ console.log(isNil([])); // false
 console.log(isNil({})); // false
 ```
 
-TypeScript에서 타입 가드로도 사용할 수 있어요:
+`isNil`은 타입 가드라서 TypeScript가 분기마다 값의 타입을 좁혀 줘요. 아래 예시에서 `string | null | undefined` 타입인 `value`는 `isNil`이 `true`를 반환한 분기에서는 `null | undefined`로, `else` 분기에서는 `string`으로 좁혀져요. 그래서 `else` 분기에서는 `toUpperCase`를 바로 호출할 수 있어요.
 
 ```typescript
+import { isNil } from 'es-toolkit/predicate';
+
 function processValue(value: string | null | undefined) {
   if (isNil(value)) {
     // 이제 value는 null | undefined 타입으로 좁혀져요

@@ -46,7 +46,7 @@ console.log(withCustomDelimiter);
 // }
 ```
 
-다음과 같이 설정 객체를 평탄화할 때 유용하게 사용할 수 있어요.
+중첩된 설정 객체를 한 단계짜리 키-값 쌍으로 바꿀 때 유용해요. 아래 예시에서 중첩된 객체는 `'database.credentials.username'`처럼 점으로 이어진 키가 되고, `features` 배열은 인덱스가 키에 붙어서 `'features.0'`, `'features.1'`이 돼요.
 
 ```typescript
 // 설정 객체 평탄화

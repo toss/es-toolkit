@@ -27,9 +27,11 @@ async function example() {
 example();
 ```
 
-AbortSignalを使用して遅延をキャンセルすることもできます:
+`signal`オプションに`AbortSignal`を渡すと、待機中に遅延をキャンセルできます。以下の例では50ms後に`abort`を呼び出すため、1秒待たずに`delay`が返したPromiseが`AbortError`で拒否されます。そのため、`try`ブロックの残りのコードは実行されず、`catch`ブロックに移ります。
 
 ```typescript
+import { delay } from 'es-toolkit/promise';
+
 async function cancellableDelay() {
   const controller = new AbortController();
   const { signal } = controller;

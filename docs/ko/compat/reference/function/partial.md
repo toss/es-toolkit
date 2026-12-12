@@ -41,7 +41,7 @@ const greetWithExclamation = partial(greet, partial.placeholder, 'Alice', '!');
 greetWithExclamation('Hi'); // 'Hi Alice!'
 ```
 
-대부분의 경우 화살표 함수로 대체할 수 있어요:
+대부분의 경우 화살표 함수로 대체할 수 있어요. 앞쪽 인수를 미리 넣어 원래 함수를 호출하고, 나머지 인수만 받는 화살표 함수를 만들면 `partial`과 똑같이 동작해요.
 
 ```typescript
 // partial 대신 화살표 함수 사용 (권장)

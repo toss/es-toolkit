@@ -27,9 +27,11 @@ console.log(isNil([])); // false
 console.log(isNil({})); // false
 ```
 
-TypeScriptの型ガードとしても使用できます：
+`isNil`は型ガードなので、TypeScriptが分岐ごとに値の型を絞り込みます。次の例では、`string | null | undefined`型の`value`は、`isNil`が`true`を返した分岐では`null | undefined`に、`else`分岐では`string`に絞り込まれます。そのため、`else`分岐では`toUpperCase`をそのまま呼び出せます。
 
 ```typescript
+import { isNil } from 'es-toolkit/predicate';
+
 function processValue(value: string | null | undefined) {
   if (isNil(value)) {
     // valueはnull | undefined型に絞り込まれます

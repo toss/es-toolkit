@@ -33,9 +33,11 @@ const complexArray = [42, 'text', true, null, { key: 'value' }, [1, 2, 3]];
 console.log(isJSONArray(complexArray)); // true
 ```
 
-유효하지 않은 JSON 배열들과 구분해요:
+배열 안에 JSON으로 직렬화할 수 없는 값이 하나라도 있으면 `false`를 반환해요. 함수, `undefined`, `Symbol`, `Date` 객체가 그런 값이에요. 배열이 아닌 값에도 `false`를 반환하는데, `length`를 가진 유사 배열 객체도 마찬가지예요.
 
 ```typescript
+import { isJSONArray } from 'es-toolkit/predicate';
+
 // 함수가 포함된 배열 - 유효하지 않음
 console.log(isJSONArray([1, 2, () => {}])); // false
 console.log(isJSONArray([function () {}])); // false

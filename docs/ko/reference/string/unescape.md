@@ -32,18 +32,18 @@ unescape('This is a &amp; symbol');
 // 반환 값: 'This is a & symbol'
 ```
 
-HTML 폼이나 URL에서 받은 데이터를 처리할 때 유용해요:
+여러 엔티티가 섞인 문자열도 한 번에 변환해요. 다만 위의 다섯 가지 엔티티만 변환하고, `&copy;` 같은 다른 엔티티는 그대로 남겨요.
 
 ```typescript
-// 사용자 입력에서 HTML 엔티티를 변환해요
-const userInput = 'My favorite tag is &lt;button&gt;';
-const converted = unescape(userInput);
-console.log(converted); // 'My favorite tag is <button>'
+import { unescape } from 'es-toolkit/string';
 
-// 여러 엔티티가 섞인 문자열도 변환할 수 있어요
-const mixed = '&quot;Hello &amp; Welcome&quot; &lt;says the &gt; user';
-const result = unescape(mixed);
-console.log(result); // '"Hello & Welcome" <says the > user'
+// 여러 엔티티를 한 번에 변환해요
+unescape('&quot;Hello &amp; Welcome&quot; &lt;says the &gt; user');
+// 반환 값: '"Hello & Welcome" <says the > user'
+
+// 다섯 가지 외의 엔티티는 그대로 둬요
+unescape('&copy; es-toolkit');
+// 반환 값: '&copy; es-toolkit'
 ```
 
 #### 파라미터

@@ -41,7 +41,7 @@ const greetAliceWithCustom = partialRight(greet, 'Alice', partialRight.placehold
 greetAliceWithCustom('Hello', '?'); // 'Hello Alice?'
 ```
 
-In most cases, it can be replaced with arrow functions:
+In most cases, you can replace it with an arrow function. Write an arrow function that takes only the leading arguments and calls the original function with the trailing arguments filled in, and it behaves exactly like `partialRight`.
 
 ```typescript
 // Use arrow functions instead of partialRight (recommended)

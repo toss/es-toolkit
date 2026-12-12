@@ -27,9 +27,11 @@ console.log(isNil([])); // false
 console.log(isNil({})); // false
 ```
 
-It can also be used as a type guard in TypeScript:
+`isNil` is a type guard, so TypeScript narrows the value's type in each branch. In the example below, `value` has the type `string | null | undefined`. It's narrowed to `null | undefined` in the branch where `isNil` returns `true`, and to `string` in the `else` branch. That's why you can call `toUpperCase` directly in the `else` branch.
 
 ```typescript
+import { isNil } from 'es-toolkit/predicate';
+
 function processValue(value: string | null | undefined) {
   if (isNil(value)) {
     // value is now narrowed to null | undefined

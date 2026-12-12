@@ -20,26 +20,62 @@ const limitedFunction = before(n, func);
 
 Use `before` when you want to restrict a function to execute only up to a certain number of times. This is useful for limiting function call counts or when you want to execute a function only during the initial setup phase.
 
+Pass `before` a count `n` and a function, and it creates a new function that runs the original function at most `n - 1` times. In the example below, `n` is 3, so only the first two calls increment `count`, and from the third call onward it keeps returning the last result, `2`.
+
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-// Basic usage
 let count = 0;
 const beforeThree = before(3, () => ++count);
 
-console.log(beforeThree()); // 1 (first call)
-console.log(beforeThree()); // 2 (second call)
-console.log(beforeThree()); // 2 (from third call onwards, returns last result)
-console.log(beforeThree()); // 2 (continues to return last result)
+// The first two calls run the original function
+console.log(beforeThree()); // 1
+console.log(beforeThree()); // 2
+
+// From the third call onward, it returns the last result
+console.log(beforeThree()); // 2
+console.log(beforeThree()); // 2
 ```
 
-Alternative using closures:
+Arguments passed to the new function are forwarded to the original function as is. Once the call limit is used up, the original function doesn't run, even if you pass different arguments. In the example below, the third call passes `'multiply'`, but nothing is calculated and it returns `6`, the result of the second call.
 
 ```typescript
+import { before } from 'es-toolkit/compat';
+
+const limitedCalculator = before(3, (operation, a, b) => {
+  return operation === 'add' ? a + b : a - b;
+});
+
+// Arguments are forwarded to the original function as is
+console.log(limitedCalculator('add', 5, 3)); // 8
+console.log(limitedCalculator('subtract', 10, 4)); // 6
+
+// The call limit is used up, so it returns the last result
+console.log(limitedCalculator('multiply', 7, 2)); // 6
+```
+
+If `n` is 0 or 1, the original function never runs. In that case, the new function always returns `undefined`.
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
+const neverCalled = before(0, () => 'result');
+const alsoNeverCalled = before(1, () => 'result');
+
+// The original function never runs, so it returns undefined
+console.log(neverCalled()); // undefined
+console.log(alsoNeverCalled()); // undefined
+```
+
+You can also build the same thing yourself with a closure instead of `before`. Keep the call count and the last result in variables, and run the original function only while the count is less than `limit - 1`.
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
 // Using before
 const beforeThree = before(3, myFunction);
 
-// Using closures (simpler and faster)
+// Building it yourself with a closure
 function createBefore(limit, callback) {
   let callCount = 0;
   let lastResult;
@@ -56,124 +92,24 @@ function createBefore(limit, callback) {
 const beforeThreeAlternative = createBefore(3, myFunction);
 ```
 
-Using as an initialization function:
+`before` is useful for work that should run only once at the start, such as initialization. If you pass 2 as `n`, the original function runs only on the first call, and later calls return the first result as is.
 
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-class Database {
-  constructor() {
-    this.isInitialized = false;
+const initialize = before(2, () => {
+  console.log('Initializing database...');
+  return 'Initialization complete';
+});
 
-    // Initialization executes only once
-    this.initialize = before(2, () => {
-      console.log('Initializing database...');
-      this.setupConnection();
-      this.isInitialized = true;
-      return 'Initialization complete';
-    });
-  }
-
-  setupConnection() {
-    // Actual connection setup logic
-  }
-
-  query(sql) {
-    const initResult = this.initialize();
-    console.log(initResult); // First call: "Initialization complete", subsequent: same result
-
-    // Query execution logic
-    return `Query executed: ${sql}`;
-  }
+function query(sql) {
+  initialize();
+  return `Query executed: ${sql}`;
 }
 
-const db = new Database();
-db.query('SELECT * FROM users'); // Initialization executed
-db.query('SELECT * FROM products'); // Initialization not executed
-```
-
-Limiting API calls:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// Allow API calls up to 5 times maximum
-const limitedApiCall = before(6, endpoint => {
-  console.log(`API call: ${endpoint}`);
-  return fetch(endpoint).then(res => res.json());
-});
-
-// First 5 calls execute actual API calls
-limitedApiCall('/api/data1'); // Actual call
-limitedApiCall('/api/data2'); // Actual call
-limitedApiCall('/api/data3'); // Actual call
-limitedApiCall('/api/data4'); // Actual call
-limitedApiCall('/api/data5'); // Actual call
-limitedApiCall('/api/data6'); // Returns last result (no API call)
-```
-
-Limiting event listeners:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// Process click events up to 3 times
-const limitedClickHandler = before(4, event => {
-  console.log('Click processed:', event.target.id);
-  return `Processed: ${Date.now()}`;
-});
-
-document.getElementById('button').addEventListener('click', limitedClickHandler);
-// Only the first 3 clicks are processed, subsequent calls return the last result
-```
-
-Handling parameters and return values:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const limitedCalculator = before(3, (operation, a, b) => {
-  const result = operation === 'add' ? a + b : a - b;
-  console.log(`Calculation: ${a} ${operation} ${b} = ${result}`);
-  return result;
-});
-
-console.log(limitedCalculator('add', 5, 3)); // "Calculation: 5 add 3 = 8", returns: 8
-console.log(limitedCalculator('subtract', 10, 4)); // "Calculation: 10 subtract 4 = 6", returns: 6
-console.log(limitedCalculator('multiply', 7, 2)); // No calculation, returns: 6 (last result)
-```
-
-Passing 0 or 1 prevents the function from executing:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const neverCalled = before(0, () => {
-  console.log('This function will not execute');
-  return 'result';
-});
-
-const onceOnly = before(1, () => {
-  console.log('This function will also not execute');
-  return 'result';
-});
-
-console.log(neverCalled()); // undefined
-console.log(onceOnly()); // undefined
-```
-
-Resource cleanup optimization:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// Function references are automatically cleaned up to prevent memory leaks
-const limitedProcessor = before(2, data => {
-  // Complex data processing
-  return processComplexData(data);
-});
-
-// After the 2nd call, the original function reference is removed (garbage collection)
+// Initialization runs only on the first query
+query('SELECT * FROM users'); // Logs 'Initializing database...'
+query('SELECT * FROM products'); // Doesn't run initialization again
 ```
 
 #### Parameters

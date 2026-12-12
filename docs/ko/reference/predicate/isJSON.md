@@ -23,20 +23,22 @@ console.log(isJSON('42')); // true
 console.log(isJSON('true')); // true
 console.log(isJSON('false')); // true
 console.log(isJSON('null')); // true
+console.log(isJSON('{}')); // true (빈 객체는 유효)
+console.log(isJSON('[]')); // true (빈 배열은 유효)
 
 // 유효하지 않은 JSON 문자열들
 console.log(isJSON('undefined')); // false
 console.log(isJSON('function() {}')); // false
 console.log(isJSON('{name: "John"}')); // false (키에 따옴표 없음)
 console.log(isJSON("{'name': 'John'}")); // false (작은따옴표 사용)
-console.log(isJSON('{}')); // true (빈 객체는 유효)
-console.log(isJSON('[]')); // true (빈 배열은 유효)
 ```
 
-문자열이 아닌 값들은 모두 `false`를 반환해요:
+문자열이 아닌 값에는 항상 `false`를 반환해요. 객체나 배열처럼 JSON으로 바꿀 수 있는 값이어도, 이미 JSON 문자열인 값만 `true`로 확인해요.
 
 ```typescript
-// 문자열이 아닌 값들
+import { isJSON } from 'es-toolkit/predicate';
+
+// 문자열이 아니면 false를 반환해요
 console.log(isJSON({ name: 'John' })); // false
 console.log(isJSON([1, 2, 3])); // false
 console.log(isJSON(42)); // false
@@ -45,58 +47,30 @@ console.log(isJSON(null)); // false
 console.log(isJSON(undefined)); // false
 ```
 
-API 응답이나 사용자 입력 검증에서 유용해요:
+`isJSON`은 타입 가드라서 `true`를 반환하면 값이 `string`으로 좁혀져요. 아래 예시처럼 검사를 통과한 값은 바로 `JSON.parse`에 넘길 수 있고, 파싱 에러를 따로 처리하지 않아도 돼요.
 
 ```typescript
-// API 응답 검증
-function processApiResponse(response: unknown) {
-  if (isJSON(response)) {
-    try {
-      const data = JSON.parse(response);
-      console.log('파싱된 데이터:', data);
-      return data;
-    } catch (error) {
-      // isJSON이 true를 반환했으므로 여기는 실행되지 않음
-      console.error('파싱 실패:', error);
-    }
+import { isJSON } from 'es-toolkit/predicate';
+
+function parseConfig(input: unknown) {
+  if (isJSON(input)) {
+    // input이 string 타입으로 좁혀져요
+    return JSON.parse(input);
   }
 
-  console.log('유효한 JSON 문자열이 아닙니다');
   return null;
 }
 
-// 사용자 입력 검증
-function validateJsonInput(input: unknown): string | null {
-  if (isJSON(input)) {
-    // TypeScript가 input을 string으로 타입 추론
-    return input;
-  }
-
-  throw new Error('입력값은 유효한 JSON 문자열이어야 합니다');
-}
-
-// 설정 파일 검증
-function loadConfig(configString: unknown) {
-  if (isJSON(configString)) {
-    const config = JSON.parse(configString);
-    return {
-      isValid: true,
-      config,
-      error: null,
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Invalid JSON format',
-  };
-}
+// JSON 문자열이면 파싱한 값을, 아니면 null을 반환해요
+console.log(parseConfig('{"theme":"dark"}')); // { theme: 'dark' }
+console.log(parseConfig('{theme: dark}')); // null
 ```
 
-복잡한 JSON 구조도 정확히 감지해요:
+여러 줄에 걸쳐 중첩된 JSON도 `JSON.parse`로 파싱할 수 있으면 `true`를 반환해요. 반대로 마지막 항목 뒤에 쉼표를 붙이는 것처럼 JavaScript 객체에서는 되지만 JSON에서는 허용되지 않는 문법이 있으면 `false`를 반환해요.
 
 ```typescript
+import { isJSON } from 'es-toolkit/predicate';
+
 const complexJson = `{
   "users": [
     {
@@ -114,12 +88,11 @@ const complexJson = `{
   }
 }`;
 
+// 중첩된 JSON도 확인해요
 console.log(isJSON(complexJson)); // true
 
-// 잘못된 형식들
-console.log(isJSON('{ "name": "John", }')); // false (trailing comma)
-console.log(isJSON('{ name: "John" }')); // false (unquoted key)
-console.log(isJSON("{ 'name': 'John' }")); // false (single quotes)
+// 마지막 쉼표가 있으면 false를 반환해요
+console.log(isJSON('{ "name": "John", }')); // false
 ```
 
 #### 파라미터

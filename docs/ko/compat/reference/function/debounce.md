@@ -20,21 +20,23 @@ const debouncedFunction = debounce(func, wait, options);
 
 함수 호출을 지연시키고 싶을 때 `debounce`를 사용하세요. 검색 입력, 스크롤 이벤트, 버튼 클릭 등에서 과도한 호출을 방지할 때 유용해요.
 
+`debounce`로 함수를 감싸고, 감싼 함수를 평소처럼 호출하면 돼요. 아래 예시에서는 300ms 안에 세 번 호출했기 때문에 앞의 두 호출은 실행되지 않고, 마지막 호출에서 300ms가 지난 뒤 `'앵귤러'`로 한 번만 실행돼요.
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-// 기본 사용법
 const searchFunction = debounce(query => {
   console.log('검색:', query);
 }, 300);
 
-// 300ms 내에 다시 호출되지 않으면 실행
-searchFunction('리액트'); // 실행 안됨
-searchFunction('뷰'); // 실행 안됨
-searchFunction('앵귤러'); // 300ms 후에 "검색: 앵귤러" 출력
+// 300ms 안에 연달아 호출해요
+searchFunction('리액트');
+searchFunction('뷰');
+searchFunction('앵귤러');
+// 300ms 후에 '검색: 앵귤러'만 출력돼요
 ```
 
-메인 라이브러리 debounce와 비교:
+메인 라이브러리의 `debounce`와 비교하면, 이 함수는 Lodash처럼 `leading`과 `trailing` 옵션으로 실행 시점을 정하고 `maxWait` 옵션도 지원해요. 메인 라이브러리에서는 같은 설정을 `edges` 배열 하나로 표현해요. 아래 두 함수는 모두 호출이 시작될 때만 실행돼요.
 
 ```typescript
 // compat 버전 (Lodash 호환, maxWait 등 추가 옵션)
@@ -42,43 +44,41 @@ import { debounce } from 'es-toolkit/compat';
 const debouncedCompat = debounce(func, 300, {
   leading: true,
   trailing: false,
-  maxWait: 1000,
 });
 
 // 메인 라이브러리 버전 (더 빠름, 간단함)
 import { debounce } from 'es-toolkit';
 const debouncedMain = debounce(func, 300, {
-  edges: ['leading'], // leading/trailing 대신 edges 사용
+  edges: ['leading'],
 });
 ```
 
-leading과 trailing 옵션:
+`leading`과 `trailing` 옵션으로 함수가 실행되는 시점을 바꿀 수 있어요. 기본값처럼 `trailing`만 `true`이면 호출이 멈추고 대기 시간이 지난 뒤에 실행돼요. `leading`만 `true`이면 첫 호출에서 바로 실행되고, 대기 시간 안에 이어지는 호출은 무시돼요. 둘 다 `true`이면 첫 호출에서 바로 실행되고, 대기 시간 안에 다시 호출됐다면 호출이 멈춘 뒤에 한 번 더 실행돼요.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
 const func = () => console.log('실행됨');
 
-// leading: true - 첫 호출 시 즉시 실행
-const leadingDebounce = debounce(func, 1000, { leading: true });
-leadingDebounce(); // 즉시 "실행됨" 출력
-leadingDebounce(); // 1초 대기
-// 1초 후 추가 실행 없음
+// 첫 호출에서 바로 실행하고, 이어지는 호출은 무시해요
+const leadingDebounce = debounce(func, 1000, { leading: true, trailing: false });
+leadingDebounce(); // 바로 '실행됨'을 출력해요
+leadingDebounce(); // 무시돼요
 
-// trailing: true (기본값) - 마지막 호출 후 지연 시간 뒤 실행
+// 호출이 멈추고 1초가 지난 뒤에 실행해요
 const trailingDebounce = debounce(func, 1000, { trailing: true });
-trailingDebounce(); // 1초 대기
-trailingDebounce(); // 1초 대기 (이전 타이머 취소)
-// 1초 후 "실행됨" 출력
+trailingDebounce();
+trailingDebounce(); // 이전 타이머를 취소하고 1초를 다시 기다려요
+// 1초 후 '실행됨'을 출력해요
 
-// 둘 다 true - 시작과 끝에서 실행
+// 첫 호출에서 바로 실행하고, 호출이 멈춘 뒤에 한 번 더 실행해요
 const bothDebounce = debounce(func, 1000, {
   leading: true,
   trailing: true,
 });
-bothDebounce(); // 즉시 "실행됨" 출력
-bothDebounce(); // 1초 대기
-// 1초 후 "실행됨" 출력 (trailing)
+bothDebounce(); // 바로 '실행됨'을 출력해요
+bothDebounce();
+// 1초 후 '실행됨'을 한 번 더 출력해요
 ```
 
 호출이 계속 이어지는 중에도 함수를 실행하려면 `maxWait`를 쓰세요. 예를 들어, `wait`를 100ms로 하고 0~180ms에 60ms마다 호출하면, 호출이 멈춘 뒤인 280ms가 되어서야 실행돼요. `maxWait: 150`을 설정하면 호출이 이어지는 중인 150ms에도 실행돼요.
@@ -100,88 +100,7 @@ setInterval(() => {
 }, 100); // 100ms마다 호출하지만 2초마다 "저장됨" 출력
 ```
 
-실제 검색 예제:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class SearchComponent {
-  constructor() {
-    this.searchInput = document.getElementById('search');
-
-    // 사용자 입력을 300ms 디바운스
-    this.debouncedSearch = debounce(this.performSearch.bind(this), 300, {
-      leading: false, // 입력 시작시 즉시 검색하지 않음
-      trailing: true, // 입력 멈춘 후 검색
-    });
-
-    this.searchInput.addEventListener('input', e => {
-      this.debouncedSearch(e.target.value);
-    });
-  }
-
-  performSearch(query) {
-    if (query.length < 2) return;
-
-    console.log('API 호출:', query);
-    // fetch(`/api/search?q=${query}`)...
-  }
-}
-```
-
-스크롤 이벤트 최적화:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-// 스크롤 이벤트를 100ms 디바운스하되, 최대 500ms마다는 실행
-const optimizedScrollHandler = debounce(
-  () => {
-    const scrollTop = window.pageYOffset;
-    console.log('스크롤 위치:', scrollTop);
-
-    // 헤더 숨김/표시 로직
-    if (scrollTop > 100) {
-      document.header.classList.add('hidden');
-    } else {
-      document.header.classList.remove('hidden');
-    }
-  },
-  100,
-  { maxWait: 500 }
-);
-
-window.addEventListener('scroll', optimizedScrollHandler);
-```
-
-API 호출 제한:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class AutoSave {
-  constructor() {
-    // 500ms 디바운스, 최대 5초마다는 저장
-    this.debouncedSave = debounce(this.saveToServer.bind(this), 500, { maxWait: 5000 });
-  }
-
-  onTextChange(content) {
-    this.pendingContent = content;
-    this.debouncedSave();
-  }
-
-  saveToServer() {
-    if (!this.pendingContent) return;
-
-    console.log('서버에 저장:', this.pendingContent);
-    // fetch('/api/save', { ... })
-
-    this.pendingContent = null;
-  }
-}
-```
-
-cancel과 flush 메서드:
+디바운스된 함수에는 `cancel`과 `flush` 메서드가 있어요. `cancel`은 기다리던 실행을 취소하고, `flush`는 기다리던 실행을 바로 해요. 아래 예시에서 첫 호출은 `cancel`로 취소돼서 실행되지 않고, 두 번째 호출은 `flush`로 1초를 기다리지 않고 바로 실행돼요.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
@@ -190,68 +109,29 @@ const debouncedFunc = debounce(() => {
   console.log('실행됨');
 }, 1000);
 
-debouncedFunc(); // 1초 대기 중
-
-// 대기 중인 실행을 취소
+// 기다리던 실행을 취소해요
+debouncedFunc();
 debouncedFunc.cancel();
 
-// 또는 즉시 실행
-debouncedFunc(); // 1초 대기 시작
-debouncedFunc.flush(); // 즉시 "실행됨" 출력하고 타이머 취소
+// 기다리던 실행을 바로 해요
+debouncedFunc();
+debouncedFunc.flush(); // 바로 '실행됨'을 출력해요
 ```
 
-버튼 클릭 중복 방지:
+사용자 입력에 따라 검색 API를 호출할 때처럼, 빠르게 이어지는 이벤트를 한 번의 작업으로 합칠 때 유용해요. 아래 예시는 입력이 멈추고 300ms가 지나면 마지막 입력값으로 한 번만 검색해요.
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-const handleSubmit = debounce(
-  async formData => {
-    console.log('폼 제출 중...');
-    try {
-      const response = await fetch('/api/submit', {
-        method: 'POST',
-        body: formData,
-      });
-      console.log('제출 완료');
-    } catch (error) {
-      console.error('제출 실패:', error);
-    }
-  },
-  1000,
-  { leading: true, trailing: false } // 첫 클릭만 처리
-);
+const searchInput = document.getElementById('search');
 
-document.getElementById('submit-btn').addEventListener('click', e => {
-  const formData = new FormData(e.target.form);
-  handleSubmit(formData);
-});
-```
+// 입력이 멈추고 300ms가 지나면 검색해요
+const debouncedSearch = debounce(query => {
+  console.log('API 호출:', query);
+}, 300);
 
-리사이즈 이벤트 처리:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-const handleResize = debounce(
-  () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    console.log('창 크기 변경:', { width, height });
-
-    // 레이아웃 재계산
-    recalculateLayout();
-  },
-  250,
-  { leading: false, trailing: true }
-);
-
-window.addEventListener('resize', handleResize);
-
-// 페이지 종료 시 정리
-window.addEventListener('beforeunload', () => {
-  handleResize.cancel();
+searchInput.addEventListener('input', e => {
+  debouncedSearch(e.target.value);
 });
 ```
 

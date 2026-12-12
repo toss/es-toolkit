@@ -18,40 +18,41 @@ const curriedFunction = curry(func, arity);
 
 当您想要对函数进行柯里化以便更容易地进行部分应用时，使用 `curry`。它对于逐步提供参数或使用占位符稍后在特定位置提供参数非常有用。
 
+可以向柯里化后的函数逐个传递参数，也可以一次传递多个参数。当收到的参数个数达到原函数的参数个数时，才会调用原函数。在下面的示例中，无论如何拆分传递参数，只要 `1`、`2`、`3` 都已传入，就会调用 `add` 并返回 `6`。
+
 ```typescript
 import { curry } from 'es-toolkit/compat';
 
-// 基本用法
 function add(a, b, c) {
   return a + b + c;
 }
 
 const curriedAdd = curry(add);
 
-// 可以用各种方式调用
+// 拆分传递参数，结果也相同
 console.log(curriedAdd(1)(2)(3)); // 6
 console.log(curriedAdd(1, 2)(3)); // 6
 console.log(curriedAdd(1)(2, 3)); // 6
 console.log(curriedAdd(1, 2, 3)); // 6
 ```
 
-与主库 curry 的比较:
+与主库的 `curry` 相比，这个函数可以一次接受多个参数，并且还支持 `curry.placeholder`。主库的 `curry` 一次只接受一个参数，因此像 `curriedMain(1, 2)` 这样调用时，`2` 会被忽略。
 
 ```typescript
-// compat 版本 (灵活，但较慢)
+// compat 版本（灵活但较慢）
 import { curry } from 'es-toolkit/compat';
 const curriedCompat = curry(add);
-curriedCompat(1, 2)(3); // 支持
-curriedCompat(1)(curry.placeholder, 3)(2); // 支持占位符
+curriedCompat(1, 2)(3); // 6
+curriedCompat(1)(curry.placeholder, 3)(2); // 6
 
-// 主库版本 (更快，但只能一次一个)
+// 主库版本（更快，一次只接受一个参数）
 import { curry } from 'es-toolkit';
 const curriedMain = curry(add);
-curriedMain(1)(2)(3); // 支持
-curriedMain(1, 2)(3); // 不支持
+curriedMain(1)(2)(3); // 6
+curriedMain(1, 2)(3); // 2 被忽略，因此返回的是函数而不是 6
 ```
 
-使用占位符功能:
+传入 `curry.placeholder` 可以把该位置留空，先确定后面的参数。留空的位置会按顺序由下一次调用传入的参数从前往后填充。在下面的示例中，先确定第三个参数 `'!'`，之后再传入问候语和名字。
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
@@ -62,136 +63,33 @@ function greet(greeting, name, punctuation) {
 
 const curriedGreet = curry(greet);
 
-// 使用占位符跳过中间参数
+// 将前两个位置留空，只确定最后一个参数
 const greetWithExclamation = curriedGreet(curry.placeholder, curry.placeholder, '!');
-console.log(greetWithExclamation('Hello', 'John')); // "Hello, John!"
+console.log(greetWithExclamation('Hello', 'John')); // 'Hello, John!'
 
+// 确定第一个参数后，将第二个位置留空并确定第三个参数
 const sayHello = curriedGreet('Hello');
-console.log(sayHello(curry.placeholder, '~')('Jane')); // "Hello, Jane~"
+console.log(sayHello(curry.placeholder, '~')('Jane')); // 'Hello, Jane~'
 ```
 
-在函数式编程中使用:
+可以通过 `arity` 设置收集到多少个参数后才调用原函数。如果省略，则使用 `func.length`。只有剩余参数（`...words`）的函数的 `func.length` 为 `0`，所以会在第一次调用时立即执行，但如果将 `arity` 设为 `3`，就会等到收集到 3 个参数为止。
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
 
-// 创建映射函数
-const map = curry((fn, array) => array.map(fn));
-const filter = curry((predicate, array) => array.filter(predicate));
-
-const numbers = [1, 2, 3, 4, 5];
-
-// 创建可重用的函数
-const double = x => x * 2;
-const isEven = x => x % 2 === 0;
-
-const mapDouble = map(double);
-const filterEven = filter(isEven);
-
-console.log(mapDouble(numbers)); // [2, 4, 6, 8, 10]
-console.log(filterEven(numbers)); // [2, 4]
-
-// 函数组合
-const processNumbers = nums => mapDouble(filterEven(nums));
-console.log(processNumbers(numbers)); // [4, 8]
-```
-
-配置 API 客户端:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-function apiRequest(method, baseUrl, endpoint, options) {
-  return fetch(`${baseUrl}${endpoint}`, {
-    method,
-    ...options,
-  });
+function joinWords(...words) {
+  return words.join(' ');
 }
 
-const curriedApiRequest = curry(apiRequest);
+// 省略 arity 时会立即执行
+console.log(curry(joinWords)('I')); // 'I'
 
-// 使用默认设置创建专用函数
-const apiGet = curriedApiRequest('GET', 'https://api.example.com');
-const apiPost = curriedApiRequest('POST', 'https://api.example.com');
-
-// 包含认证标头
-const authenticatedPost = apiPost(curry.placeholder, {
-  headers: { Authorization: 'Bearer token123' },
-});
-
-// 使用
-apiGet('/users'); // GET https://api.example.com/users
-authenticatedPost('/users'); // POST with auth headers
+// 等到收集到 3 个参数为止
+const curriedJoin = curry(joinWords, 3);
+console.log(curriedJoin('I')('learn')('currying')); // 'I learn currying'
 ```
 
-数学运算函数:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-const calculate = curry((operation, a, b) => {
-  switch (operation) {
-    case '+':
-      return a + b;
-    case '-':
-      return a - b;
-    case '*':
-      return a * b;
-    case '/':
-      return a / b;
-    default:
-      throw new Error('不支持的操作');
-  }
-});
-
-// 专用操作函数
-const add = calculate('+');
-const subtract = calculate('-');
-const multiply = calculate('*');
-
-console.log(add(5, 3)); // 8
-console.log(subtract(10)(4)); // 6
-console.log(multiply(3, 4)); // 12
-
-// 使用占位符固定第二个操作数
-const addFive = calculate('+', curry.placeholder, 5);
-console.log(addFive(10)); // 15
-```
-
-指定参数个数:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-function variableArgsFunction(a, b, c, ...rest) {
-  return [a, b, c, rest];
-}
-
-// 将参数个数限制为 3
-const curriedFixed = curry(variableArgsFunction, 3);
-
-console.log(curriedFixed(1)(2)(3)); // [1, 2, 3, []]
-console.log(curriedFixed(1, 2)(3)); // [1, 2, 3, []]
-
-// 不指定参数个数使用 (默认值: function.length)
-const curriedDefault = curry(variableArgsFunction); // arity = 3
-```
-
-简单的柯里化替代方案:
-
-```typescript
-// 使用 curry
-const curriedAdd = curry((a, b, c) => a + b + c);
-
-// 手动闭包 (更快)
-const manualCurry = a => b => c => a + b + c;
-
-// 两者产生相同的结果
-console.log(curriedAdd(1)(2)(3)); // 6
-console.log(manualCurry(1)(2)(3)); // 6
-```
-
-也支持构造函数:
+用 `new` 调用柯里化后的函数时，会将原函数作为构造函数调用。在下面的示例中，先创建一个已将 `city` 设为 `'Seoul'` 的构造函数，然后用 `new` 调用它来创建 `Person` 实例。
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
@@ -205,11 +103,41 @@ function Person(name, age, city) {
 const CurriedPerson = curry(Person);
 const SeoulPerson = CurriedPerson(curry.placeholder, curry.placeholder, 'Seoul');
 
-const person1 = new SeoulPerson('John', 30);
-const person2 = new SeoulPerson('Jane', 25);
+// 用 new 调用会创建 Person 实例
+const person = new SeoulPerson('John', 30);
+console.log(person); // Person { name: 'John', age: 30, city: 'Seoul' }
+```
 
-console.log(person1.city); // "Seoul"
-console.log(person2.city); // "Seoul"
+如果不需要 `curry.placeholder`，也可以直接用闭包进行柯里化。下面两个函数的结果相同，但闭包更快。
+
+```typescript
+import { curry } from 'es-toolkit/compat';
+
+// 用 curry 进行柯里化
+const curriedAdd = curry((a, b, c) => a + b + c);
+
+// 直接用闭包进行柯里化
+const manualCurry = a => b => c => a + b + c;
+
+console.log(curriedAdd(1)(2)(3)); // 6
+console.log(manualCurry(1)(2)(3)); // 6
+```
+
+在预先传入常用参数来创建可复用的函数时很有用。下面的示例对转换数组的函数进行柯里化，创建只预先确定了转换方式的 `mapDouble` 和 `filterEven`。
+
+```typescript
+import { curry } from 'es-toolkit/compat';
+
+const map = curry((fn, array) => array.map(fn));
+const filter = curry((predicate, array) => array.filter(predicate));
+
+// 只预先确定转换方式
+const mapDouble = map(x => x * 2);
+const filterEven = filter(x => x % 2 === 0);
+
+const numbers = [1, 2, 3, 4, 5];
+console.log(mapDouble(numbers)); // [2, 4, 6, 8, 10]
+console.log(filterEven(numbers)); // [2, 4]
 ```
 
 #### 参数

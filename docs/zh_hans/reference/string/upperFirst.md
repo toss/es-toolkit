@@ -28,28 +28,18 @@ upperFirst('FRED');
 // 返回值: 'FRED'
 ```
 
-在各种情况下都很有用:
+`upperFirst` 只转换整个字符串的第一个字符。因此,如下面的示例所示,即使是由多个单词组成的句子,从第二个单词开始仍保持小写。用于 camelCase 名称时,其余大写字母保持不变,只转换第一个字符,从而得到 PascalCase。
 
 ```typescript
-// 格式化用户名
-const userName = 'john';
-const displayName = upperFirst(userName);
-console.log(displayName); // 'John'
+import { upperFirst } from 'es-toolkit/string';
 
-// 将句子的第一个字母大写
-const sentence = 'hello world';
-const capitalizedSentence = upperFirst(sentence);
-console.log(capitalizedSentence); // 'Hello world'
+// 只将句子的第一个字母大写
+upperFirst('hello world');
+// 返回值: 'Hello world'
 
-// 处理多个名称
-const names = ['alice', 'bob', 'charlie'];
-const capitalizedNames = names.map(name => upperFirst(name));
-console.log(capitalizedNames); // ['Alice', 'Bob', 'Charlie']
-
-// 将camelCase转换为PascalCase
-const camelCase = 'firstName';
-const pascalCase = upperFirst(camelCase);
-console.log(pascalCase); // 'FirstName'
+// 将 camelCase 转换为 PascalCase
+upperFirst('firstName');
+// 返回值: 'FirstName'
 ```
 
 #### 参数

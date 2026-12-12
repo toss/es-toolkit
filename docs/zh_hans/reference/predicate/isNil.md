@@ -27,9 +27,11 @@ console.log(isNil([])); // false
 console.log(isNil({})); // false
 ```
 
-它也可以在 TypeScript 中用作类型守卫：
+`isNil` 是类型守卫，因此 TypeScript 会在每个分支中缩小值的类型。在下面的示例中，类型为 `string | null | undefined` 的 `value` 在 `isNil` 返回 `true` 的分支中被缩小为 `null | undefined`，在 `else` 分支中被缩小为 `string`。因此可以在 `else` 分支中直接调用 `toUpperCase`。
 
 ```typescript
+import { isNil } from 'es-toolkit/predicate';
+
 function processValue(value: string | null | undefined) {
   if (isNil(value)) {
     // value 现在被缩小为 null | undefined 类型

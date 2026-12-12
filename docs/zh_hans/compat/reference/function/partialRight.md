@@ -41,7 +41,7 @@ const greetAliceWithCustom = partialRight(greet, 'Alice', partialRight.placehold
 greetAliceWithCustom('Hello', '?'); // 'Hello Alice?'
 ```
 
-在大多数情况下可以用箭头函数替代:
+在大多数情况下可以用箭头函数替代。创建一个只接收前面的参数、并预先填入后面的参数来调用原始函数的箭头函数，它的行为就与 `partialRight` 完全相同。
 
 ```typescript
 // 使用箭头函数代替 partialRight(推荐)

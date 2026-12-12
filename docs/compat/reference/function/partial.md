@@ -41,7 +41,7 @@ const greetWithExclamation = partial(greet, partial.placeholder, 'Alice', '!');
 greetWithExclamation('Hi'); // 'Hi Alice!'
 ```
 
-In most cases, it can be replaced with arrow functions:
+In most cases, you can replace it with an arrow function. Write an arrow function that takes only the remaining arguments and calls the original function with the leading arguments filled in, and it behaves exactly like `partial`.
 
 ```typescript
 // Use arrow functions instead of partial (recommended)

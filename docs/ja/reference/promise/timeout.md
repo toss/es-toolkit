@@ -24,18 +24,19 @@ try {
 }
 ```
 
-`Promise.race()`と一緒に使用してタスクに時間制限を設定できます:
+`Promise.race()`にタスクと`timeout`を一緒に渡すと、タスクに時間制限を設定できます。以下の例では、`fetch`が5秒以内に終わればそのレスポンスを返し、先に5秒が経過すると`TimeoutError`で拒否されます。拒否された理由がタイムアウトかどうかは`instanceof TimeoutError`で確認できます。
 
 ```typescript
+import { TimeoutError } from 'es-toolkit/error';
+import { timeout } from 'es-toolkit/promise';
+
 async function fetchWithTimeout(url: string) {
   try {
-    const result = await Promise.race([
-      fetch(url),
-      timeout(5000), // 5秒制限
-    ]);
+    // 5秒以内に終わらなければTimeoutErrorで拒否されます
+    const result = await Promise.race([fetch(url), timeout(5000)]);
     return result;
   } catch (error) {
-    if (error.name === 'TimeoutError') {
+    if (error instanceof TimeoutError) {
       console.log('リクエストに時間がかかりすぎています');
     }
     throw error;

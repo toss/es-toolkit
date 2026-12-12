@@ -31,50 +31,24 @@ console.log(isString({})); // false
 console.log(isString(new String('hello'))); // false (String 对象)
 ```
 
-对数据验证和类型安全的字符串处理非常有用:
+`isString` 是类型守卫，因此在返回 `true` 的分支中，值会被缩小为 `string` 类型，可以直接调用 `trim` 等字符串方法。下面的示例中，如果是字符串，就去除首尾空白并转换为小写；如果不是字符串，就用 `String` 进行转换。
 
 ```typescript
-// 安全的字符串操作
-function processText(input: unknown): string {
+import { isString } from 'es-toolkit/predicate';
+
+function normalizeText(input: unknown): string {
   if (isString(input)) {
-    // TypeScript 将 input 推断为 string
+    // input 被缩小为 string 类型
     return input.trim().toLowerCase();
   }
 
-  // 将其他类型转换为字符串
   return String(input);
 }
 
-// 使用示例
-console.log(processText('  HELLO  ')); // 'hello'
-console.log(processText(123)); // '123'
-console.log(processText(true)); // 'true'
-console.log(processText(null)); // 'null'
-
-// 表单数据验证
-function validateForm(data: Record<string, unknown>) {
-  const errors: string[] = [];
-
-  if (!isString(data.name) || data.name.length === 0) {
-    errors.push('姓名为必填项');
-  }
-
-  if (!isString(data.email) || !data.email.includes('@')) {
-    errors.push('请输入有效的电子邮箱');
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
-}
-
-// 使用示例
-console.log(validateForm({ name: 'John', email: 'john@example.com' }));
-// { isValid: true, errors: [] }
-
-console.log(validateForm({ name: 123, email: 'invalid-email' }));
-// { isValid: false, errors: ['姓名为必填项', '请输入有效的电子邮箱'] }
+// 只对字符串去除空白并转换为小写
+console.log(normalizeText('  HELLO  ')); // 'hello'
+console.log(normalizeText(123)); // '123'
+console.log(normalizeText(null)); // 'null'
 ```
 
 #### 参数

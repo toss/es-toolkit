@@ -27,9 +27,11 @@ async function example() {
 example();
 ```
 
-AbortSignal을 사용해서 지연을 취소할 수도 있어요:
+`signal` 옵션에 `AbortSignal`을 넘기면 기다리는 도중에 지연을 취소할 수 있어요. 아래 예시에서는 50ms 뒤에 `abort`를 호출하기 때문에, 1초를 다 기다리지 않고 `delay`가 반환한 Promise가 `AbortError`로 거부돼요. 그래서 `try` 블록의 나머지 코드는 실행되지 않고 `catch` 블록으로 넘어가요.
 
 ```typescript
+import { delay } from 'es-toolkit/promise';
+
 async function cancellableDelay() {
   const controller = new AbortController();
   const { signal } = controller;

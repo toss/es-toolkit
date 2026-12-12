@@ -27,9 +27,11 @@ if (isNode()) {
 }
 ```
 
-조건부로 Node.js 모듈을 사용할 때도 유용해요:
+환경마다 다른 전역 객체를 읽을 때도 유용해요. 아래 예시는 Node.js에서는 `process`에서 운영체제와 Node.js 버전을 읽고, 그 밖의 환경에서는 `navigator`에서 브라우저 정보를 읽어요.
 
 ```typescript
+import { isNode } from 'es-toolkit/predicate';
+
 function getEnvironmentInfo() {
   if (isNode()) {
     return {
