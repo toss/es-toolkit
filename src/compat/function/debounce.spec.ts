@@ -658,6 +658,51 @@ describe('debounce', () => {
     expect(calledAt).toEqual([100]);
   });
 
+  it('should not invoke on the trailing edge when `trailing` is set to `undefined`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const func = vi.fn();
+    const debounced = debounce(func, 100, { trailing: undefined });
+
+    debounced();
+    vi.advanceTimersByTime(200);
+
+    expect(func).not.toHaveBeenCalled();
+  });
+
+  it('should use `wait` as `maxWait` when `maxWait` is set to `undefined`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, { maxWait: undefined });
+
+    for (let i = 0; i < 5; i++) {
+      debounced();
+      vi.advanceTimersByTime(50);
+    }
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([100, 200, 300]);
+  });
+
+  it('should use the default options when `options` is `null`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 100, null as any);
+
+    debounced();
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([100]);
+  });
+
   it('should treat a `NaN` `wait` and `maxWait` as `0`', () => {
     vi.useFakeTimers();
     onTestFinished(() => {

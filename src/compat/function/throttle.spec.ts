@@ -472,4 +472,50 @@ describe('throttle', () => {
 
     expect(calls).toEqual(['0 a', '20 b', '70 c']);
   });
+
+  it('should not invoke on the leading edge when `leading` is set to `undefined`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 100, { leading: undefined });
+
+    throttled();
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([100]);
+  });
+
+  it('should not invoke on the trailing edge when `trailing` is set to `undefined`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 100, { trailing: undefined });
+
+    throttled();
+    vi.advanceTimersByTime(50);
+    throttled();
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([0]);
+  });
+
+  it('should use the default options when `options` is `null`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const throttled = throttle(() => calledAt.push(Date.now()), 100, null as any);
+
+    throttled();
+    vi.advanceTimersByTime(50);
+    throttled();
+    vi.advanceTimersByTime(200);
+
+    expect(calledAt).toEqual([0, 100]);
+  });
 });
