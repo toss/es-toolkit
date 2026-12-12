@@ -46,7 +46,7 @@ console.log(withCustomDelimiter);
 // }
 ```
 
-It's useful for flattening configuration objects like this:
+It's useful for turning a nested configuration object into flat key-value pairs. In the example below, nested objects become dot-separated keys like `'database.credentials.username'`, and the `features` array becomes `'features.0'` and `'features.1'` with each index as part of the key.
 
 ```typescript
 // Flatten a configuration object

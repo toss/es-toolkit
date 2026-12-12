@@ -32,19 +32,16 @@ upperCase('HTTPSRequest');
 // 반환 값: 'HTTPS REQUEST'
 ```
 
-다양한 명명 규칙을 통일된 대문자 형식으로 변환할 때 유용해요:
+표기법이 섞인 이름 목록을 같은 형식으로 맞출 때 유용해요. 아래 예시는 snake_case, camelCase, kebab-case로 된 키에 `upperCase`를 적용해서, 모두 공백으로 구분된 대문자 형식으로 바꿔요.
 
 ```typescript
-// API 응답의 다양한 키 이름을 통일해요
+import { upperCase } from 'es-toolkit/string';
+
+// 표기법이 다른 키를 같은 형식으로 바꿔요
 const apiKeys = ['user_name', 'firstName', 'email-address', 'phoneNumber'];
 const upperCaseKeys = apiKeys.map(key => upperCase(key));
 console.log(upperCaseKeys);
 // ['USER NAME', 'FIRST NAME', 'EMAIL ADDRESS', 'PHONE NUMBER']
-
-// 파일 이름을 표시할 때 사용해요
-const fileName = 'profile_image_thumbnail.jpg';
-const displayName = upperCase(fileName.replace('.jpg', ''));
-console.log(displayName); // 'PROFILE IMAGE THUMBNAIL'
 ```
 
 #### 파라미터

@@ -45,7 +45,7 @@ console.log(processData('hello')); // 'hello'
 console.log(processData('hello', x => x.toUpperCase())); // 'HELLO'
 ```
 
-In most cases, it can be replaced with a simpler arrow function `x => x`:
+In most cases, you can replace it with the arrow function `x => x`. Since `x => x` also returns the value it receives as is, passing it to `map` or `filter` instead of `identity` works exactly the same way.
 
 ```typescript
 // Using arrow function instead of identity (recommended)

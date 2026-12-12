@@ -28,28 +28,21 @@ words('Lunedì 18 Set');
 // 戻り値: ['Lunedì', '18', 'Set']
 ```
 
-さまざまな状況で文字列を単語に分割する際に活用できます:
+`_`、`-`、`.`のような区切り記号は単語の境界とみなし、結果から除きます。文字と数字の間も単語の境界とみなすため、以下の例のようにsnake_caseやkebab-caseの名前はもちろん、バージョン番号が混ざった文字列も分割できます。
 
 ```typescript
-// 変数名を単語に分割して他の命名規則に変換
-const variableName = 'getUserProfile';
-const wordList = words(variableName);
-console.log(wordList); // ['get', 'User', 'Profile']
+import { words } from 'es-toolkit/string';
 
-// snake_caseを単語に分割
-const snakeCase = 'user_profile_data';
-const snakeWords = words(snakeCase);
-console.log(snakeWords); // ['user', 'profile', 'data']
+// snake_caseとkebab-caseを単語に分割
+words('user_profile_data');
+// 戻り値: ['user', 'profile', 'data']
 
-// kebab-caseを単語に分割
-const kebabCase = 'user-profile-data';
-const kebabWords = words(kebabCase);
-console.log(kebabWords); // ['user', 'profile', 'data']
+words('user-profile-data');
+// 戻り値: ['user', 'profile', 'data']
 
-// 複雑な文字列も処理
-const complex = 'XMLHttpRequest2.0_parser-v1.2';
-const complexWords = words(complex);
-console.log(complexWords); // ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
+// 文字と数字の間、ドットの前後でも分割
+words('XMLHttpRequest2.0_parser-v1.2');
+// 戻り値: ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
 ```
 
 #### パラメータ

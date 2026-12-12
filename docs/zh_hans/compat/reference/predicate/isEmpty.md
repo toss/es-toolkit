@@ -43,7 +43,7 @@ isEmpty({ 0: 'a', length: 1 }); // false
 isEmpty({ length: 0 }); // false
 ```
 
-原始值都被视为空值：
+数字、布尔值等原始值无论值是什么，都始终被视为空，因此返回 `true`。但字符串是按长度判断的，所以像 `'text'` 这样有字符的字符串会返回 `false`。
 
 ```typescript
 import { isEmpty } from 'es-toolkit/compat';

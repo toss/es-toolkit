@@ -82,7 +82,7 @@ const clonedWithFunc = cloneDeepWith(objWithFunc, value => {
 // }
 ```
 
-循環参照とカスタマイザーの組み合わせ:
+自分自身を指す循環参照があるオブジェクトも、カスタマイザーと一緒にコピーできます。以下の例では、数値はカスタマイザーによって 100 を足した値に変わり、`self` は元のオブジェクトではなくコピーされたオブジェクトを指します。
 
 ```typescript
 import { cloneDeepWith } from 'es-toolkit/compat';

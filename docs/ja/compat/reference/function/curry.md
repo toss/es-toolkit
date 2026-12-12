@@ -18,40 +18,41 @@ const curriedFunction = curry(func, arity);
 
 部分適用を容易にするために関数をカリー化したい場合に `curry` を使用します。引数を段階的に提供する場合や、プレースホルダーを使用して特定の位置の引数を後で提供する場合に便利です。
 
+カリー化した関数には、引数を一つずつ渡しても、複数をまとめて渡しても構いません。受け取った引数が元の関数の引数の数だけ揃うと、そのときに元の関数を呼び出します。下の例では、引数をどのように分けて渡しても、`1`、`2`、`3` がすべて揃うと `add` が呼び出され、`6` を返します。
+
 ```typescript
 import { curry } from 'es-toolkit/compat';
 
-// 基本的な使用法
 function add(a, b, c) {
   return a + b + c;
 }
 
 const curriedAdd = curry(add);
 
-// さまざまな方法で呼び出し可能
+// 引数を分けて渡しても結果は同じです
 console.log(curriedAdd(1)(2)(3)); // 6
 console.log(curriedAdd(1, 2)(3)); // 6
 console.log(curriedAdd(1)(2, 3)); // 6
 console.log(curriedAdd(1, 2, 3)); // 6
 ```
 
-メインライブラリの curry との比較:
+メインライブラリの `curry` と比べると、この関数は一度に複数の引数を受け取れ、`curry.placeholder` にも対応しています。メインライブラリの `curry` は一度に引数を一つしか受け取らないため、`curriedMain(1, 2)` のように呼び出すと `2` は無視されます。
 
 ```typescript
-// compat バージョン (柔軟、ただし遅い)
+// compat バージョン(柔軟だが遅い)
 import { curry } from 'es-toolkit/compat';
 const curriedCompat = curry(add);
-curriedCompat(1, 2)(3); // サポート
-curriedCompat(1)(curry.placeholder, 3)(2); // プレースホルダーサポート
+curriedCompat(1, 2)(3); // 6
+curriedCompat(1)(curry.placeholder, 3)(2); // 6
 
-// メインライブラリバージョン (より速い、ただし一度に一つずつのみ)
+// メインライブラリバージョン(より高速、引数を一つずつしか受け取らない)
 import { curry } from 'es-toolkit';
 const curriedMain = curry(add);
-curriedMain(1)(2)(3); // サポート
-curriedMain(1, 2)(3); // サポートされていない
+curriedMain(1)(2)(3); // 6
+curriedMain(1, 2)(3); // 2 が無視されるので、6 ではなく関数を返します
 ```
 
-プレースホルダー機能の使用:
+`curry.placeholder` を渡すと、その位置を空けたまま、後ろの引数から先に決められます。空けた位置は、次の呼び出しで渡した引数で前から順に埋められます。下の例では、3 番目の引数である `'!'` を先に決め、後から挨拶と名前を渡します。
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
@@ -62,136 +63,33 @@ function greet(greeting, name, punctuation) {
 
 const curriedGreet = curry(greet);
 
-// プレースホルダーで中間引数をスキップ
+// 前の 2 つの位置を空けて、最後の引数だけを決めます
 const greetWithExclamation = curriedGreet(curry.placeholder, curry.placeholder, '!');
-console.log(greetWithExclamation('Hello', 'John')); // "Hello, John!"
+console.log(greetWithExclamation('Hello', 'John')); // 'Hello, John!'
 
+// 最初の引数を決めた後、2 番目の位置を空けて 3 番目の引数を決めます
 const sayHello = curriedGreet('Hello');
-console.log(sayHello(curry.placeholder, '~')('Jane')); // "Hello, Jane~"
+console.log(sayHello(curry.placeholder, '~')('Jane')); // 'Hello, Jane~'
 ```
 
-関数型プログラミングでの活用:
+`arity` で、いくつの引数が揃ったら元の関数を呼び出すかを決められます。省略すると `func.length` を使います。残余引数(`...words`)だけを持つ関数は `func.length` が `0` なので最初の呼び出しですぐに実行されますが、`arity` を `3` にすると引数が 3 つ揃うまで待ちます。
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
 
-// マッピング関数を作成
-const map = curry((fn, array) => array.map(fn));
-const filter = curry((predicate, array) => array.filter(predicate));
-
-const numbers = [1, 2, 3, 4, 5];
-
-// 再利用可能な関数を生成
-const double = x => x * 2;
-const isEven = x => x % 2 === 0;
-
-const mapDouble = map(double);
-const filterEven = filter(isEven);
-
-console.log(mapDouble(numbers)); // [2, 4, 6, 8, 10]
-console.log(filterEven(numbers)); // [2, 4]
-
-// 関数合成
-const processNumbers = nums => mapDouble(filterEven(nums));
-console.log(processNumbers(numbers)); // [4, 8]
-```
-
-API クライアントの構成:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-function apiRequest(method, baseUrl, endpoint, options) {
-  return fetch(`${baseUrl}${endpoint}`, {
-    method,
-    ...options,
-  });
+function joinWords(...words) {
+  return words.join(' ');
 }
 
-const curriedApiRequest = curry(apiRequest);
+// arity を省略するとすぐに実行されます
+console.log(curry(joinWords)('I')); // 'I'
 
-// デフォルト設定で特化した関数を生成
-const apiGet = curriedApiRequest('GET', 'https://api.example.com');
-const apiPost = curriedApiRequest('POST', 'https://api.example.com');
-
-// 認証ヘッダーを含む
-const authenticatedPost = apiPost(curry.placeholder, {
-  headers: { Authorization: 'Bearer token123' },
-});
-
-// 使用
-apiGet('/users'); // GET https://api.example.com/users
-authenticatedPost('/users'); // POST with auth headers
+// 引数が 3 つ揃うまで待ちます
+const curriedJoin = curry(joinWords, 3);
+console.log(curriedJoin('I')('learn')('currying')); // 'I learn currying'
 ```
 
-数学演算関数:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-const calculate = curry((operation, a, b) => {
-  switch (operation) {
-    case '+':
-      return a + b;
-    case '-':
-      return a - b;
-    case '*':
-      return a * b;
-    case '/':
-      return a / b;
-    default:
-      throw new Error('サポートされていない演算');
-  }
-});
-
-// 特化した演算関数
-const add = calculate('+');
-const subtract = calculate('-');
-const multiply = calculate('*');
-
-console.log(add(5, 3)); // 8
-console.log(subtract(10)(4)); // 6
-console.log(multiply(3, 4)); // 12
-
-// プレースホルダーで第二オペランドを固定
-const addFive = calculate('+', curry.placeholder, 5);
-console.log(addFive(10)); // 15
-```
-
-引数個数の指定:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-function variableArgsFunction(a, b, c, ...rest) {
-  return [a, b, c, rest];
-}
-
-// 引数個数を 3 に制限
-const curriedFixed = curry(variableArgsFunction, 3);
-
-console.log(curriedFixed(1)(2)(3)); // [1, 2, 3, []]
-console.log(curriedFixed(1, 2)(3)); // [1, 2, 3, []]
-
-// 引数個数なしで使用 (デフォルト値: function.length)
-const curriedDefault = curry(variableArgsFunction); // arity = 3
-```
-
-シンプルなカリー化の代替:
-
-```typescript
-// curry を使用
-const curriedAdd = curry((a, b, c) => a + b + c);
-
-// 手動クロージャ (より速い)
-const manualCurry = a => b => c => a + b + c;
-
-// どちらも同じ結果
-console.log(curriedAdd(1)(2)(3)); // 6
-console.log(manualCurry(1)(2)(3)); // 6
-```
-
-コンストラクタ関数もサポート:
+カリー化した関数を `new` で呼び出すと、元の関数をコンストラクタとして呼び出します。下の例では、`city` を `'Seoul'` に決めておいたコンストラクタを作り、`new` で呼び出して `Person` インスタンスを作成します。
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
@@ -205,11 +103,41 @@ function Person(name, age, city) {
 const CurriedPerson = curry(Person);
 const SeoulPerson = CurriedPerson(curry.placeholder, curry.placeholder, 'Seoul');
 
-const person1 = new SeoulPerson('John', 30);
-const person2 = new SeoulPerson('Jane', 25);
+// new で呼び出すと Person インスタンスが作成されます
+const person = new SeoulPerson('John', 30);
+console.log(person); // Person { name: 'John', age: 30, city: 'Seoul' }
+```
 
-console.log(person1.city); // "Seoul"
-console.log(person2.city); // "Seoul"
+`curry.placeholder` が必要なければ、クロージャで直接カリー化しても構いません。下の 2 つの関数は同じ結果になりますが、クロージャの方が高速です。
+
+```typescript
+import { curry } from 'es-toolkit/compat';
+
+// curry でカリー化します
+const curriedAdd = curry((a, b, c) => a + b + c);
+
+// クロージャで直接カリー化します
+const manualCurry = a => b => c => a + b + c;
+
+console.log(curriedAdd(1)(2)(3)); // 6
+console.log(manualCurry(1)(2)(3)); // 6
+```
+
+よく使う引数をあらかじめ渡して、再利用できる関数を作るときに便利です。下の例では、配列を変換する関数をカリー化して、変換方法だけを決めておいた `mapDouble` と `filterEven` を作ります。
+
+```typescript
+import { curry } from 'es-toolkit/compat';
+
+const map = curry((fn, array) => array.map(fn));
+const filter = curry((predicate, array) => array.filter(predicate));
+
+// 変換方法だけをあらかじめ決めておきます
+const mapDouble = map(x => x * 2);
+const filterEven = filter(x => x % 2 === 0);
+
+const numbers = [1, 2, 3, 4, 5];
+console.log(mapDouble(numbers)); // [2, 4, 6, 8, 10]
+console.log(filterEven(numbers)); // [2, 4]
 ```
 
 #### パラメータ

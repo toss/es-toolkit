@@ -20,10 +20,11 @@ const boundFunction = bind(func, thisObj, ...partialArgs);
 
 当您想要固定函数的 `this` 上下文或预先提供部分参数时，使用 `bind`。当您想使用占位符在特定位置稍后提供参数时特别有用。
 
+向 `bind` 传入函数、用作 `this` 的对象以及预先提供的参数，它会返回一个新函数。调用返回的函数时，新传入的参数会接在预先提供的参数之后，然后调用原函数。在下面的示例中，`this` 被固定为 `object`，第一个参数被固定为 `'你好'`。
+
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-// 基本用法
 function greet(greeting, punctuation) {
   return greeting + ' ' + this.user + punctuation;
 }
@@ -31,25 +32,27 @@ function greet(greeting, punctuation) {
 const object = { user: '张三' };
 const boundGreet = bind(greet, object, '你好');
 
-console.log(boundGreet('!')); // "你好 张三!"
-console.log(boundGreet('~')); // "你好 张三~"
+// 只传入最后一个参数
+console.log(boundGreet('!')); // '你好 张三!'
+console.log(boundGreet('~')); // '你好 张三~'
 ```
 
-与原生 bind 比较:
+如果不使用 `bind.placeholder`，结果与原生的 `Function.prototype.bind()` 相同。原生 `bind` 更快，所以这种情况下请使用原生 `bind`。
 
 ```typescript
-// 使用 bind
 import { bind } from 'es-toolkit/compat';
 
-const boundFn1 = bind(func, thisObj, 'arg1');
+// 使用 compat 的 bind
+const boundGreet1 = bind(greet, object, '你好');
 
 // 使用原生 bind（更快）
-const boundFn2 = func.bind(thisObj, 'arg1');
+const boundGreet2 = greet.bind(object, '你好');
 
-// 结果相同但原生更快
+console.log(boundGreet1('!')); // '你好 张三!'
+console.log(boundGreet2('!')); // '你好 张三!'
 ```
 
-使用占位符功能:
+传入 `bind.placeholder` 可以把该位置留空，先确定后面的参数。留空的位置会在调用返回的函数时，由传入的参数从前往后填充。在下面的示例中，只预先确定最后一个参数 `'分'`，前三个参数在调用时传入。
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -58,110 +61,14 @@ function calculate(operation, a, b, suffix) {
   return `${a} ${operation} ${b} = ${operation === '+' ? a + b : a - b}${suffix}`;
 }
 
-// 使用占位符稍后在特定位置提供参数
-const calcWithSuffix = bind(
-  calculate,
-  null,
-  bind.placeholder, // operation 稍后提供
-  bind.placeholder, // a 稍后提供
-  bind.placeholder, // b 稍后提供
-  '分' // suffix 预先提供
-);
+// 将前三个位置留空，只确定最后一个参数
+const calcWithSuffix = bind(calculate, null, bind.placeholder, bind.placeholder, bind.placeholder, '分');
 
-console.log(calcWithSuffix('+', 5, 3)); // "5 + 3 = 8分"
-console.log(calcWithSuffix('-', 10, 4)); // "10 - 4 = 6分"
+console.log(calcWithSuffix('+', 5, 3)); // '5 + 3 = 8分'
+console.log(calcWithSuffix('-', 10, 4)); // '10 - 4 = 6分'
 ```
 
-更实用的占位符示例:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-function apiRequest(method, url, options, callback) {
-  // API 请求逻辑
-  console.log(`${method} ${url}`, options);
-  callback(`${method} 请求完成`);
-}
-
-// 为 POST 请求创建部分应用函数
-const postRequest = bind(
-  apiRequest,
-  null,
-  'POST', // 固定 method
-  bind.placeholder, // url 稍后提供
-  { 'Content-Type': 'application/json' }, // 固定 options
-  bind.placeholder // callback 稍后提供
-);
-
-postRequest('/api/users', result => {
-  console.log(result); // "POST 请求完成"
-});
-
-postRequest('/api/products', result => {
-  console.log(result); // "POST 请求完成"
-});
-```
-
-方法绑定:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class Logger {
-  constructor(prefix) {
-    this.prefix = prefix;
-  }
-
-  log(level, message) {
-    console.log(`[${this.prefix}] ${level}: ${message}`);
-  }
-}
-
-const logger = new Logger('MyApp');
-
-// 绑定方法以在不同上下文中使用
-const logError = bind(logger.log, logger, 'ERROR');
-const logInfo = bind(logger.log, logger, 'INFO');
-
-// 现在可以独立使用
-setTimeout(() => logError('服务器连接失败'), 1000);
-setTimeout(() => logInfo('应用程序已启动'), 2000);
-```
-
-在事件处理器中使用:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class ButtonHandler {
-  constructor(name) {
-    this.name = name;
-    this.clickCount = 0;
-  }
-
-  handleClick(event, customData) {
-    this.clickCount++;
-    console.log(`${this.name} 按钮点击 #${this.clickCount}`);
-    console.log('自定义数据:', customData);
-    console.log('事件类型:', event.type);
-  }
-}
-
-const handler = new ButtonHandler('菜单');
-
-// 预先提供自定义数据，稍后传递事件
-const boundHandler = bind(
-  handler.handleClick,
-  handler,
-  bind.placeholder, // event 稍后传入
-  '菜单已选择' // customData 预先提供
-);
-
-// 连接到 DOM 事件（event 自动作为第一个参数传递）
-document.getElementById('menu-btn')?.addEventListener('click', boundHandler);
-```
-
-也支持构造函数:
+用 `new` 调用返回的函数时，作为 `this` 传入的值会被忽略，原函数会作为构造函数被调用。在下面的示例中，先创建一个已将 `city` 设为 `'首尔'` 的构造函数，然后用 `new` 调用它来创建 `Person` 实例。
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -169,35 +76,28 @@ import { bind } from 'es-toolkit/compat';
 function Person(name, age, city) {
   this.name = name;
   this.age = age;
-  this.city = city || '首尔';
+  this.city = city;
 }
 
-// 创建首尔居民的构造函数
 const SeoulPerson = bind(Person, null, bind.placeholder, bind.placeholder, '首尔');
 
-const person1 = new SeoulPerson('张三', 30);
-const person2 = new SeoulPerson('李四', 25);
-
-console.log(person1); // Person { name: '张三', age: 30, city: '首尔' }
-console.log(person2); // Person { name: '李四', age: 25, city: '首尔' }
+// 用 new 调用会创建 Person 实例
+const person = new SeoulPerson('张三', 30);
+console.log(person); // Person { name: '张三', age: 30, city: '首尔' }
 ```
 
-在函数式编程中使用:
+在固定作为回调传入的函数的部分参数时很有用。下面的示例将 `parseInt` 的第二个参数（基数）固定为 `10`。这样 `map` 传入的索引就不会被用作基数，所有字符串都会按十进制转换。
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-const numbers = [1, 2, 3, 4, 5];
-
-// 将 parseInt 基数固定为 10
+// 第一个位置留空，将基数固定为 10
 const parseDecimal = bind(parseInt, null, bind.placeholder, 10);
 
-// 在 map 中安全使用
-const parsed = ['1', '2', '3'].map(parseDecimal);
-console.log(parsed); // [1, 2, 3]
+console.log(['1', '2', '3'].map(parseDecimal)); // [1, 2, 3]
 
-// 使用普通 parseInt 时的问题
-const problematic = ['1', '2', '3'].map(parseInt); // [1, NaN, NaN]
+// 直接传入 parseInt 时，索引会被用作基数
+console.log(['1', '2', '3'].map(parseInt)); // [1, NaN, NaN]
 ```
 
 #### 参数

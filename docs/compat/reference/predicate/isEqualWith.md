@@ -55,7 +55,7 @@ const obj2 = {
 isEqualWith(obj1, obj2, customizer); // true
 ```
 
-Special handling for Map and Set:
+The customizer also applies to the keys and values inside a `Map` or `Set`. In the example below, the customizer compares strings without regard to case, so two `Map`s whose keys differ only in case are equal, and so are two `Set`s whose values differ only in case.
 
 ```typescript
 import { isEqualWith } from 'es-toolkit/compat';

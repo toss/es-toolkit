@@ -40,9 +40,11 @@ const complexData = {
 console.log(isJSONValue(complexData)); // true
 ```
 
-JSON으로 직렬화할 수 없는 값들을 정확하게 구분해요. 함수, `undefined`, `Symbol`, 클래스 인스턴스 등은 JSON 명세에서 지원하지 않는 타입이므로 `false`를 반환해요:
+JSON으로 직렬화할 수 없는 값에는 `false`를 반환해요. 함수, `undefined`, `Symbol`, `BigInt`, 그리고 `Date`나 `RegExp` 같은 클래스 인스턴스는 JSON 명세에 없는 타입이에요. 객체나 배열 안에 이런 값이 하나라도 들어 있으면 그 객체나 배열도 `false`예요.
 
 ```typescript
+import { isJSONValue } from 'es-toolkit/predicate';
+
 // undefined는 JSON에서 지원되지 않음
 console.log(isJSONValue(undefined)); // false
 
@@ -67,111 +69,76 @@ console.log(isJSONValue([1, 2, undefined])); // false
 console.log(isJSONValue(BigInt(123))); // false
 ```
 
-JSON 직렬화 전 데이터 검증에서 유용해요:
+`isJSONValue`는 타입 가드라서 `true`를 반환하면 값이 JSON 값 타입으로 좁혀져요. 아래 예시는 검사를 통과한 값만 `JSON.stringify`로 직렬화하고, 함수가 들어 있는 객체처럼 직렬화할 수 없는 값에는 `null`을 반환해요.
 
 ```typescript
-// 안전한 JSON 직렬화
+import { isJSONValue } from 'es-toolkit/predicate';
+
 function safeJsonStringify(data: unknown): string | null {
   if (isJSONValue(data)) {
-    // data가 유효한 JSON 값임이 보장됨
+    // data가 JSON 값 타입으로 좁혀져요
     return JSON.stringify(data);
   }
 
-  console.warn('데이터가 JSON 직렬화 가능하지 않습니다');
   return null;
 }
 
-// API 요청 데이터 검증
-function sendApiRequest(data: unknown) {
-  if (isJSONValue(data)) {
-    const jsonPayload = JSON.stringify(data);
-    // API 요청 전송
-    console.log('전송할 데이터:', jsonPayload);
-    return fetch('/api/data', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: jsonPayload,
-    });
-  }
-
-  throw new Error('API 데이터는 JSON 직렬화 가능해야 합니다');
-}
-
-// localStorage 저장 전 검증
-function saveToStorage(key: string, value: unknown) {
-  if (isJSONValue(value)) {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  }
-
-  console.error('localStorage에 저장할 수 없는 데이터 타입입니다');
-  return false;
-}
-
-// 설정 파일 검증
-function validateConfig(config: unknown) {
-  if (isJSONValue(config)) {
-    return {
-      isValid: true,
-      config,
-      serialized: JSON.stringify(config),
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Config must be a valid JSON value',
-  };
-}
+// JSON 값일 때만 직렬화해요
+console.log(safeJsonStringify({ name: 'test', values: [1, 2, 3] })); // '{"name":"test","values":[1,2,3]}'
+console.log(safeJsonStringify({ name: 'test', callback: () => {} })); // null
 ```
 
-다른 타입 가드들과 조합해서 사용할 수 있어요.
+[`isJSONObject`](./isJSONObject.md)나 [`isJSONArray`](./isJSONArray.md)와 함께 쓰면 JSON 값의 종류에 따라 처리를 나눌 수 있어요. 아래 예시는 먼저 `isJSONValue`로 JSON 값인지 확인한 뒤, 객체이면 키 목록을, 배열이면 길이를, 나머지 원시 값이면 값 그대로를 출력해요.
 
 ```typescript
-// 구체적인 JSON 타입 확인
-function processJsonData(data: unknown) {
+import { isJSONArray, isJSONObject, isJSONValue } from 'es-toolkit/predicate';
+
+function describeJsonData(data: unknown) {
   if (!isJSONValue(data)) {
     throw new Error('Invalid JSON value');
   }
 
-  // 이제 data는 유효한 JSON 값임이 보장됨
+  // JSON 값의 종류에 따라 처리를 나눠요
   if (isJSONObject(data)) {
-    console.log('JSON 객체입니다:', Object.keys(data));
+    console.log('JSON 객체예요:', Object.keys(data));
   } else if (isJSONArray(data)) {
-    console.log('JSON 배열입니다:', data.length, '개 항목');
+    console.log('JSON 배열이에요:', data.length, '개 항목');
   } else {
-    console.log('원시 JSON 값입니다:', typeof data, data);
+    console.log('원시 JSON 값이에요:', data);
   }
 }
-
-// 중첩된 데이터 검증
-const testData = {
-  valid: { name: 'test', values: [1, 2, 3] },
-  invalid: { name: 'test', callback: () => {} },
-};
-
-console.log(isJSONValue(testData.valid)); // true
-console.log(isJSONValue(testData.invalid)); // false
 ```
 
-엣지 케이스들:
+숫자는 유한한 값만 `true`를 반환해요. `Infinity`, `-Infinity`, `NaN`은 `JSON.stringify`가 `null`로 바꿔 버려서 원래 값을 그대로 저장할 수 없기 때문에 `false`예요. 빈 문자열, `0`, `false`는 유효한 JSON 값이라 `true`를 반환해요.
 
 ```typescript
-// 특수 숫자 값들
-console.log(isJSONValue(Infinity)); // false (JSON에서 null로 변환됨)
-console.log(isJSONValue(-Infinity)); // false
-console.log(isJSONValue(NaN)); // false (JSON에서 null로 변환됨)
+import { isJSONValue } from 'es-toolkit/predicate';
 
-// 빈 값들
-console.log(isJSONValue('')); // true (빈 문자열)
+// 유한하지 않은 숫자는 false를 반환해요
+console.log(isJSONValue(Infinity)); // false
+console.log(isJSONValue(-Infinity)); // false
+console.log(isJSONValue(NaN)); // false
+
+// 비어 있거나 거짓으로 평가되는 값도 JSON 값이에요
+console.log(isJSONValue('')); // true
 console.log(isJSONValue(0)); // true
 console.log(isJSONValue(false)); // true
+```
 
-// 프로토타입이 있는 객체들
-const obj = Object.create({ inherited: 'value' });
-obj.own = 'property';
-console.log(isJSONValue(obj)); // true (순수 객체로 처리)
+객체는 프로토타입이 `Object.prototype`이거나 `null`인 순수 객체일 때만 `true`를 반환해요. `Object.create`로 다른 객체를 프로토타입으로 지정해서 만든 객체는 `false`를 반환해요.
+
+```typescript
+import { isJSONValue } from 'es-toolkit/predicate';
+
+// 프로토타입이 null인 객체는 true를 반환해요
+const bareObject = Object.create(null);
+bareObject.own = 'property';
+console.log(isJSONValue(bareObject)); // true
+
+// 다른 객체를 프로토타입으로 가진 객체는 false를 반환해요
+const derivedObject = Object.create({ inherited: 'value' });
+derivedObject.own = 'property';
+console.log(isJSONValue(derivedObject)); // false
 ```
 
 #### 파라미터

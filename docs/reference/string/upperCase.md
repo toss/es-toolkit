@@ -32,19 +32,16 @@ upperCase('HTTPSRequest');
 // Returns: 'HTTPS REQUEST'
 ```
 
-Useful when converting various naming conventions to a unified uppercase format:
+It's useful when you want to bring a list of names written in mixed notations into the same format. The example below applies `upperCase` to keys written in snake_case, camelCase, and kebab-case, turning them all into space-separated uppercase.
 
 ```typescript
-// Unify various key names from API responses
+import { upperCase } from 'es-toolkit/string';
+
+// Convert keys in different notations to the same format
 const apiKeys = ['user_name', 'firstName', 'email-address', 'phoneNumber'];
 const upperCaseKeys = apiKeys.map(key => upperCase(key));
 console.log(upperCaseKeys);
 // ['USER NAME', 'FIRST NAME', 'EMAIL ADDRESS', 'PHONE NUMBER']
-
-// Use when displaying file names
-const fileName = 'profile_image_thumbnail.jpg';
-const displayName = upperCase(fileName.replace('.jpg', ''));
-console.log(displayName); // 'PROFILE IMAGE THUMBNAIL'
 ```
 
 #### Parameters

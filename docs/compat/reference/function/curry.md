@@ -18,40 +18,41 @@ const curriedFunction = curry(func, arity);
 
 Use `curry` when you want to curry a function to make partial application easier. It's useful for providing arguments step by step or using placeholders to provide arguments at specific positions later.
 
+You can pass arguments to the curried function one at a time or several at once. Once it has received as many arguments as the original function takes, it calls the original function. In the example below, however you split the arguments, `add` is called and returns `6` once `1`, `2`, and `3` have all been passed.
+
 ```typescript
 import { curry } from 'es-toolkit/compat';
 
-// Basic usage
 function add(a, b, c) {
   return a + b + c;
 }
 
 const curriedAdd = curry(add);
 
-// Can be called in various ways
+// Splitting the arguments gives the same result
 console.log(curriedAdd(1)(2)(3)); // 6
 console.log(curriedAdd(1, 2)(3)); // 6
 console.log(curriedAdd(1)(2, 3)); // 6
 console.log(curriedAdd(1, 2, 3)); // 6
 ```
 
-Comparison with main library curry:
+Compared with `curry` from the main library, this function can take several arguments at once and also supports `curry.placeholder`. The main library's `curry` takes only one argument at a time, so if you call it like `curriedMain(1, 2)`, the `2` is ignored.
 
 ```typescript
-// compat version (flexible, but slower)
+// compat version (flexible but slow)
 import { curry } from 'es-toolkit/compat';
 const curriedCompat = curry(add);
-curriedCompat(1, 2)(3); // supported
-curriedCompat(1)(curry.placeholder, 3)(2); // placeholder support
+curriedCompat(1, 2)(3); // 6
+curriedCompat(1)(curry.placeholder, 3)(2); // 6
 
-// main library version (faster, but one at a time only)
+// Main library version (faster, takes one argument at a time)
 import { curry } from 'es-toolkit';
 const curriedMain = curry(add);
-curriedMain(1)(2)(3); // supported
-curriedMain(1, 2)(3); // not supported
+curriedMain(1)(2)(3); // 6
+curriedMain(1, 2)(3); // 2 is ignored, so it returns a function instead of 6
 ```
 
-Using placeholder feature:
+Pass `curry.placeholder` to leave a position empty and fill in later arguments first. The empty positions are filled from the front with the arguments of the next call. In the example below, the third argument `'!'` is set first, and the greeting and name are passed later.
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
@@ -62,136 +63,33 @@ function greet(greeting, name, punctuation) {
 
 const curriedGreet = curry(greet);
 
-// Skip middle arguments with placeholder
+// Leave the first two positions empty and set only the last argument
 const greetWithExclamation = curriedGreet(curry.placeholder, curry.placeholder, '!');
-console.log(greetWithExclamation('Hello', 'John')); // "Hello, John!"
+console.log(greetWithExclamation('Hello', 'John')); // 'Hello, John!'
 
+// Set the first argument, then leave the second position empty and set the third
 const sayHello = curriedGreet('Hello');
-console.log(sayHello(curry.placeholder, '~')('Jane')); // "Hello, Jane~"
+console.log(sayHello(curry.placeholder, '~')('Jane')); // 'Hello, Jane~'
 ```
 
-Using in functional programming:
+Use `arity` to set how many arguments must be collected before the original function is called. If you omit it, `func.length` is used. A function with only a rest parameter (`...words`) has a `func.length` of `0`, so it runs on the first call, but with `arity` set to `3`, it waits until three arguments are collected.
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
 
-// Create mapping functions
-const map = curry((fn, array) => array.map(fn));
-const filter = curry((predicate, array) => array.filter(predicate));
-
-const numbers = [1, 2, 3, 4, 5];
-
-// Create reusable functions
-const double = x => x * 2;
-const isEven = x => x % 2 === 0;
-
-const mapDouble = map(double);
-const filterEven = filter(isEven);
-
-console.log(mapDouble(numbers)); // [2, 4, 6, 8, 10]
-console.log(filterEven(numbers)); // [2, 4]
-
-// Function composition
-const processNumbers = nums => mapDouble(filterEven(nums));
-console.log(processNumbers(numbers)); // [4, 8]
-```
-
-Configuring API client:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-function apiRequest(method, baseUrl, endpoint, options) {
-  return fetch(`${baseUrl}${endpoint}`, {
-    method,
-    ...options,
-  });
+function joinWords(...words) {
+  return words.join(' ');
 }
 
-const curriedApiRequest = curry(apiRequest);
+// Without arity, it runs right away
+console.log(curry(joinWords)('I')); // 'I'
 
-// Create specialized functions with default settings
-const apiGet = curriedApiRequest('GET', 'https://api.example.com');
-const apiPost = curriedApiRequest('POST', 'https://api.example.com');
-
-// Include authentication headers
-const authenticatedPost = apiPost(curry.placeholder, {
-  headers: { Authorization: 'Bearer token123' },
-});
-
-// Usage
-apiGet('/users'); // GET https://api.example.com/users
-authenticatedPost('/users'); // POST with auth headers
+// Waits until three arguments are collected
+const curriedJoin = curry(joinWords, 3);
+console.log(curriedJoin('I')('learn')('currying')); // 'I learn currying'
 ```
 
-Mathematical operation functions:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-const calculate = curry((operation, a, b) => {
-  switch (operation) {
-    case '+':
-      return a + b;
-    case '-':
-      return a - b;
-    case '*':
-      return a * b;
-    case '/':
-      return a / b;
-    default:
-      throw new Error('Unsupported operation');
-  }
-});
-
-// Specialized operation functions
-const add = calculate('+');
-const subtract = calculate('-');
-const multiply = calculate('*');
-
-console.log(add(5, 3)); // 8
-console.log(subtract(10)(4)); // 6
-console.log(multiply(3, 4)); // 12
-
-// Fix second operand with placeholder
-const addFive = calculate('+', curry.placeholder, 5);
-console.log(addFive(10)); // 15
-```
-
-Specifying arity:
-
-```typescript
-import { curry } from 'es-toolkit/compat';
-
-function variableArgsFunction(a, b, c, ...rest) {
-  return [a, b, c, rest];
-}
-
-// Limit arity to 3
-const curriedFixed = curry(variableArgsFunction, 3);
-
-console.log(curriedFixed(1)(2)(3)); // [1, 2, 3, []]
-console.log(curriedFixed(1, 2)(3)); // [1, 2, 3, []]
-
-// Use without arity (default: function.length)
-const curriedDefault = curry(variableArgsFunction); // arity = 3
-```
-
-Simple currying alternative:
-
-```typescript
-// Using curry
-const curriedAdd = curry((a, b, c) => a + b + c);
-
-// Manual closure (faster)
-const manualCurry = a => b => c => a + b + c;
-
-// Both produce the same result
-console.log(curriedAdd(1)(2)(3)); // 6
-console.log(manualCurry(1)(2)(3)); // 6
-```
-
-Constructor functions are also supported:
+If you call the curried function with `new`, it calls the original function as a constructor. In the example below, it creates a constructor with `city` set to `'Seoul'`, then calls it with `new` to create a `Person` instance.
 
 ```typescript
 import { curry } from 'es-toolkit/compat';
@@ -205,11 +103,41 @@ function Person(name, age, city) {
 const CurriedPerson = curry(Person);
 const SeoulPerson = CurriedPerson(curry.placeholder, curry.placeholder, 'Seoul');
 
-const person1 = new SeoulPerson('John', 30);
-const person2 = new SeoulPerson('Jane', 25);
+// Calling it with new creates a Person instance
+const person = new SeoulPerson('John', 30);
+console.log(person); // Person { name: 'John', age: 30, city: 'Seoul' }
+```
 
-console.log(person1.city); // "Seoul"
-console.log(person2.city); // "Seoul"
+If you don't need `curry.placeholder`, you can curry with closures yourself. The two functions below give the same result, but the closure is faster.
+
+```typescript
+import { curry } from 'es-toolkit/compat';
+
+// Curry with curry
+const curriedAdd = curry((a, b, c) => a + b + c);
+
+// Curry with closures yourself
+const manualCurry = a => b => c => a + b + c;
+
+console.log(curriedAdd(1)(2)(3)); // 6
+console.log(manualCurry(1)(2)(3)); // 6
+```
+
+It's useful for creating reusable functions by passing frequently used arguments in advance. The example below curries functions that transform arrays, creating `mapDouble` and `filterEven` with only the transformation set in advance.
+
+```typescript
+import { curry } from 'es-toolkit/compat';
+
+const map = curry((fn, array) => array.map(fn));
+const filter = curry((predicate, array) => array.filter(predicate));
+
+// Set only the transformation in advance
+const mapDouble = map(x => x * 2);
+const filterEven = filter(x => x % 2 === 0);
+
+const numbers = [1, 2, 3, 4, 5];
+console.log(mapDouble(numbers)); // [2, 4, 6, 8, 10]
+console.log(filterEven(numbers)); // [2, 4]
 ```
 
 #### Parameters

@@ -20,26 +20,62 @@ const limitedFunction = before(n, func);
 
 当您想要限制函数只执行到特定次数时，请使用 `before`。这对于限制函数调用次数或只在初始设置阶段执行函数时非常有用。
 
+向 `before` 传入次数 `n` 和一个函数，它会创建一个最多执行原始函数 `n - 1` 次的新函数。在下面的示例中，`n` 为 3，所以只有前两次调用会增加 `count`，从第三次调用开始直接返回最后一次的结果 `2`。
+
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-// 基本用法
 let count = 0;
 const beforeThree = before(3, () => ++count);
 
-console.log(beforeThree()); // 1 (第一次调用)
-console.log(beforeThree()); // 2 (第二次调用)
-console.log(beforeThree()); // 2 (从第三次调用开始返回最后结果)
-console.log(beforeThree()); // 2 (继续返回最后结果)
+// 前两次调用会执行原始函数
+console.log(beforeThree()); // 1
+console.log(beforeThree()); // 2
+
+// 从第三次调用开始返回最后一次的结果
+console.log(beforeThree()); // 2
+console.log(beforeThree()); // 2
 ```
 
-使用闭包的替代方案：
+传给新函数的参数会原样传递给原始函数。执行次数用完之后，即使传入不同的参数，也不会再执行原始函数。在下面的示例中，第三次调用虽然传入了 `'multiply'`，但不会进行计算，而是返回第二次调用的结果 `6`。
 
 ```typescript
+import { before } from 'es-toolkit/compat';
+
+const limitedCalculator = before(3, (operation, a, b) => {
+  return operation === 'add' ? a + b : a - b;
+});
+
+// 参数会原样传递给原始函数
+console.log(limitedCalculator('add', 5, 3)); // 8
+console.log(limitedCalculator('subtract', 10, 4)); // 6
+
+// 执行次数已用完，返回最后一次的结果
+console.log(limitedCalculator('multiply', 7, 2)); // 6
+```
+
+如果 `n` 为 0 或 1，原始函数一次都不会执行。此时新函数始终返回 `undefined`。
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
+const neverCalled = before(0, () => '结果');
+const alsoNeverCalled = before(1, () => '结果');
+
+// 原始函数不会执行，所以返回 undefined
+console.log(neverCalled()); // undefined
+console.log(alsoNeverCalled()); // undefined
+```
+
+也可以不使用 `before`，而是用闭包自己实现。把调用次数和最后一次的结果保存在变量中，只在次数小于 `limit - 1` 时执行原始函数即可。
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
 // 使用 before
 const beforeThree = before(3, myFunction);
 
-// 使用闭包（更简单更快）
+// 用闭包自己实现
 function createBefore(limit, callback) {
   let callCount = 0;
   let lastResult;
@@ -56,124 +92,24 @@ function createBefore(limit, callback) {
 const beforeThreeAlternative = createBefore(3, myFunction);
 ```
 
-用作初始化函数：
+它适用于初始化这类只需在开始时执行一次的操作。把 `n` 设为 2 时，原始函数只在第一次调用时执行，之后的调用会原样返回第一次的结果。
 
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-class Database {
-  constructor() {
-    this.isInitialized = false;
+const initialize = before(2, () => {
+  console.log('正在初始化数据库...');
+  return '初始化完成';
+});
 
-    // 初始化只执行一次
-    this.initialize = before(2, () => {
-      console.log('正在初始化数据库...');
-      this.setupConnection();
-      this.isInitialized = true;
-      return '初始化完成';
-    });
-  }
-
-  setupConnection() {
-    // 实际连接设置逻辑
-  }
-
-  query(sql) {
-    const initResult = this.initialize();
-    console.log(initResult); // 第一次调用: "初始化完成"，之后：相同结果
-
-    // 查询执行逻辑
-    return `执行查询: ${sql}`;
-  }
+function query(sql) {
+  initialize();
+  return `执行查询: ${sql}`;
 }
 
-const db = new Database();
-db.query('SELECT * FROM users'); // 执行初始化
-db.query('SELECT * FROM products'); // 不执行初始化
-```
-
-限制 API 调用：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// 最多允许 5 次 API 调用
-const limitedApiCall = before(6, endpoint => {
-  console.log(`API 调用: ${endpoint}`);
-  return fetch(endpoint).then(res => res.json());
-});
-
-// 前 5 次执行实际的 API 调用
-limitedApiCall('/api/data1'); // 实际调用
-limitedApiCall('/api/data2'); // 实际调用
-limitedApiCall('/api/data3'); // 实际调用
-limitedApiCall('/api/data4'); // 实际调用
-limitedApiCall('/api/data5'); // 实际调用
-limitedApiCall('/api/data6'); // 返回最后结果（不进行 API 调用）
-```
-
-限制事件监听器：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// 最多处理 3 次点击事件
-const limitedClickHandler = before(4, event => {
-  console.log('处理点击:', event.target.id);
-  return `处理完成: ${Date.now()}`;
-});
-
-document.getElementById('button').addEventListener('click', limitedClickHandler);
-// 只处理前 3 次点击，之后返回最后结果
-```
-
-处理参数和返回值：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const limitedCalculator = before(3, (operation, a, b) => {
-  const result = operation === 'add' ? a + b : a - b;
-  console.log(`计算: ${a} ${operation} ${b} = ${result}`);
-  return result;
-});
-
-console.log(limitedCalculator('add', 5, 3)); // "计算: 5 add 3 = 8"，返回: 8
-console.log(limitedCalculator('subtract', 10, 4)); // "计算: 10 subtract 4 = 6"，返回: 6
-console.log(limitedCalculator('multiply', 7, 2)); // 不计算，返回: 6（最后结果）
-```
-
-传递 0 或 1 会使函数不执行：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const neverCalled = before(0, () => {
-  console.log('此函数不会执行');
-  return '结果';
-});
-
-const onceOnly = before(1, () => {
-  console.log('此函数也不会执行');
-  return '结果';
-});
-
-console.log(neverCalled()); // undefined
-console.log(onceOnly()); // undefined
-```
-
-资源清理优化：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// 函数引用会自动清理以防止内存泄漏
-const limitedProcessor = before(2, data => {
-  // 复杂的数据处理
-  return processComplexData(data);
-});
-
-// 第 2 次调用后，原始函数引用被移除（垃圾回收）
+// 只在第一次查询时执行初始化
+query('SELECT * FROM users'); // 输出 '正在初始化数据库...'
+query('SELECT * FROM products'); // 不会再次执行初始化
 ```
 
 #### 参数

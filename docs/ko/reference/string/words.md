@@ -28,28 +28,21 @@ words('Lunedì 18 Set');
 // 반환 값: ['Lunedì', '18', 'Set']
 ```
 
-다양한 상황에서 문자열을 단어로 분리할 때 활용할 수 있어요:
+`_`, `-`, `.` 같은 구분 기호는 단어 경계로 보고 결과에서 빼요. 글자와 숫자 사이도 단어 경계로 봐서, 아래 예시처럼 snake_case나 kebab-case 이름은 물론 버전 번호가 섞인 문자열도 나눌 수 있어요.
 
 ```typescript
-// 변수명을 단어로 분리해서 다른 명명 규칙으로 변환해요
-const variableName = 'getUserProfile';
-const wordList = words(variableName);
-console.log(wordList); // ['get', 'User', 'Profile']
+import { words } from 'es-toolkit/string';
 
-// snake_case를 단어로 분리해요
-const snakeCase = 'user_profile_data';
-const snakeWords = words(snakeCase);
-console.log(snakeWords); // ['user', 'profile', 'data']
+// snake_case와 kebab-case를 단어로 나눠요
+words('user_profile_data');
+// 반환 값: ['user', 'profile', 'data']
 
-// kebab-case를 단어로 분리해요
-const kebabCase = 'user-profile-data';
-const kebabWords = words(kebabCase);
-console.log(kebabWords); // ['user', 'profile', 'data']
+words('user-profile-data');
+// 반환 값: ['user', 'profile', 'data']
 
-// 복잡한 문자열도 처리해요
-const complex = 'XMLHttpRequest2.0_parser-v1.2';
-const complexWords = words(complex);
-console.log(complexWords); // ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
+// 글자와 숫자 사이, 점 앞뒤에서도 나눠요
+words('XMLHttpRequest2.0_parser-v1.2');
+// 반환 값: ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
 ```
 
 #### 파라미터

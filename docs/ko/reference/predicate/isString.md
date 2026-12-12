@@ -31,50 +31,24 @@ console.log(isString({})); // false
 console.log(isString(new String('hello'))); // false (String 객체)
 ```
 
-데이터 검증과 타입 안전한 문자열 처리에 유용해요:
+`isString`은 타입 가드라서 `true`를 반환한 분기에서는 값이 `string`으로 좁혀지고, `trim` 같은 문자열 메서드를 바로 호출할 수 있어요. 아래 예시는 문자열이면 앞뒤 공백을 지우고 소문자로 바꾸고, 문자열이 아니면 `String`으로 변환해요.
 
 ```typescript
-// 안전한 문자열 조작
-function processText(input: unknown): string {
+import { isString } from 'es-toolkit/predicate';
+
+function normalizeText(input: unknown): string {
   if (isString(input)) {
-    // TypeScript가 input을 string으로 추론
+    // input이 string 타입으로 좁혀져요
     return input.trim().toLowerCase();
   }
 
-  // 다른 타입은 문자열로 변환
   return String(input);
 }
 
-// 사용 예시
-console.log(processText('  HELLO  ')); // 'hello'
-console.log(processText(123)); // '123'
-console.log(processText(true)); // 'true'
-console.log(processText(null)); // 'null'
-
-// 폼 데이터 검증
-function validateForm(data: Record<string, unknown>) {
-  const errors: string[] = [];
-
-  if (!isString(data.name) || data.name.length === 0) {
-    errors.push('이름은 필수 입력 항목입니다');
-  }
-
-  if (!isString(data.email) || !data.email.includes('@')) {
-    errors.push('유효한 이메일을 입력해주세요');
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
-}
-
-// 사용 예시
-console.log(validateForm({ name: 'John', email: 'john@example.com' }));
-// { isValid: true, errors: [] }
-
-console.log(validateForm({ name: 123, email: 'invalid-email' }));
-// { isValid: false, errors: ['이름은 필수 입력 항목입니다', '유효한 이메일을 입력해주세요'] }
+// 문자열만 공백을 지우고 소문자로 바꿔요
+console.log(normalizeText('  HELLO  ')); // 'hello'
+console.log(normalizeText(123)); // '123'
+console.log(normalizeText(null)); // 'null'
 ```
 
 #### 파라미터

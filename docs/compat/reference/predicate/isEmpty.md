@@ -43,7 +43,7 @@ isEmpty({ 0: 'a', length: 1 }); // false
 isEmpty({ length: 0 }); // false
 ```
 
-All primitive values are treated as empty:
+Primitive values such as numbers and booleans are always considered empty regardless of their value, so it returns `true`. Strings are the exception: they are judged by their length, so a string with characters like `'text'` returns `false`.
 
 ```typescript
 import { isEmpty } from 'es-toolkit/compat';

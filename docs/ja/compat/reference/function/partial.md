@@ -41,7 +41,7 @@ const greetWithExclamation = partial(greet, partial.placeholder, 'Alice', '!');
 greetWithExclamation('Hi'); // 'Hi Alice!'
 ```
 
-ほとんどの場合、アロー関数で代替できます:
+ほとんどの場合、アロー関数で代替できます。前方の引数をあらかじめ入れて元の関数を呼び出し、残りの引数だけを受け取るアロー関数を作れば、`partial` と同じように動作します。
 
 ```typescript
 // partial の代わりにアロー関数を使用(推奨)

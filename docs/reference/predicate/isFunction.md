@@ -34,29 +34,12 @@ console.log(isFunction(RegExp)); // true
 console.log(isFunction(Promise)); // true
 ```
 
-Also detects built-in JavaScript functions and classes:
+It returns `false` for values that aren't functions. Even a value that looks like a function, such as an object with a `call` method, isn't treated as a function unless `typeof` reports it as `'function'`.
 
 ```typescript
-// Built-in constructors
-console.log(isFunction(Object)); // true
-console.log(isFunction(String)); // true
-console.log(isFunction(Number)); // true
-console.log(isFunction(Boolean)); // true
+import { isFunction } from 'es-toolkit/predicate';
 
-// Typed array constructors
-console.log(isFunction(Int8Array)); // true
-console.log(isFunction(Uint8Array)); // true
-console.log(isFunction(Float32Array)); // true
-
-// Proxy and Reflect
-console.log(isFunction(Proxy)); // true
-console.log(isFunction(Reflect.get)); // true
-```
-
-Distinguishes from non-function values:
-
-```typescript
-// Non-functions
+// Returns false for values that aren't functions
 console.log(isFunction({})); // false
 console.log(isFunction([])); // false
 console.log(isFunction('text')); // false
@@ -64,45 +47,29 @@ console.log(isFunction(42)); // false
 console.log(isFunction(null)); // false
 console.log(isFunction(undefined)); // false
 
-// Function-like but not functions
+// Returns false even for objects that look like functions
 console.log(isFunction({ call: function () {} })); // false
 ```
 
-Useful for callback function validation or dynamic function invocation:
+`isFunction` is a type guard, so inside the branch where it returns `true`, you can call the value as a function. In the example below, an optional callback is called with the computed result only when it is a function.
 
 ```typescript
-// Callback function validation
-function processData(data: any[], callback?: unknown) {
-  const result = data.map(item => item * 2);
+import { isFunction } from 'es-toolkit/predicate';
 
-  if (isFunction(callback)) {
-    // Can safely call callback since it's confirmed to be a function
-    callback(result);
+function doubleAll(numbers: number[], onDone?: unknown) {
+  const result = numbers.map(n => n * 2);
+
+  if (isFunction(onDone)) {
+    // onDone is narrowed to a function type, so you can call it directly
+    onDone(result);
   }
 
   return result;
 }
 
-// Dynamic function execution
-function executeIfFunction(fn: unknown, ...args: any[]) {
-  if (isFunction(fn)) {
-    return fn(...args);
-  }
-
-  console.log('Given value is not a function');
-  return null;
-}
-
-// Checking functions in method chaining
-const utils = {
-  data: [1, 2, 3],
-  process(fn: unknown) {
-    if (isFunction(fn)) {
-      this.data = this.data.map(fn);
-    }
-    return this;
-  },
-};
+// Calls the callback only when it is a function
+doubleAll([1, 2, 3], result => console.log(result)); // Logs [2, 4, 6]
+doubleAll([1, 2, 3], 'not a function'); // Does not call the callback
 ```
 
 #### Parameters

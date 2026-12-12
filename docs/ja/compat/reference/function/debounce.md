@@ -20,21 +20,23 @@ const debouncedFunction = debounce(func, wait, options);
 
 関数呼び出しを遅延させたい場合は `debounce` を使用してください。検索入力、スクロールイベント、ボタンクリックなどでの過度な呼び出しを防ぐのに便利です。
 
+`debounce` で関数をラップし、ラップした関数を通常どおり呼び出します。下の例では 300ms 以内に 3 回呼び出しているので、最初の 2 回の呼び出しは実行されず、最後の呼び出しから 300ms 後に `'Angular'` で 1 回だけ実行されます。
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-// 基本的な使用法
 const searchFunction = debounce(query => {
   console.log('検索:', query);
 }, 300);
 
-// 300ms 以内に再度呼び出されなければ実行される
-searchFunction('React'); // 実行されない
-searchFunction('Vue'); // 実行されない
-searchFunction('Angular'); // 300ms 後に "検索: Angular" と出力
+// 300ms 以内に続けて呼び出します
+searchFunction('React');
+searchFunction('Vue');
+searchFunction('Angular');
+// 300ms 後に '検索: Angular' だけが出力されます
 ```
 
-メインライブラリの debounce との比較:
+メインライブラリの `debounce` と比べると、この関数は Lodash と同じように `leading` と `trailing` オプションで実行タイミングを決め、`maxWait` オプションにも対応しています。メインライブラリでは同じ設定を `edges` 配列ひとつで表します。下の 2 つの関数はどちらも、呼び出しが始まったときにだけ実行されます。
 
 ```typescript
 // compat バージョン(Lodash 互換、maxWait などの追加オプション)
@@ -42,43 +44,41 @@ import { debounce } from 'es-toolkit/compat';
 const debouncedCompat = debounce(func, 300, {
   leading: true,
   trailing: false,
-  maxWait: 1000,
 });
 
 // メインライブラリバージョン(より高速でシンプル)
 import { debounce } from 'es-toolkit';
 const debouncedMain = debounce(func, 300, {
-  edges: ['leading'], // leading/trailing の代わりに edges を使用
+  edges: ['leading'],
 });
 ```
 
-leading と trailing オプション:
+`leading` と `trailing` オプションで、関数が実行されるタイミングを変えられます。デフォルトのように `trailing` だけが `true` なら、呼び出しが止まって待機時間が過ぎた後に実行されます。`leading` だけが `true` なら、最初の呼び出しですぐに実行され、待機時間内に続く呼び出しは無視されます。両方が `true` なら、最初の呼び出しですぐに実行され、待機時間内に再び呼び出された場合は、呼び出しが止まった後にもう一度実行されます。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
 const func = () => console.log('実行されました');
 
-// leading: true - 最初の呼び出し時に即座に実行
-const leadingDebounce = debounce(func, 1000, { leading: true });
-leadingDebounce(); // 即座に "実行されました" と出力
-leadingDebounce(); // 1秒待機
-// 1秒後に追加の実行なし
+// 最初の呼び出しですぐに実行し、続く呼び出しは無視します
+const leadingDebounce = debounce(func, 1000, { leading: true, trailing: false });
+leadingDebounce(); // すぐに '実行されました' と出力します
+leadingDebounce(); // 無視されます
 
-// trailing: true(デフォルト) - 最後の呼び出し後の遅延時間後に実行
+// 呼び出しが止まって 1 秒経った後に実行します
 const trailingDebounce = debounce(func, 1000, { trailing: true });
-trailingDebounce(); // 1秒待機
-trailingDebounce(); // 1秒待機(前のタイマーをキャンセル)
-// 1秒後に "実行されました" と出力
+trailingDebounce();
+trailingDebounce(); // 前のタイマーをキャンセルし、再び 1 秒待ちます
+// 1 秒後に '実行されました' と出力します
 
-// 両方とも true - 開始時と終了時に実行
+// 最初の呼び出しですぐに実行し、呼び出しが止まった後にもう一度実行します
 const bothDebounce = debounce(func, 1000, {
   leading: true,
   trailing: true,
 });
-bothDebounce(); // 即座に "実行されました" と出力
-bothDebounce(); // 1秒待機
-// 1秒後に "実行されました" と出力(trailing)
+bothDebounce(); // すぐに '実行されました' と出力します
+bothDebounce();
+// 1 秒後にもう一度 '実行されました' と出力します
 ```
 
 呼び出しが続いている間も関数を実行したい場合は `maxWait` を使います。例えば、`wait` を 100ms にして 0〜180ms に 60ms ごとに呼び出すと、呼び出しが止まった後の 280ms まで実行されません。`maxWait: 150` を設定すると、呼び出しが続いている途中の 150ms にも実行されます。
@@ -100,88 +100,7 @@ setInterval(() => {
 }, 100); // 100ms ごとに呼び出されるが、2秒ごとに "保存されました" と出力
 ```
 
-実際の検索例:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class SearchComponent {
-  constructor() {
-    this.searchInput = document.getElementById('search');
-
-    // ユーザー入力を 300ms デバウンス
-    this.debouncedSearch = debounce(this.performSearch.bind(this), 300, {
-      leading: false, // 入力開始時に即座に検索しない
-      trailing: true, // 入力停止後に検索
-    });
-
-    this.searchInput.addEventListener('input', e => {
-      this.debouncedSearch(e.target.value);
-    });
-  }
-
-  performSearch(query) {
-    if (query.length < 2) return;
-
-    console.log('API 呼び出し:', query);
-    // fetch(`/api/search?q=${query}`)...
-  }
-}
-```
-
-スクロールイベントの最適化:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-// スクロールイベントを 100ms デバウンスするが、最大 500ms ごとには実行
-const optimizedScrollHandler = debounce(
-  () => {
-    const scrollTop = window.pageYOffset;
-    console.log('スクロール位置:', scrollTop);
-
-    // ヘッダーの非表示/表示ロジック
-    if (scrollTop > 100) {
-      document.header.classList.add('hidden');
-    } else {
-      document.header.classList.remove('hidden');
-    }
-  },
-  100,
-  { maxWait: 500 }
-);
-
-window.addEventListener('scroll', optimizedScrollHandler);
-```
-
-API 呼び出しの制限:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class AutoSave {
-  constructor() {
-    // 500ms デバウンス、最大5秒ごとには保存
-    this.debouncedSave = debounce(this.saveToServer.bind(this), 500, { maxWait: 5000 });
-  }
-
-  onTextChange(content) {
-    this.pendingContent = content;
-    this.debouncedSave();
-  }
-
-  saveToServer() {
-    if (!this.pendingContent) return;
-
-    console.log('サーバーに保存:', this.pendingContent);
-    // fetch('/api/save', { ... })
-
-    this.pendingContent = null;
-  }
-}
-```
-
-cancel と flush メソッド:
+デバウンスされた関数には `cancel` と `flush` メソッドがあります。`cancel` は待機中の実行をキャンセルし、`flush` は待機中の実行をすぐに行います。下の例では、最初の呼び出しは `cancel` でキャンセルされて実行されず、2 回目の呼び出しは `flush` によって 1 秒待たずにすぐ実行されます。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
@@ -190,68 +109,29 @@ const debouncedFunc = debounce(() => {
   console.log('実行されました');
 }, 1000);
 
-debouncedFunc(); // 1秒待機中
-
-// 待機中の実行をキャンセル
+// 待機中の実行をキャンセルします
+debouncedFunc();
 debouncedFunc.cancel();
 
-// または即座に実行
-debouncedFunc(); // 1秒待機開始
-debouncedFunc.flush(); // 即座に "実行されました" と出力し、タイマーをキャンセル
+// 待機中の実行をすぐに行います
+debouncedFunc();
+debouncedFunc.flush(); // すぐに '実行されました' と出力します
 ```
 
-ボタンクリックの重複防止:
+ユーザーの入力に応じて検索 API を呼び出すときのように、立て続けに起こるイベントを 1 回の処理にまとめたいときに便利です。下の例では、入力が止まって 300ms 経つと、最後の入力値で 1 回だけ検索します。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-const handleSubmit = debounce(
-  async formData => {
-    console.log('フォーム送信中...');
-    try {
-      const response = await fetch('/api/submit', {
-        method: 'POST',
-        body: formData,
-      });
-      console.log('送信完了');
-    } catch (error) {
-      console.error('送信失敗:', error);
-    }
-  },
-  1000,
-  { leading: true, trailing: false } // 最初のクリックのみ処理
-);
+const searchInput = document.getElementById('search');
 
-document.getElementById('submit-btn').addEventListener('click', e => {
-  const formData = new FormData(e.target.form);
-  handleSubmit(formData);
-});
-```
+// 入力が止まって 300ms 経つと検索します
+const debouncedSearch = debounce(query => {
+  console.log('API 呼び出し:', query);
+}, 300);
 
-リサイズイベント処理:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-const handleResize = debounce(
-  () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    console.log('ウィンドウサイズ変更:', { width, height });
-
-    // レイアウトの再計算
-    recalculateLayout();
-  },
-  250,
-  { leading: false, trailing: true }
-);
-
-window.addEventListener('resize', handleResize);
-
-// ページ終了時にクリーンアップ
-window.addEventListener('beforeunload', () => {
-  handleResize.cancel();
+searchInput.addEventListener('input', e => {
+  debouncedSearch(e.target.value);
 });
 ```
 

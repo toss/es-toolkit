@@ -55,7 +55,7 @@ const obj2 = {
 isEqualWith(obj1, obj2, customizer); // true
 ```
 
-MapとSetに対しては特別な処理を行います。
+`Map` や `Set` の中のキーと値を比較する時にもカスタマイザーが使われます。下の例のカスタマイザーは大文字と小文字を区別せずに文字列を比較するため、キーの大文字・小文字だけが異なる2つの `Map` も、値の大文字・小文字だけが異なる2つの `Set` も等しいと判定されます。
 
 ```typescript
 import { isEqualWith } from 'es-toolkit/compat';

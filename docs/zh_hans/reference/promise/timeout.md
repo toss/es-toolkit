@@ -24,18 +24,19 @@ try {
 }
 ```
 
-可以与 `Promise.race()` 一起使用,为任务设置时间限制:
+将任务和 `timeout` 一起传给 `Promise.race()`,就可以为任务设置时间限制。在下面的示例中,如果 `fetch` 在 5 秒内完成,就返回它的响应;如果先过了 5 秒,则以 `TimeoutError` 拒绝。可以通过 `instanceof TimeoutError` 判断拒绝的原因是否为超时。
 
 ```typescript
+import { TimeoutError } from 'es-toolkit/error';
+import { timeout } from 'es-toolkit/promise';
+
 async function fetchWithTimeout(url: string) {
   try {
-    const result = await Promise.race([
-      fetch(url),
-      timeout(5000), // 5秒限制
-    ]);
+    // 如果 5 秒内未完成,则以 TimeoutError 拒绝
+    const result = await Promise.race([fetch(url), timeout(5000)]);
     return result;
   } catch (error) {
-    if (error.name === 'TimeoutError') {
+    if (error instanceof TimeoutError) {
       console.log('请求耗时过长');
     }
     throw error;

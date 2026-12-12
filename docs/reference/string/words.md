@@ -28,28 +28,21 @@ words('Lunedì 18 Set');
 // Returns: ['Lunedì', '18', 'Set']
 ```
 
-Useful for splitting strings into words in various situations:
+Separators such as `_`, `-`, and `.` are treated as word boundaries and left out of the result. The boundary between letters and digits also counts as a word boundary, so as the example below shows, you can split snake_case and kebab-case names as well as strings that contain version numbers.
 
 ```typescript
-// Split variable names into words to convert to different naming conventions
-const variableName = 'getUserProfile';
-const wordList = words(variableName);
-console.log(wordList); // ['get', 'User', 'Profile']
+import { words } from 'es-toolkit/string';
 
-// Split snake_case into words
-const snakeCase = 'user_profile_data';
-const snakeWords = words(snakeCase);
-console.log(snakeWords); // ['user', 'profile', 'data']
+// Split snake_case and kebab-case into words
+words('user_profile_data');
+// Returns: ['user', 'profile', 'data']
 
-// Split kebab-case into words
-const kebabCase = 'user-profile-data';
-const kebabWords = words(kebabCase);
-console.log(kebabWords); // ['user', 'profile', 'data']
+words('user-profile-data');
+// Returns: ['user', 'profile', 'data']
 
-// Handle complex strings
-const complex = 'XMLHttpRequest2.0_parser-v1.2';
-const complexWords = words(complex);
-console.log(complexWords); // ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
+// Also split between letters and digits, and around dots
+words('XMLHttpRequest2.0_parser-v1.2');
+// Returns: ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
 ```
 
 #### Parameters

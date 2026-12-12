@@ -55,7 +55,7 @@ const obj2 = {
 isEqualWith(obj1, obj2, customizer); // true
 ```
 
-Map과 Set에 대해서는 특별한 처리를 해요.
+`Map`이나 `Set` 안의 키와 값을 비교할 때도 커스터마이저가 쓰여요. 아래 예시의 커스터마이저는 대소문자를 무시하고 문자열을 비교하기 때문에, 키의 대소문자만 다른 두 `Map`도 같다고 판단하고, 값의 대소문자만 다른 두 `Set`도 같다고 판단해요.
 
 ```typescript
 import { isEqualWith } from 'es-toolkit/compat';

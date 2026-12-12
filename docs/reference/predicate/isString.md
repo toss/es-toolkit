@@ -31,50 +31,24 @@ console.log(isString({})); // false
 console.log(isString(new String('hello'))); // false (String object)
 ```
 
-Useful for data validation and type-safe string processing:
+`isString` is a type guard, so in the branch where it returns `true`, the value is narrowed to `string` and you can call string methods such as `trim` directly. The example below trims and lowercases a string, and converts any other value with `String`.
 
 ```typescript
-// Safe string manipulation
-function processText(input: unknown): string {
+import { isString } from 'es-toolkit/predicate';
+
+function normalizeText(input: unknown): string {
   if (isString(input)) {
-    // TypeScript infers input as string
+    // input is narrowed to string
     return input.trim().toLowerCase();
   }
 
-  // Convert other types to string
   return String(input);
 }
 
-// Usage examples
-console.log(processText('  HELLO  ')); // 'hello'
-console.log(processText(123)); // '123'
-console.log(processText(true)); // 'true'
-console.log(processText(null)); // 'null'
-
-// Form data validation
-function validateForm(data: Record<string, unknown>) {
-  const errors: string[] = [];
-
-  if (!isString(data.name) || data.name.length === 0) {
-    errors.push('Name is required');
-  }
-
-  if (!isString(data.email) || !data.email.includes('@')) {
-    errors.push('Please enter a valid email');
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
-}
-
-// Usage examples
-console.log(validateForm({ name: 'John', email: 'john@example.com' }));
-// { isValid: true, errors: [] }
-
-console.log(validateForm({ name: 123, email: 'invalid-email' }));
-// { isValid: false, errors: ['Name is required', 'Please enter a valid email'] }
+// Trims and lowercases only strings
+console.log(normalizeText('  HELLO  ')); // 'hello'
+console.log(normalizeText(123)); // '123'
+console.log(normalizeText(null)); // 'null'
 ```
 
 #### Parameters

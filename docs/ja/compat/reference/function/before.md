@@ -20,26 +20,62 @@ const limitedFunction = before(n, func);
 
 関数を特定の回数まで実行するように制限したい場合は `before` を使用してください。関数呼び出し回数を制限したり、初期設定段階でのみ関数を実行したい場合に便利です。
 
+`before` に回数 `n` と関数を渡すと、元の関数を `n - 1` 回まで実行する新しい関数を作成します。以下の例では `n` が 3 なので、最初の2回だけ `count` を増やし、3回目の呼び出しからは最後の結果である `2` をそのまま返します。
+
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-// 基本的な使い方
 let count = 0;
 const beforeThree = before(3, () => ++count);
 
-console.log(beforeThree()); // 1 (最初の呼び出し)
-console.log(beforeThree()); // 2 (2回目の呼び出し)
-console.log(beforeThree()); // 2 (3回目以降は最後の結果を返す)
-console.log(beforeThree()); // 2 (引き続き最後の結果を返す)
+// 最初の2回は元の関数を実行します
+console.log(beforeThree()); // 1
+console.log(beforeThree()); // 2
+
+// 3回目の呼び出しからは最後の結果を返します
+console.log(beforeThree()); // 2
+console.log(beforeThree()); // 2
 ```
 
-クロージャを使用した代替案：
+新しい関数に渡した引数は、元の関数にそのまま渡されます。実行回数を使い切った後は、別の引数で呼び出しても元の関数を実行しません。以下の例では3回目の呼び出しで `'multiply'` を渡していますが、計算はせず、2回目の呼び出しの結果である `6` を返します。
 
 ```typescript
-// before を使用
+import { before } from 'es-toolkit/compat';
+
+const limitedCalculator = before(3, (operation, a, b) => {
+  return operation === 'add' ? a + b : a - b;
+});
+
+// 引数を元の関数にそのまま渡します
+console.log(limitedCalculator('add', 5, 3)); // 8
+console.log(limitedCalculator('subtract', 10, 4)); // 6
+
+// 実行回数を使い切ったので最後の結果を返します
+console.log(limitedCalculator('multiply', 7, 2)); // 6
+```
+
+`n` が 0 または 1 の場合、元の関数は一度も実行されません。このとき、新しい関数は常に `undefined` を返します。
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
+const neverCalled = before(0, () => '結果');
+const alsoNeverCalled = before(1, () => '結果');
+
+// 元の関数が実行されないので undefined を返します
+console.log(neverCalled()); // undefined
+console.log(alsoNeverCalled()); // undefined
+```
+
+`before` を使わずに、クロージャで直接作ることもできます。呼び出し回数と最後の結果を変数に保存しておき、回数が `limit - 1` より小さいときだけ元の関数を実行すれば十分です。
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
+// before を使用します
 const beforeThree = before(3, myFunction);
 
-// クロージャを使用（よりシンプルで高速）
+// クロージャで直接作ります
 function createBefore(limit, callback) {
   let callCount = 0;
   let lastResult;
@@ -56,124 +92,24 @@ function createBefore(limit, callback) {
 const beforeThreeAlternative = createBefore(3, myFunction);
 ```
 
-初期化関数として活用：
+初期化のように、最初に一度だけ実行すべき処理に便利です。`n` に 2 を渡すと、元の関数は最初の呼び出しでのみ実行され、以降の呼び出しは最初の結果をそのまま返します。
 
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-class Database {
-  constructor() {
-    this.isInitialized = false;
+const initialize = before(2, () => {
+  console.log('データベースを初期化中...');
+  return '初期化完了';
+});
 
-    // 初期化は一度だけ実行
-    this.initialize = before(2, () => {
-      console.log('データベースを初期化中...');
-      this.setupConnection();
-      this.isInitialized = true;
-      return '初期化完了';
-    });
-  }
-
-  setupConnection() {
-    // 実際の接続設定ロジック
-  }
-
-  query(sql) {
-    const initResult = this.initialize();
-    console.log(initResult); // 最初の呼び出し: "初期化完了"、以降：同じ結果
-
-    // クエリ実行ロジック
-    return `クエリを実行: ${sql}`;
-  }
+function query(sql) {
+  initialize();
+  return `クエリを実行: ${sql}`;
 }
 
-const db = new Database();
-db.query('SELECT * FROM users'); // 初期化実行
-db.query('SELECT * FROM products'); // 初期化は実行されない
-```
-
-API 呼び出しの制限：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// API 呼び出しを最大5回まで許可
-const limitedApiCall = before(6, endpoint => {
-  console.log(`API 呼び出し: ${endpoint}`);
-  return fetch(endpoint).then(res => res.json());
-});
-
-// 最初の5回は実際の API 呼び出し
-limitedApiCall('/api/data1'); // 実際の呼び出し
-limitedApiCall('/api/data2'); // 実際の呼び出し
-limitedApiCall('/api/data3'); // 実際の呼び出し
-limitedApiCall('/api/data4'); // 実際の呼び出し
-limitedApiCall('/api/data5'); // 実際の呼び出し
-limitedApiCall('/api/data6'); // 最後の結果を返す（API 呼び出しなし）
-```
-
-イベントリスナーの制限：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// クリックイベントを3回まで処理
-const limitedClickHandler = before(4, event => {
-  console.log('クリック処理:', event.target.id);
-  return `処理完了: ${Date.now()}`;
-});
-
-document.getElementById('button').addEventListener('click', limitedClickHandler);
-// 最初の3回のクリックのみ処理され、その後は最後の結果を返す
-```
-
-パラメータと戻り値の処理：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const limitedCalculator = before(3, (operation, a, b) => {
-  const result = operation === 'add' ? a + b : a - b;
-  console.log(`計算: ${a} ${operation} ${b} = ${result}`);
-  return result;
-});
-
-console.log(limitedCalculator('add', 5, 3)); // "計算: 5 add 3 = 8"、返す: 8
-console.log(limitedCalculator('subtract', 10, 4)); // "計算: 10 subtract 4 = 6"、返す: 6
-console.log(limitedCalculator('multiply', 7, 2)); // 計算しない、返す: 6（最後の結果）
-```
-
-0または1を渡すと関数が実行されません：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const neverCalled = before(0, () => {
-  console.log('この関数は実行されません');
-  return '結果';
-});
-
-const onceOnly = before(1, () => {
-  console.log('この関数も実行されません');
-  return '結果';
-});
-
-console.log(neverCalled()); // undefined
-console.log(onceOnly()); // undefined
-```
-
-リソースクリーンアップの最適化：
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// 関数参照が自動的にクリーンアップされてメモリリークを防止
-const limitedProcessor = before(2, data => {
-  // 複雑なデータ処理
-  return processComplexData(data);
-});
-
-// 2回目の呼び出し後、元の関数参照が削除される（ガベージコレクション）
+// 最初のクエリでのみ初期化を実行します
+query('SELECT * FROM users'); // 'データベースを初期化中...' を出力します
+query('SELECT * FROM products'); // 初期化は再実行しません
 ```
 
 #### パラメータ
