@@ -40,7 +40,7 @@ export function percentile(arr: readonly bigint[], percentile: number): bigint {
     return sorted[0];
   }
 
-  const index = Math.ceil(sorted.length * (percentile / 100)) - 1;
+  const index = Math.ceil((sorted.length * percentile) / 100) - 1;
 
   return sorted[index];
 }

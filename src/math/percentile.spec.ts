@@ -21,6 +21,14 @@ describe('percentile', () => {
     expect(percentile(list, 75)).toBe(75);
   });
 
+  it('returns the exact nearest rank when percentile / 100 is not representable', () => {
+    const list = Array.from({ length: 100 }, (_, i) => i + 1);
+    expect(percentile(list, 7)).toBe(7);
+    expect(percentile(list, 14)).toBe(14);
+    const shortList = Array.from({ length: 25 }, (_, i) => i + 1);
+    expect(percentile(shortList, 28)).toBe(7);
+  });
+
   it('sorts unsorted input before computing the percentile', () => {
     const list = [50, 10, 30, 20, 40];
     expect(percentile(list, 50)).toBe(30);
