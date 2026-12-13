@@ -274,4 +274,9 @@ describe('hasIn', () => {
     expect(hasIn({ '-0': 'a' }, -0)).toBe(true);
     expect(hasIn({ a: { '-0': 1 } }, ['a', -0])).toBe(true);
   });
+
+  it('should use an object with a custom `toString` as a string path', () => {
+    expect(hasIn({ a: Object.create({ b: 1 }) }, { toString: () => 'a.b' } as unknown as string)).toBe(true);
+    expect(hasIn({ a: {} }, { toString: () => 'a.b' } as unknown as string)).toBe(false);
+  });
 });

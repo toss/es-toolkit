@@ -495,23 +495,8 @@ export function get(object: any, path: PropertyKey | readonly PropertyKey[], def
         return getWithPath(object, path, defaultValue);
       }
 
-      if (Object.is(path?.valueOf(), -0)) {
-        path = '-0';
-      } else {
-        path = String(path);
-      }
-
-      if (isUnsafeProperty(path)) {
-        return defaultValue;
-      }
-
-      const result = object[path];
-
-      if (result === undefined) {
-        return defaultValue;
-      }
-
-      return result;
+      // Like lodash, other values such as an object with a custom `toString` are used as string paths.
+      return get(object, toKey(path), defaultValue);
     }
   }
 }

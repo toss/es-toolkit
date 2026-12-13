@@ -3,6 +3,7 @@ import { has } from './has.ts';
 import { set } from './set.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
 import type { Many } from '../_internal/Many.ts';
+import { toKey } from '../_internal/toKey.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { isNil } from '../predicate/isNil.ts';
 import type { PropertyPath } from '../types/PropertyPath.ts';
@@ -98,7 +99,12 @@ export function pick<T extends object, U extends keyof T>(
       }
     }
 
-    for (const key of keys) {
+    for (let key of keys) {
+      // Like lodash, objects other than arrays, such as an object with a custom `toString`, are used as string paths.
+      if (typeof key === 'object' && key !== null && !Array.isArray(key)) {
+        key = toKey(key);
+      }
+
       const value = get(object, key);
 
       if (value === undefined && !has(object, key)) {

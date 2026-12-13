@@ -144,4 +144,18 @@ describe('omit', () => {
 
     expect(omit(object, ['a.constructor', 'a.prototype'])).toEqual({ a: { b: 3 } });
   });
+
+  it('should omit deep properties whose value is `undefined`', () => {
+    const result = omit({ a: { b: undefined, c: 1 } }, 'a.b');
+
+    expect(result).toEqual({ a: { c: 1 } });
+    expect('b' in result.a!).toBe(false);
+  });
+
+  it('should use an object with a custom `toString` as a string path', () => {
+    const object = { a: { b: 1, c: 2 } };
+
+    expect(omit(object, { toString: () => 'a.b' } as unknown as string)).toEqual({ a: { c: 2 } });
+    expect(object).toEqual({ a: { b: 1, c: 2 } });
+  });
 });
