@@ -1,6 +1,6 @@
 import { toPath } from './toPath.ts';
 import { flatten } from '../../array/flatten.ts';
-import { hasOwn } from '../_internal/hasOwn.ts';
+import { isKey } from '../_internal/isKey.ts';
 import { toKey } from '../_internal/toKey.ts';
 import { last } from '../array/last.ts';
 import { get } from '../object/get.ts';
@@ -34,7 +34,7 @@ export function invoke(object: any, path: PropertyKey | readonly PropertyKey[], 
 
   switch (typeof path) {
     case 'string': {
-      if (typeof object === 'object' && hasOwn(object, path)) {
+      if (isKey(path, object)) {
         return invokeImpl(object, [path], args);
       }
       return invokeImpl(object, toPath(path), args);

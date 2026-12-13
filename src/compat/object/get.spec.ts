@@ -158,7 +158,10 @@ describe('get', () => {
   it('should prevent prototype pollution by returning defaultValue for __proto__ access', () => {
     expect(get({ ['__proto__']: {} }, '__proto__', 'defaultValue')).toBe('defaultValue');
     expect(get({ ['__proto__']: {} }, ['__proto__'], 'defaultValue')).toBe('defaultValue');
-    expect(get({ ['__proto__']: {} }, { toString: () => '__proto__' } as any, 'defaultValue')).toBe('defaultValue');
+    expect(get({ ['__proto__']: {} }, { toString: () => '__proto__' } as unknown as string, 'defaultValue')).toBe(
+      'defaultValue'
+    );
+    expect(get({ a: {} }, { toString: () => 'a.__proto__' } as unknown as string, 'defaultValue')).toBe('defaultValue');
   });
 
   it('should return defaultValue when property value is undefined', () => {
@@ -168,6 +171,11 @@ describe('get', () => {
 
   it('should read empty-string keys produced by consecutive dots', () => {
     expect(get({ a: { '': { b: 1 } } }, 'a..b')).toBe(1);
+  });
+
+  it('should use an object with a custom `toString` as a string path', () => {
+    expect(get({ a: [{ b: 1 }] }, { toString: () => 'a[0].b' } as unknown as string)).toBe(1);
+    expect(get({ 'a.b': 1, a: { b: 2 } }, { toString: () => 'a.b' } as unknown as string)).toBe(1);
   });
 
   it('should read empty-string keys produced by a leading or trailing dot', () => {

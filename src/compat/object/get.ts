@@ -495,23 +495,7 @@ export function get(object: any, path: PropertyKey | readonly PropertyKey[], def
         return getWithPath(object, path, defaultValue);
       }
 
-      if (Object.is(path?.valueOf(), -0)) {
-        path = '-0';
-      } else {
-        path = String(path);
-      }
-
-      if (isUnsafeProperty(path)) {
-        return defaultValue;
-      }
-
-      const result = object[path];
-
-      if (result === undefined) {
-        return defaultValue;
-      }
-
-      return result;
+      return get(object, toKey(path), defaultValue);
     }
   }
 }
