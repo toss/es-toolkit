@@ -158,4 +158,9 @@ describe('omit', () => {
     expect(omit(object, { toString: () => 'a.b' } as unknown as string)).toEqual({ a: { c: 2 } });
     expect(object).toEqual({ a: { b: 1, c: 2 } });
   });
+
+  it('should omit empty-string keys produced by a leading or trailing dot', () => {
+    const object = { a: { '': 1, b: 2 }, '': { c: 3, d: 4 } };
+    expect(omit(object, ['a.', '.c'])).toEqual({ a: { b: 2 }, '': { d: 4 } });
+  });
 });

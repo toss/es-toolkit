@@ -289,4 +289,11 @@ describe('unset', () => {
     expect(unset(object, { toString: () => 'a.b' } as unknown as string)).toBe(true);
     expect(object).toEqual({ a: { c: 2 } });
   });
+
+  it('should unset empty-string keys produced by a leading or trailing dot', () => {
+    const object = { a: { '': 1 }, '': { b: 2 } };
+    expect(unset(object, 'a.')).toBe(true);
+    expect(unset(object, '.b')).toBe(true);
+    expect(object).toEqual({ a: {}, '': {} });
+  });
 });

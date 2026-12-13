@@ -177,4 +177,11 @@ describe('get', () => {
     expect(get({ a: [{ b: 1 }] }, { toString: () => 'a[0].b' } as unknown as string)).toBe(1);
     expect(get({ 'a.b': 1, a: { b: 2 } }, { toString: () => 'a.b' } as unknown as string)).toBe(1);
   });
+
+  it('should read empty-string keys produced by a leading or trailing dot', () => {
+    const object = { a: { '': 1 }, '': { b: 2 } };
+    expect(get(object, 'a.')).toBe(1);
+    expect(get(object, '.b')).toBe(2);
+    expect(get({ 'a.': 3 }, 'a.')).toBe(3);
+  });
 });
