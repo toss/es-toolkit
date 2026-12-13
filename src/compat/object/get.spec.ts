@@ -161,6 +161,7 @@ describe('get', () => {
     expect(get({ ['__proto__']: {} }, { toString: () => '__proto__' } as unknown as string, 'defaultValue')).toBe(
       'defaultValue'
     );
+    expect(get({ a: {} }, { toString: () => 'a.__proto__' } as unknown as string, 'defaultValue')).toBe('defaultValue');
   });
 
   it('should return defaultValue when property value is undefined', () => {

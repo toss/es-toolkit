@@ -189,6 +189,7 @@ describe('unset', () => {
     const object = { a: 1 };
     expect(unset(object, '__proto__')).toBe(false);
     expect(unset(object, { toString: () => '__proto__' } as unknown as string)).toBe(false);
+    expect(unset({ a: {} }, { toString: () => 'a.__proto__' } as unknown as string)).toBe(false);
     expect(unset(object, ['a', '__proto__'])).toBe(false);
   });
 
@@ -202,6 +203,7 @@ describe('unset', () => {
       ['a', 'constructor', 'prototype', key],
       [['__proto__'], key],
       [{ toString: () => '__proto__' }, key],
+      { toString: () => `a.__proto__.${key}` },
     ];
 
     (Object.prototype as any)[key] = 1;
