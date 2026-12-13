@@ -257,7 +257,7 @@ function areObjectsEqual(
           return false;
         }
 
-        return areObjectsEqual(new Uint8Array(a), new Uint8Array(b), stack, areValuesEqual);
+        return areObjectsEqual(new Uint8Array(a.buffer), new Uint8Array(b.buffer), stack, areValuesEqual);
       }
 
       case errorTag: {
