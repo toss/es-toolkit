@@ -495,7 +495,6 @@ export function get(object: any, path: PropertyKey | readonly PropertyKey[], def
         return getWithPath(object, path, defaultValue);
       }
 
-      // Like lodash, other values such as an object with a custom `toString` are used as string paths.
       return get(object, toKey(path), defaultValue);
     }
   }

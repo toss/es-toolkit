@@ -88,7 +88,6 @@ export function has<T>(object: T, path: PropertyPath): boolean;
  */
 export function has(object: any, path: PropertyKey | readonly PropertyKey[]): boolean {
   if (typeof path === 'object' && path !== null && !Array.isArray(path)) {
-    // Like lodash, other values such as an object with a custom `toString` are used as string paths.
     path = toKey(path);
   }
 

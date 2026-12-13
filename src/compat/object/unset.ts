@@ -43,7 +43,6 @@ export function unset(obj: any, path: PropertyKey | readonly PropertyKey[]): boo
         return unsetWithPath(obj, path);
       }
 
-      // Like lodash, other values such as an object with a custom `toString` are used as string paths.
       return unset(obj, toKey(path));
     }
     case 'string': {

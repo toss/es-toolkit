@@ -49,7 +49,6 @@ export function hasIn<T>(object: T, path: PropertyPath): boolean {
   }
 
   if (typeof path === 'object' && path !== null && !Array.isArray(path)) {
-    // Like lodash, other values such as an object with a custom `toString` are used as string paths.
     path = toKey(path);
   }
 

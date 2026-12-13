@@ -34,7 +34,6 @@ export function invoke(object: any, path: PropertyKey | readonly PropertyKey[], 
 
   switch (typeof path) {
     case 'string': {
-      // Like lodash, a string that is an own key or does not look like a deep path is a single key.
       if (isKey(path, object)) {
         return invokeImpl(object, [path], args);
       }

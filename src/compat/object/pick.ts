@@ -100,7 +100,6 @@ export function pick<T extends object, U extends keyof T>(
     }
 
     for (let key of keys) {
-      // Like lodash, objects other than arrays, such as an object with a custom `toString`, are used as string paths.
       if (typeof key === 'object' && key !== null && !Array.isArray(key)) {
         key = toKey(key);
       }

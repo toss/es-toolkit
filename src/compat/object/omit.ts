@@ -89,8 +89,6 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
   for (let i = 0; i < keysArr.length; i++) {
     const keys = keysArr[i];
 
-    // Like lodash, objects that are neither arrays nor array-likes, such as an object with a custom
-    // `toString`, are used as string paths.
     if (typeof keys === 'object' && keys !== null && !Array.isArray(keys) && !isArrayLike(keys)) {
       keysArr[i] = toKey(keys);
     }

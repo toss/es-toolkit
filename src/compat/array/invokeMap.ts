@@ -75,7 +75,6 @@ export function invokeMap<T, R>(
 
     let thisContext = value;
 
-    // Like lodash, a string that is an own key or does not look like a deep path is a single key.
     const keys = Array.isArray(path) ? path : isKey(path, value) ? [path] : toPath(path);
     if (keys.length > 1) {
       thisContext = get(value, keys.slice(0, -1));
