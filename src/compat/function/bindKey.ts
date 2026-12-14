@@ -1,3 +1,5 @@
+import type { Toolkit } from '../toolkit.ts';
+
 /**
  * Creates a function that invokes the method at `object[key]` with `partialArgs` prepended to the arguments it receives.
  *
@@ -115,4 +117,4 @@ export function bindKey<T extends Record<PropertyKey, any>, K extends keyof T>(
 }
 
 const bindKeyPlaceholder: unique symbol = Symbol('bindKey.placeholder');
-bindKey.placeholder = bindKeyPlaceholder;
+bindKey.placeholder = bindKeyPlaceholder as typeof bindKeyPlaceholder | Toolkit;

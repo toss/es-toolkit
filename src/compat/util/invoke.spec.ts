@@ -80,4 +80,18 @@ describe('invoke', () => {
     const object = { a: null };
     expect(invoke(object, 'a.b')).toBeUndefined();
   });
+
+  it('should not fall back to `object` when an intermediate path is missing', () => {
+    const object = { save: () => 'root save', db: undefined };
+
+    expect(invoke(object, 'db.save')).toBeUndefined();
+    expect(invoke(object, 'missing.save')).toBeUndefined();
+    expect(invoke(object, ['missing', 'save'])).toBeUndefined();
+    expect(invoke(['ab'], 'a[0]')).toBeUndefined();
+  });
+
+  it('should use a string that does not look like a deep path as a single key', () => {
+    expect(invoke({ a: { b: () => 'nested' } }, 'a]')).toBeUndefined();
+    expect(invoke({ 'a]b': () => 'literal', a: { b: () => 'nested' } }, 'a]b')).toBe('literal');
+  });
 });

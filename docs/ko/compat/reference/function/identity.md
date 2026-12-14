@@ -47,7 +47,7 @@ console.log(processData('hello')); // 'hello'
 console.log(processData('hello', x => x.toUpperCase())); // 'HELLO'
 ```
 
-대부분의 경우 더 간단한 화살표 함수 `x => x`로 대체할 수 있어요:
+대부분의 경우 화살표 함수 `x => x`로 대체할 수 있어요. `x => x`도 받은 값을 그대로 반환하기 때문에, `identity` 대신 `map`이나 `filter`에 넘겨도 똑같이 동작해요.
 
 ```typescript
 // identity 대신 화살표 함수 사용 (권장)

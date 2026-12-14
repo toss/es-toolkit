@@ -77,32 +77,3 @@ console.log(empty); // throws Error
 #### 戻り値
 
 (`R[]`): 変換関数を適用した結果で作られた新しい配列です。
-
-### 例
-
-```typescript
-// iteratee関数を使用する例
-const array1 = [
-  [1, 3],
-  [2, 4],
-];
-const result1 = unzipWith(array1, (a, b) => a + b);
-// result1は[3, 7]になります。iteratee関数が提供されると、再構成された要素を変換するためです。
-
-// iterateeがnullまたはundefinedの場合
-const array2 = [
-  [1, 3],
-  [2, 4],
-];
-const result2 = unzipWith(array2, null);
-// result2は[[1, 2], [3, 4]]になります。iterateeがnullの場合、unzipのように動作するためです。
-
-// 入力がnullまたはundefinedの場合
-const result3 = unzipWith(null);
-// result3は[]になります。入力配列がnullのためです。
-
-// 配列風オブジェクトを使用する例
-const arrayLike = { 0: [1, 2], 1: [3, 4], length: 2 };
-const result4 = unzipWith(arrayLike, (a, b) => a + b);
-// result4は[4, 6]になります。配列風オブジェクトも処理できるためです。
-```

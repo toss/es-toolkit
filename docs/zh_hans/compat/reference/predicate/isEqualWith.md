@@ -55,7 +55,7 @@ const obj2 = {
 isEqualWith(obj1, obj2, customizer); // true
 ```
 
-对 Map 和 Set 进行特殊处理。
+比较 `Map` 或 `Set` 内部的键和值时，也会使用自定义比较函数。下面示例中的自定义比较函数在比较字符串时忽略大小写，因此键只有大小写不同的两个 `Map` 被视为相等，值只有大小写不同的两个 `Set` 也被视为相等。
 
 ```typescript
 import { isEqualWith } from 'es-toolkit/compat';

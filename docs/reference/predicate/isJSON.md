@@ -23,20 +23,22 @@ console.log(isJSON('42')); // true
 console.log(isJSON('true')); // true
 console.log(isJSON('false')); // true
 console.log(isJSON('null')); // true
+console.log(isJSON('{}')); // true (empty object is valid)
+console.log(isJSON('[]')); // true (empty array is valid)
 
 // Invalid JSON strings
 console.log(isJSON('undefined')); // false
 console.log(isJSON('function() {}')); // false
 console.log(isJSON('{name: "John"}')); // false (keys without quotes)
 console.log(isJSON("{'name': 'John'}")); // false (single quotes)
-console.log(isJSON('{}')); // true (empty object is valid)
-console.log(isJSON('[]')); // true (empty array is valid)
 ```
 
-All non-string values return `false`:
+It always returns `false` for values that aren't strings. Even if a value, such as an object or an array, could be converted to JSON, only values that are already JSON strings return `true`.
 
 ```typescript
-// Non-string values
+import { isJSON } from 'es-toolkit/predicate';
+
+// Returns false for anything that isn't a string
 console.log(isJSON({ name: 'John' })); // false
 console.log(isJSON([1, 2, 3])); // false
 console.log(isJSON(42)); // false
@@ -45,58 +47,30 @@ console.log(isJSON(null)); // false
 console.log(isJSON(undefined)); // false
 ```
 
-Useful for API response or user input validation:
+`isJSON` is a type guard, so when it returns `true`, the value is narrowed to `string`. As the example below shows, a value that passes the check can go straight into `JSON.parse`, and you don't need to handle parse errors separately.
 
 ```typescript
-// API response validation
-function processApiResponse(response: unknown) {
-  if (isJSON(response)) {
-    try {
-      const data = JSON.parse(response);
-      console.log('Parsed data:', data);
-      return data;
-    } catch (error) {
-      // Won't execute here since isJSON returned true
-      console.error('Parsing failed:', error);
-    }
+import { isJSON } from 'es-toolkit/predicate';
+
+function parseConfig(input: unknown) {
+  if (isJSON(input)) {
+    // input is narrowed to string
+    return JSON.parse(input);
   }
 
-  console.log('Not a valid JSON string');
   return null;
 }
 
-// User input validation
-function validateJsonInput(input: unknown): string | null {
-  if (isJSON(input)) {
-    // TypeScript infers input as string
-    return input;
-  }
-
-  throw new Error('Input must be a valid JSON string');
-}
-
-// Configuration file validation
-function loadConfig(configString: unknown) {
-  if (isJSON(configString)) {
-    const config = JSON.parse(configString);
-    return {
-      isValid: true,
-      config,
-      error: null,
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Invalid JSON format',
-  };
-}
+// Returns the parsed value for a JSON string, or null otherwise
+console.log(parseConfig('{"theme":"dark"}')); // { theme: 'dark' }
+console.log(parseConfig('{theme: dark}')); // null
 ```
 
-Accurately detects complex JSON structures:
+Nested JSON that spans multiple lines also returns `true` as long as `JSON.parse` can parse it. On the other hand, it returns `false` when the string uses syntax that JavaScript objects allow but JSON doesn't, such as a comma after the last item.
 
 ```typescript
+import { isJSON } from 'es-toolkit/predicate';
+
 const complexJson = `{
   "users": [
     {
@@ -114,12 +88,11 @@ const complexJson = `{
   }
 }`;
 
+// Nested JSON is checked too
 console.log(isJSON(complexJson)); // true
 
-// Invalid formats
-console.log(isJSON('{ "name": "John", }')); // false (trailing comma)
-console.log(isJSON('{ name: "John" }')); // false (unquoted key)
-console.log(isJSON("{ 'name': 'John' }")); // false (single quotes)
+// Returns false when there is a trailing comma
+console.log(isJSON('{ "name": "John", }')); // false
 ```
 
 #### Parameters

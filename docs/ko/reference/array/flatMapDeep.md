@@ -42,3 +42,16 @@ const result2 = flatMapDeep([1, 2, 3], item => [[[item, item]]]);
 #### 반환 값
 
 (`Array<ExtractNestedArrayType<U>>`): 각 요소가 변환되고 모든 깊이가 평탄화된 새 배열을 반환해요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+const arr = [1, 2, 3];
+flatMapDeep(arr, (item, index) => [[item + index]]);
+// Returns: [1, 3, 5]
+
+// 배열 파라미터를 사용해요.
+flatMapDeep(arr, (item, _index, array) => [[item * array.length]]);
+// Returns: [3, 6, 9]
+```

@@ -42,3 +42,16 @@ const result2 = flatMapDeep([1, 2, 3], item => [[[item, item]]]);
 #### 返回值
 
 (`Array<ExtractNestedArrayType<U>>`): 返回每个元素被转换并完全扁平化所有深度的新数组。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const arr = [1, 2, 3];
+flatMapDeep(arr, (item, index) => [[item + index]]);
+// Returns: [1, 3, 5]
+
+// 使用数组参数。
+flatMapDeep(arr, (item, _index, array) => [[item * array.length]]);
+// Returns: [3, 6, 9]
+```

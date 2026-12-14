@@ -28,28 +28,18 @@ upperFirst('FRED');
 // 戻り値: 'FRED'
 ```
 
-さまざまな状況で活用できます:
+`upperFirst`は文字列全体のうち最初の1文字だけを変換します。そのため、以下の例のように複数の単語からなる文章でも、2番目以降の単語は小文字のまま残ります。camelCaseの名前に使うと、残りの大文字はそのままで最初の文字だけが変わり、PascalCaseになります。
 
 ```typescript
-// ユーザー名を整理する際
-const userName = 'john';
-const displayName = upperFirst(userName);
-console.log(displayName); // 'John'
+import { upperFirst } from 'es-toolkit/string';
 
-// 文章の最初の文字を大文字にする際
-const sentence = 'hello world';
-const capitalizedSentence = upperFirst(sentence);
-console.log(capitalizedSentence); // 'Hello world'
+// 文章の最初の文字だけを大文字に変換
+upperFirst('hello world');
+// 戻り値: 'Hello world'
 
-// 複数の名前を処理する際
-const names = ['alice', 'bob', 'charlie'];
-const capitalizedNames = names.map(name => upperFirst(name));
-console.log(capitalizedNames); // ['Alice', 'Bob', 'Charlie']
-
-// camelCase文字列の最初の文字を大文字にする際
-const camelCase = 'firstName';
-const pascalCase = upperFirst(camelCase);
-console.log(pascalCase); // 'FirstName'
+// camelCaseをPascalCaseに変換
+upperFirst('firstName');
+// 戻り値: 'FirstName'
 ```
 
 #### パラメータ

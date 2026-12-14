@@ -1,6 +1,6 @@
 import { toPath } from './toPath.ts';
 import { flatten } from '../../array/flatten.ts';
-import { hasOwn } from '../_internal/hasOwn.ts';
+import { isKey } from '../_internal/isKey.ts';
 import { toKey } from '../_internal/toKey.ts';
 import { last } from '../array/last.ts';
 import { get } from '../object/get.ts';
@@ -34,7 +34,7 @@ export function invoke(object: any, path: PropertyKey | readonly PropertyKey[], 
 
   switch (typeof path) {
     case 'string': {
-      if (typeof object === 'object' && hasOwn(object, path)) {
+      if (isKey(path, object)) {
         return invokeImpl(object, [path], args);
       }
       return invokeImpl(object, toPath(path), args);
@@ -56,22 +56,17 @@ export function invoke(object: any, path: PropertyKey | readonly PropertyKey[], 
 }
 
 function invokeImpl(object: unknown, path: PropertyKey[], args: any[]) {
-  const parent = get(object, path.slice(0, -1), object);
+  if (path.length === 1) {
+    const func = get(object, toKey(path[0]));
+    return func?.apply(object, args);
+  }
+
+  const parent = get(object, path.slice(0, -1));
 
   if (parent == null) {
     return undefined;
   }
 
-  let lastKey = last(path);
-  const lastValue = lastKey?.valueOf();
-
-  if (typeof lastValue === 'number') {
-    lastKey = toKey(lastValue);
-  } else {
-    lastKey = String(lastKey);
-  }
-
-  const func = get(parent, lastKey as PropertyKey);
-
+  const func = get(parent, toKey(last(path)));
   return func?.apply(parent, args);
 }

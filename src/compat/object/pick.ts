@@ -2,10 +2,11 @@ import { get } from './get.ts';
 import { has } from './has.ts';
 import { set } from './set.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
-import { Many } from '../_internal/Many.ts';
+import type { Many } from '../_internal/Many.ts';
+import { toKey } from '../_internal/toKey.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { isNil } from '../predicate/isNil.ts';
-import { PropertyPath } from '../types/PropertyPath.ts';
+import type { PropertyPath } from '../types/PropertyPath.ts';
 
 /**
  * Creates a new object composed of the picked object properties.
@@ -66,7 +67,7 @@ export function pick<T>(object: T | null | undefined, ...props: Array<Many<Prope
  * // result will be { 'a.b': 1 }
  */
 export function pick<T extends object, U extends keyof T>(
-  object: T | any | null | undefined,
+  object: any,
   ...keysArr: Array<Many<U>> | Array<Many<PropertyPath>>
 ): Pick<T, U> | Partial<T> {
   if (isNil(object)) {
@@ -98,7 +99,11 @@ export function pick<T extends object, U extends keyof T>(
       }
     }
 
-    for (const key of keys) {
+    for (let key of keys) {
+      if (typeof key === 'object' && key !== null && !Array.isArray(key)) {
+        key = toKey(key);
+      }
+
       const value = get(object, key);
 
       if (value === undefined && !has(object, key)) {

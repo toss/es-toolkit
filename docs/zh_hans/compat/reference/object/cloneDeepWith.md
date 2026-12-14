@@ -82,7 +82,7 @@ const clonedWithFunc = cloneDeepWith(objWithFunc, value => {
 // }
 ```
 
-结合循环引用和自定义函数:
+包含指向自身的循环引用的对象，也可以配合自定义函数进行复制。在下面的示例中，数字会被自定义函数加上 100，而 `self` 指向的是复制后的对象，而不是原始对象。
 
 ```typescript
 import { cloneDeepWith } from 'es-toolkit/compat';

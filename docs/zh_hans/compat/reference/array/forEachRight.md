@@ -72,7 +72,7 @@ forEachRight([1, 2, 3, 4], value => {
 #### 参数
 
 - `collection` (`ArrayLike<T> | Record<any, any> | string | null | undefined`): 要遍历的集合。可以是数组、对象、字符串或 null/undefined。
-- `callback` (`(item: any, index: any, arr: any) => unknown`, 选择): 对每个元素执行的函数。返回 `false` 以停止遍历。默认值是 `identity` 函数。
+- `callback` (`(item: any, index: any, arr: any) => unknown`, 可选): 对每个元素执行的函数。返回 `false` 以停止遍历。默认值是 `identity` 函数。
 
 #### 返回值
 

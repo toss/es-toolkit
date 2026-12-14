@@ -28,28 +28,18 @@ upperFirst('FRED');
 // Returns: 'FRED'
 ```
 
-Useful in various situations:
+`upperFirst` changes only the very first character of the whole string. So, as in the example below, even in a sentence with several words, every word after the first stays lowercase. When used on a camelCase name, it leaves the other uppercase letters alone and changes only the first character, turning it into PascalCase.
 
 ```typescript
-// Format user names
-const userName = 'john';
-const displayName = upperFirst(userName);
-console.log(displayName); // 'John'
+import { upperFirst } from 'es-toolkit/string';
 
-// Capitalize the first letter of a sentence
-const sentence = 'hello world';
-const capitalizedSentence = upperFirst(sentence);
-console.log(capitalizedSentence); // 'Hello world'
-
-// Process multiple names
-const names = ['alice', 'bob', 'charlie'];
-const capitalizedNames = names.map(name => upperFirst(name));
-console.log(capitalizedNames); // ['Alice', 'Bob', 'Charlie']
+// Capitalize only the first letter of a sentence
+upperFirst('hello world');
+// Returns: 'Hello world'
 
 // Convert camelCase to PascalCase
-const camelCase = 'firstName';
-const pascalCase = upperFirst(camelCase);
-console.log(pascalCase); // 'FirstName'
+upperFirst('firstName');
+// Returns: 'FirstName'
 ```
 
 #### Parameters

@@ -81,7 +81,7 @@ countBy(undefined);
 #### パラメータ
 
 - `collection` (`ArrayLike<T> | object | null | undefined`): 処理する配列またはオブジェクトです。
-- `iteratee` (`ValueIteratee<T>`, 選択): 各要素をグループ化する基準を決定する関数です。関数、プロパティ名、または部分オブジェクトを使用できます。
+- `iteratee` (`ValueIteratee<T>`, オプション): 各要素をグループ化する基準を決定する関数です。関数、プロパティ名、または部分オブジェクトを使用できます。
 
 #### 戻り値
 

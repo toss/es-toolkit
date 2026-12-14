@@ -44,4 +44,15 @@ describe('after', () => {
     expect(mockFn).toHaveBeenCalledWith(1, 2);
     expect(mockFn).toHaveBeenCalledTimes(1);
   });
+
+  it('should preserve this context', () => {
+    const object = {
+      value: 42,
+      getValue: after(1, function (this: { value: number }) {
+        return this.value;
+      }),
+    };
+
+    expect(object.getValue()).toBe(42);
+  });
 });

@@ -49,3 +49,15 @@ takeWhile(users, user => user.age < 30);
 #### 반환 값
 
 (`T[]`): 조건 함수가 참을 반환하는 동안 처음부터 가져온 요소들을 포함한 새 배열을 반환해요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+takeWhile([10, 20, 30, 40], (x, index) => index < 2);
+// Returns: [10, 20]
+
+// 배열 파라미터를 사용해요.
+takeWhile([1, 2, 3, 4], (x, index, arr) => x < arr.length);
+// Returns: [1, 2, 3]
+```

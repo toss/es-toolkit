@@ -3,7 +3,7 @@ import { isDeepKey } from '../_internal/isDeepKey.ts';
 import { isIndex } from '../_internal/isIndex.ts';
 import { toKey } from '../_internal/toKey.ts';
 import { isArguments } from '../predicate/isArguments.ts';
-import { PropertyPath } from '../types/PropertyPath.ts';
+import type { PropertyPath } from '../types/PropertyPath.ts';
 import { toPath } from '../util/toPath.ts';
 
 /**
@@ -87,6 +87,10 @@ export function has<T>(object: T, path: PropertyPath): boolean;
  * has([1, 2, 3], 5); // false
  */
 export function has(object: any, path: PropertyKey | readonly PropertyKey[]): boolean {
+  if (typeof path === 'object' && path !== null && !Array.isArray(path)) {
+    path = toKey(path);
+  }
+
   let resolvedPath;
 
   if (Array.isArray(path)) {

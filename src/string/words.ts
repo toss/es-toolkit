@@ -36,5 +36,5 @@ export const CASE_SPLIT_PATTERN =
  * // => ['Lunedì', '18', 'Set']
  */
 export function words(str: string): string[] {
-  return Array.from(str.match(CASE_SPLIT_PATTERN) ?? []);
+  return str.match(CASE_SPLIT_PATTERN) ?? [];
 }

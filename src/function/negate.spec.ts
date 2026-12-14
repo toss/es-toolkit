@@ -12,4 +12,15 @@ describe('negate', () => {
     }
     expect([1, 2, 3, 4, 5, 6].filter(negate(isEven))).toEqual([1, 3, 5]);
   });
+
+  it('should preserve this context', () => {
+    const object = {
+      value: 42,
+      isNegative: negate(function (this: { value: number }) {
+        return this.value < 0;
+      }),
+    };
+
+    expect(object.isNegative()).toBe(true);
+  });
 });
