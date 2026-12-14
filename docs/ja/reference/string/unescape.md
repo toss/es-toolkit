@@ -32,18 +32,18 @@ unescape('This is a &amp; symbol');
 // 戻り値: 'This is a & symbol'
 ```
 
-HTMLフォームやURLから受け取ったデータを処理する際に便利です:
+複数のエンティティが混在する文字列も一度に変換します。ただし、変換するのは上の5つのエンティティだけで、`&copy;`のような他のエンティティはそのまま残します。
 
 ```typescript
-// ユーザー入力からHTMLエンティティを変換
-const userInput = 'My favorite tag is &lt;button&gt;';
-const converted = unescape(userInput);
-console.log(converted); // 'My favorite tag is <button>'
+import { unescape } from 'es-toolkit/string';
 
-// 複数のエンティティが混在する文字列も変換可能
-const mixed = '&quot;Hello &amp; Welcome&quot; &lt;says the &gt; user';
-const result = unescape(mixed);
-console.log(result); // '"Hello & Welcome" <says the > user'
+// 複数のエンティティを一度に変換
+unescape('&quot;Hello &amp; Welcome&quot; &lt;says the &gt; user');
+// 戻り値: '"Hello & Welcome" <says the > user'
+
+// 5つ以外のエンティティはそのまま残す
+unescape('&copy; es-toolkit');
+// 戻り値: '&copy; es-toolkit'
 ```
 
 #### パラメータ

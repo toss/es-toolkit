@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { debounce } from './debounce';
 // adjust the import path as necessary
 import { delay } from '../promise';
@@ -173,5 +173,130 @@ describe('debounce', () => {
     expect(listenerCount).toBe(1);
 
     addEventListenerSpy.mockRestore();
+  });
+
+  it('should restart the timer on every call', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50);
+
+    for (const at of [0, 20, 40]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([90]);
+  });
+
+  it('should invoke on the leading edge only for the first call after a quiet period', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50, { edges: ['leading'] });
+
+    for (const at of [0, 20, 40, 200]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 200]);
+  });
+
+  it('should invoke only once when called once with both edges', async () => {
+    const func = vi.fn();
+    const debounced = debounce(func, 50, { edges: ['leading', 'trailing'] });
+
+    debounced();
+    expect(func).toHaveBeenCalledTimes(1);
+
+    await delay(75);
+    expect(func).toHaveBeenCalledTimes(1);
+  });
+
+  it('should invoke on both edges when called repeatedly with both edges', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50, { edges: ['leading', 'trailing'] });
+
+    for (const at of [0, 20]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 70]);
+  });
+
+  it('should invoke on the trailing edge with the arguments of the last call', async () => {
+    const func = vi.fn();
+    const debounced = debounce(func, 50);
+
+    debounced('a');
+    debounced('b');
+
+    await delay(75);
+    expect(func).toHaveBeenCalledTimes(1);
+    expect(func).toHaveBeenCalledWith('b');
+  });
+
+  it('should invoke after the calls stop for the calls in the issue #1611', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50);
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([130, 370]);
+  });
+
+  it('should invoke only on the first call of each burst with `edges: ["leading"]`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50, { edges: ['leading'] });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 300]);
+  });
+
+  it('should invoke at the start and the end of each burst with `edges: ["leading", "trailing"]`', () => {
+    vi.useFakeTimers({ now: 0 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50, { edges: ['leading', 'trailing'] });
+
+    for (const at of [0, 20, 40, 60, 80, 300, 320]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+    vi.advanceTimersByTime(1000);
+
+    expect(calledAt).toEqual([0, 130, 300, 370]);
   });
 });

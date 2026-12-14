@@ -27,9 +27,11 @@ if (isNode()) {
 }
 ```
 
-条件付きでNode.jsモジュールを使用する場合にも便利です：
+環境ごとに異なるグローバルオブジェクトを読み取るときにも便利です。次の例では、Node.jsでは`process`からOSとNode.jsのバージョンを読み取り、それ以外の環境では`navigator`からブラウザの情報を読み取ります。
 
 ```typescript
+import { isNode } from 'es-toolkit/predicate';
+
 function getEnvironmentInfo() {
   if (isNode()) {
     return {

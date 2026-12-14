@@ -87,6 +87,10 @@ export function has<T>(object: T, path: PropertyPath): boolean;
  * has([1, 2, 3], 5); // false
  */
 export function has(object: any, path: PropertyKey | readonly PropertyKey[]): boolean {
+  if (typeof path === 'object' && path !== null && !Array.isArray(path)) {
+    path = toKey(path);
+  }
+
   let resolvedPath;
 
   if (Array.isArray(path)) {

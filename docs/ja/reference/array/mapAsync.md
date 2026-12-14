@@ -45,11 +45,11 @@ const processedImages = await mapAsync(
 
 #### パラメータ
 
-- `array` (`readonly T[]`)：変換する配列です。
-- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<R>`)：各要素を変換する非同期関数です。
-- `options` (`MapAsyncOptions`, オプショナル)：並行実行を制御するオプションです。
-  - `concurrency` (`number`, オプショナル)：同時に実行できる最大操作数です。指定しない場合、すべての操作が同時に実行されます。
+- `array` (`readonly T[]`): 変換する配列です。
+- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<R>`): 各要素を変換する非同期関数です。
+- `options` (`MapAsyncOptions`, オプション): 並行実行を制御するオプションです。
+  - `concurrency` (`number`, オプション): 同時に実行できる最大操作数です。指定しない場合、すべての操作が同時に実行されます。
 
 #### 戻り値
 
-(`Promise<R[]>`)：変換された値で構成される新しい配列のPromiseを返します。
+(`Promise<R[]>`): 変換された値で構成される新しい配列のPromiseを返します。

@@ -72,7 +72,7 @@ const byName = groupBy(products, ['name', 'apple']);
 #### パラメータ
 
 - `collection` (`ArrayLike<T> | Record<any, T> | null | undefined`): グループ化する配列またはオブジェクトです。
-- `iteratee` (`Function | PropertyKey | Array | Object`, 選択): グループ化する条件です。関数、プロパティ名、プロパティ-値ペア、または部分オブジェクトを指定できます。デフォルトは`identity`関数です。
+- `iteratee` (`Function | PropertyKey | Array | Object`, オプション): グループ化する条件です。関数、プロパティ名、プロパティ-値ペア、または部分オブジェクトを指定できます。デフォルトは`identity`関数です。
 
 #### 戻り値
 

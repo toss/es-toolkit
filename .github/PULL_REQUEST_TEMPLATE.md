@@ -20,6 +20,7 @@ Find your change below and go through its checklist. These are the only categori
 ### Improving performance
 
 - [ ] Benchmark results for `main` and for this branch are pasted under "Benchmark results". We cannot tell a real speedup from reading code, so a claim without numbers gets closed.
+- [ ] The change doesn't trade readability for speed, such as by reusing mutable state across iterations. See .github/CONTRIBUTING.md#13-simplicity
 
 ### Fixing behavior that differs from Lodash (es-toolkit/compat)
 

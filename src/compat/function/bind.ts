@@ -1,3 +1,5 @@
+import type { Toolkit } from '../toolkit.ts';
+
 /**
  * Creates a function that invokes `func` with the `this` binding of `thisArg` and `partials` prepended to the arguments it receives.
  *
@@ -58,4 +60,4 @@ export function bind(func: (...args: any[]) => any, thisObj: any, ...partialArgs
 }
 
 const bindPlaceholder: unique symbol = Symbol('bind.placeholder');
-bind.placeholder = bindPlaceholder;
+bind.placeholder = bindPlaceholder as typeof bindPlaceholder | Toolkit;

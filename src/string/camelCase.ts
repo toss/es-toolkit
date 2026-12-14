@@ -24,7 +24,11 @@ export function camelCase(str: string): string {
     return '';
   }
 
-  const [first, ...rest] = words;
+  let result = words[0].toLowerCase();
 
-  return `${first.toLowerCase()}${rest.map(word => capitalize(word)).join('')}`;
+  for (let i = 1; i < words.length; i++) {
+    result += capitalize(words[i]);
+  }
+
+  return result;
 }

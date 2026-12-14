@@ -17,5 +17,11 @@ import { words as getWords } from './words.ts';
  */
 export function pascalCase(str: string): string {
   const words = getWords(str);
-  return words.map(word => capitalize(word)).join('');
+  let result = '';
+
+  for (let i = 0; i < words.length; i++) {
+    result += capitalize(words[i]);
+  }
+
+  return result;
 }

@@ -17,5 +17,15 @@ import { words as getWords } from './words.ts';
 
 export function kebabCase(str: string): string {
   const words = getWords(str);
-  return words.map(word => word.toLowerCase()).join('-');
+  let result = '';
+
+  for (let i = 0; i < words.length; i++) {
+    if (i > 0) {
+      result += '-';
+    }
+
+    result += words[i].toLowerCase();
+  }
+
+  return result;
 }

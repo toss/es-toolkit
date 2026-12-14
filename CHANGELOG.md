@@ -1,5 +1,85 @@
 # es-toolkit Changelog
 
+## Version v1.54.0
+
+Released on December 11th, 2026.
+
+- Fixed `retry` to stop waiting for the delay when the signal is aborted. ([#2223],
+  [#2256])
+- Fixed `isJSONValue` to return `false` for `NaN` and `Infinity`. ([#2241])
+- Fixed `reduce` in `es-toolkit/map` and `es-toolkit/set` to treat a `null` or
+  `undefined` initial value as a real accumulator. ([#2196])
+- Improved the performance of `camelCase`, `kebabCase`, `snakeCase`, and `merge`.
+  ([#2233], [#2197])
+
+The following change results that v1.53.2 produced, so review them if you relied on
+the previous behavior.
+
+- `throttle` now runs once at the end of each window during continuous calls, instead
+  of running late or dropping calls. `flush` now opens a new window from that point.
+  ([#2247])
+- `round` now rounds a number as the decimal it is written as, so `round(1.005, 2)`
+  returns `1.01` instead of `1`. ([#2248])
+- `before`, `after`, `negate`, `curry`, and `curryRight` now call the function with
+  the caller's `this`. ([#2246], [#2251], [#2253])
+
+The following bring `es-toolkit/compat` closer to Lodash. Behavior for the affected
+edge cases now matches Lodash, so results may differ if you relied on the previous output.
+
+- Fixed `compat/debounce` and `compat/throttle` to match Lodash's timing for
+  `maxWait`, `flush`, and trailing calls. ([#2201], [#2247], [#2257])
+- Fixed `compat/bind`, `compat/bindKey`, `compat/curry`, and `compat/curryRight` to
+  accept `_` as the placeholder. ([#2230], [#2254])
+- Fixed `compat/capitalize` to lowercase the string before capitalizing it. ([#2199])
+- Fixed `compat/truncate` to treat an explicit `undefined` length as `0`. ([#2205])
+- Fixed `compat/keysIn` and `compat/defaults` to handle inherited keys like Lodash.
+  ([#2203])
+- Fixed `compat/rest` to treat a negative or `NaN` start as `0`. ([#2200])
+- Fixed `compat/invoke` to return `undefined` when an intermediate path is missing.
+  ([#2217])
+- Fixed `compat/matchesProperty` to not match `undefined` against a defined value.
+  ([#2220])
+- Exported the `MemoizedFunction`, `MapCache`, and `MapCacheConstructor` types from
+  `es-toolkit/compat`. ([#2194])
+
+- Added timing diagrams to the `debounce` and `throttle` documentation. ([#2250])
+- Aligned the reference documentation across the four languages, and added a lint
+  that checks translations against the English pages. ([#2235], [#2240], [#2245])
+- Switched benchmarks to run with mitata on plain Node.js. ([#2202], [#2204])
+
+We sincerely thank @arba-octo, @Archibald1948, @D-Sketon, @dayongkr, @g4lb, @h00ns,
+@itisrmk, @KooYS, @ljjunh, @raon0211, and @taham8875 for their contributions. We
+appreciate your great efforts!
+
+[#2194]: https://github.com/toss/es-toolkit/pull/2194
+[#2196]: https://github.com/toss/es-toolkit/pull/2196
+[#2197]: https://github.com/toss/es-toolkit/pull/2197
+[#2199]: https://github.com/toss/es-toolkit/pull/2199
+[#2200]: https://github.com/toss/es-toolkit/pull/2200
+[#2201]: https://github.com/toss/es-toolkit/pull/2201
+[#2202]: https://github.com/toss/es-toolkit/pull/2202
+[#2203]: https://github.com/toss/es-toolkit/pull/2203
+[#2204]: https://github.com/toss/es-toolkit/pull/2204
+[#2205]: https://github.com/toss/es-toolkit/pull/2205
+[#2217]: https://github.com/toss/es-toolkit/pull/2217
+[#2220]: https://github.com/toss/es-toolkit/pull/2220
+[#2223]: https://github.com/toss/es-toolkit/pull/2223
+[#2230]: https://github.com/toss/es-toolkit/pull/2230
+[#2233]: https://github.com/toss/es-toolkit/pull/2233
+[#2235]: https://github.com/toss/es-toolkit/pull/2235
+[#2240]: https://github.com/toss/es-toolkit/pull/2240
+[#2241]: https://github.com/toss/es-toolkit/pull/2241
+[#2245]: https://github.com/toss/es-toolkit/pull/2245
+[#2246]: https://github.com/toss/es-toolkit/pull/2246
+[#2247]: https://github.com/toss/es-toolkit/pull/2247
+[#2248]: https://github.com/toss/es-toolkit/pull/2248
+[#2250]: https://github.com/toss/es-toolkit/pull/2250
+[#2251]: https://github.com/toss/es-toolkit/pull/2251
+[#2253]: https://github.com/toss/es-toolkit/pull/2253
+[#2254]: https://github.com/toss/es-toolkit/pull/2254
+[#2256]: https://github.com/toss/es-toolkit/pull/2256
+[#2257]: https://github.com/toss/es-toolkit/pull/2257
+
 ## Version v1.53.2
 
 Released on November 6th, 2026.

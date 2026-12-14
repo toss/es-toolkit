@@ -20,15 +20,17 @@ const timerId = delay(func, wait, ...args);
 
 Use `delay` when you want to defer function execution by a specific amount of time. It's useful for animation timing, delaying user feedback, or scheduling asynchronous operations.
 
+Pass `delay` the function to run and the number of milliseconds to wait, and it runs the function after that time has passed. Any arguments from the third one onward are passed to the function as is when it runs.
+
 ```typescript
 import { delay } from 'es-toolkit/compat';
 
-// Basic usage
-const timerId = delay(() => {
+// Runs the function after 1 second
+delay(() => {
   console.log('Executed after 1 second');
 }, 1000);
 
-// Using with arguments
+// Runs the function after 2 seconds with 'John Doe' and 30 as arguments
 delay(
   (name, age) => {
     console.log(`Hello, ${name}, age ${age}!`);
@@ -37,120 +39,36 @@ delay(
   'John Doe',
   30
 );
-// After 2 seconds: Prints "Hello, John Doe, age 30!"
+// Logs 'Hello, John Doe, age 30!' after 2 seconds
 ```
 
-Comparison with `setTimeout`:
+`delay` takes the function, the wait time, and the arguments in the same order as `setTimeout`. So you can switch to `setTimeout` directly by just changing the name, or wrap the call in an arrow function instead of passing arguments.
 
 ```typescript
-// Using delay
 import { delay } from 'es-toolkit/compat';
 
+// Using delay
 const timerId1 = delay(myFunction, 1000, 'arg1', 'arg2');
 
-// Using setTimeout (faster, standard)
+// Using setTimeout directly
 const timerId2 = setTimeout(myFunction, 1000, 'arg1', 'arg2');
 
-// Or with arrow function
+// Wrapping the call in an arrow function and passing it to setTimeout
 const timerId3 = setTimeout(() => myFunction('arg1', 'arg2'), 1000);
 ```
 
-Animation sequence:
+The value `delay` returns is the same timer ID that `setTimeout` returns. Pass it to `clearTimeout` before the function runs to cancel it.
 
 ```typescript
 import { delay } from 'es-toolkit/compat';
 
-class AnimationSequence {
-  constructor(element) {
-    this.element = element;
-  }
+const timerId = delay(() => {
+  console.log('Auto-saved');
+}, 5000);
 
-  fadeInSequence() {
-    // Start immediately
-    this.element.style.opacity = '0';
-    this.element.style.display = 'block';
-
-    // Start fade-in after 100ms
-    delay(() => {
-      this.element.style.transition = 'opacity 500ms ease-in';
-      this.element.style.opacity = '1';
-    }, 100);
-
-    // Scale animation after 1 second
-    delay(() => {
-      this.element.style.transform = 'scale(1.1)';
-    }, 1000);
-
-    // Back to original size after 1.5 seconds
-    delay(() => {
-      this.element.style.transform = 'scale(1)';
-    }, 1500);
-  }
-}
-```
-
-Canceling timers:
-
-```typescript
-import { delay } from 'es-toolkit/compat';
-
-class TimerManager {
-  constructor() {
-    this.timers = new Map();
-  }
-
-  setDelayedTask(id, task, delayMs) {
-    // Cancel existing timer if it exists
-    this.cancelTask(id);
-
-    const timerId = delay(task, delayMs);
-    this.timers.set(id, timerId);
-
-    return timerId;
-  }
-
-  cancelTask(id) {
-    const timerId = this.timers.get(id);
-    if (timerId) {
-      clearTimeout(timerId);
-      this.timers.delete(id);
-      return true;
-    }
-    return false;
-  }
-
-  cancelAllTasks() {
-    this.timers.forEach(timerId => clearTimeout(timerId));
-    this.timers.clear();
-  }
-}
-
-const timerManager = new TimerManager();
-
-// Schedule tasks
-timerManager.setDelayedTask(
-  'save',
-  () => {
-    console.log('Auto-saved');
-  },
-  5000
-);
-
-timerManager.setDelayedTask(
-  'cleanup',
-  () => {
-    console.log('Cleanup completed');
-  },
-  10000
-);
-
-// Cancel a specific task if needed
-// timerManager.cancelTask('save');
-
-// Clean up all timers when page unloads
-window.addEventListener('beforeunload', () => {
-  timerManager.cancelAllTasks();
-});
+// Cancels the timer before it runs
+clearTimeout(timerId);
+// 'Auto-saved' is never logged
 ```
 
 #### Parameters

@@ -1,4 +1,4 @@
-# sampleSize(Lodash 互換性)
+# sampleSize (Lodash 互換性)
 
 ::: warning `es-toolkit` の [sampleSize](../../../reference/array/sampleSize.md) を使用してください
 
@@ -47,8 +47,8 @@ sampleSize(undefined, 2);
 #### パラメータ
 
 - `collection` (`Record<string, T> | Record<number, T> | T | null | undefined`): サンプリングする配列またはオブジェクト。
-- `size` (`number`、オプション): 選択する要素の個数。デフォルトは `1` です。
+- `size` (`number`, オプション): 選択する要素の個数。デフォルトは `1` です。
 
 #### 戻り値
 
-(`T[]`)：ランダムに選択された要素で構成される新しい配列を返します。
+(`T[]`): ランダムに選択された要素で構成される新しい配列を返します。

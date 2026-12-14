@@ -27,6 +27,8 @@ jobs:
         run: yarn lint
       - name: oxfmt
         run: yarn format:check
+      - name: markdownlint
+        run: yarn lint:docs
   typecheck:
     runs-on: ubuntu-latest
     steps:

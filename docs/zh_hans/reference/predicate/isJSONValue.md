@@ -40,9 +40,11 @@ const complexData = {
 console.log(isJSONValue(complexData)); // true
 ```
 
-准确区分无法序列化为 JSON 的值。函数、`undefined`、`Symbol`、类实例等不受 JSON 规范支持的类型会返回 `false`：
+对于无法序列化为 JSON 的值，返回 `false`。函数、`undefined`、`Symbol`、`BigInt`，以及 `Date`、`RegExp` 等类实例，都是 JSON 规范中没有的类型。只要对象或数组中包含任何一个这样的值，该对象或数组也会返回 `false`。
 
 ```typescript
+import { isJSONValue } from 'es-toolkit/predicate';
+
 // undefined 不受 JSON 支持
 console.log(isJSONValue(undefined)); // false
 
@@ -67,111 +69,76 @@ console.log(isJSONValue([1, 2, undefined])); // false
 console.log(isJSONValue(BigInt(123))); // false
 ```
 
-在 JSON 序列化前的数据验证中很有用：
+`isJSONValue` 是类型守卫，返回 `true` 时值会被缩小为 JSON 值类型。下面的示例只对通过检查的值使用 `JSON.stringify` 进行序列化，对于包含函数的对象等无法序列化的值则返回 `null`。
 
 ```typescript
-// 安全的 JSON 序列化
+import { isJSONValue } from 'es-toolkit/predicate';
+
 function safeJsonStringify(data: unknown): string | null {
   if (isJSONValue(data)) {
-    // 确保 data 是有效的 JSON 值
+    // data 被缩小为 JSON 值类型
     return JSON.stringify(data);
   }
 
-  console.warn('数据无法序列化为 JSON');
   return null;
 }
 
-// API 请求数据验证
-function sendApiRequest(data: unknown) {
-  if (isJSONValue(data)) {
-    const jsonPayload = JSON.stringify(data);
-    // 发送 API 请求
-    console.log('要发送的数据:', jsonPayload);
-    return fetch('/api/data', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: jsonPayload,
-    });
-  }
-
-  throw new Error('API 数据必须可序列化为 JSON');
-}
-
-// localStorage 保存前验证
-function saveToStorage(key: string, value: unknown) {
-  if (isJSONValue(value)) {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  }
-
-  console.error('无法保存到 localStorage 的数据类型');
-  return false;
-}
-
-// 配置文件验证
-function validateConfig(config: unknown) {
-  if (isJSONValue(config)) {
-    return {
-      isValid: true,
-      config,
-      serialized: JSON.stringify(config),
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Config must be a valid JSON value',
-  };
-}
+// 仅在是 JSON 值时进行序列化
+console.log(safeJsonStringify({ name: 'test', values: [1, 2, 3] })); // '{"name":"test","values":[1,2,3]}'
+console.log(safeJsonStringify({ name: 'test', callback: () => {} })); // null
 ```
 
-可以与其他类型守卫组合使用。
+与 [`isJSONObject`](./isJSONObject.md) 或 [`isJSONArray`](./isJSONArray.md) 一起使用，可以根据 JSON 值的种类分别处理。下面的示例先用 `isJSONValue` 确认是否为 JSON 值，然后如果是对象就输出键列表，如果是数组就输出长度，如果是其他原始值就直接输出该值。
 
 ```typescript
-// 检查具体的 JSON 类型
-function processJsonData(data: unknown) {
+import { isJSONArray, isJSONObject, isJSONValue } from 'es-toolkit/predicate';
+
+function describeJsonData(data: unknown) {
   if (!isJSONValue(data)) {
     throw new Error('Invalid JSON value');
   }
 
-  // 现在确保 data 是有效的 JSON 值
+  // 根据 JSON 值的种类分别处理
   if (isJSONObject(data)) {
     console.log('是 JSON 对象:', Object.keys(data));
   } else if (isJSONArray(data)) {
     console.log('是 JSON 数组:', data.length, '个项目');
   } else {
-    console.log('是原始 JSON 值:', typeof data, data);
+    console.log('是原始 JSON 值:', data);
   }
 }
-
-// 嵌套数据验证
-const testData = {
-  valid: { name: 'test', values: [1, 2, 3] },
-  invalid: { name: 'test', callback: () => {} },
-};
-
-console.log(isJSONValue(testData.valid)); // true
-console.log(isJSONValue(testData.invalid)); // false
 ```
 
-边界情况：
+只有有限的数字才返回 `true`。`Infinity`、`-Infinity`、`NaN` 会被 `JSON.stringify` 转换为 `null`，无法按原样保存，因此返回 `false`。空字符串、`0`、`false` 是有效的 JSON 值，因此返回 `true`。
 
 ```typescript
-// 特殊数字值
-console.log(isJSONValue(Infinity)); // false (在 JSON 中转换为 null)
-console.log(isJSONValue(-Infinity)); // false
-console.log(isJSONValue(NaN)); // false (在 JSON 中转换为 null)
+import { isJSONValue } from 'es-toolkit/predicate';
 
-// 空值
-console.log(isJSONValue('')); // true (空字符串)
+// 非有限数字返回 false
+console.log(isJSONValue(Infinity)); // false
+console.log(isJSONValue(-Infinity)); // false
+console.log(isJSONValue(NaN)); // false
+
+// 空值或假值也是 JSON 值
+console.log(isJSONValue('')); // true
 console.log(isJSONValue(0)); // true
 console.log(isJSONValue(false)); // true
+```
 
-// 具有原型的对象
-const obj = Object.create({ inherited: 'value' });
-obj.own = 'property';
-console.log(isJSONValue(obj)); // true (视为纯对象)
+只有原型为 `Object.prototype` 或 `null` 的纯对象才返回 `true`。使用 `Object.create` 以其他对象为原型创建的对象返回 `false`。
+
+```typescript
+import { isJSONValue } from 'es-toolkit/predicate';
+
+// 原型为 null 的对象返回 true
+const bareObject = Object.create(null);
+bareObject.own = 'property';
+console.log(isJSONValue(bareObject)); // true
+
+// 以其他对象为原型的对象返回 false
+const derivedObject = Object.create({ inherited: 'value' });
+derivedObject.own = 'property';
+console.log(isJSONValue(derivedObject)); // false
 ```
 
 #### 参数

@@ -64,3 +64,16 @@ console.log(uniqueByCategory);
 #### 戻り値
 
 (`T[]`): 変換関数の結果を基準に重複が除かれた新しい配列です。元の配列で最初に現れる順序を保持します。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+const items = [{ value: 1 }, { value: 2 }, { value: 1 }];
+uniqBy(items, (item, index) => `${item.value}-${index}`);
+// Returns: [{ value: 1 }, { value: 2 }, { value: 1 }]
+
+// 配列パラメータを使用します。
+uniqBy(items, (item, _index, array) => item.value * array.length);
+// Returns: [{ value: 1 }, { value: 2 }]
+```

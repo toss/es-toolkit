@@ -23,20 +23,22 @@ console.log(isJSON('42')); // true
 console.log(isJSON('true')); // true
 console.log(isJSON('false')); // true
 console.log(isJSON('null')); // true
+console.log(isJSON('{}')); // true (空のオブジェクトは有効)
+console.log(isJSON('[]')); // true (空の配列は有効)
 
 // 無効な JSON 文字列
 console.log(isJSON('undefined')); // false
 console.log(isJSON('function() {}')); // false
 console.log(isJSON('{name: "John"}')); // false (キーに引用符がない)
 console.log(isJSON("{'name': 'John'}")); // false (シングルクォートを使用)
-console.log(isJSON('{}')); // true (空のオブジェクトは有効)
-console.log(isJSON('[]')); // true (空の配列は有効)
 ```
 
-文字列でない値はすべて `false` を返します。
+文字列でない値には常に `false` を返します。オブジェクトや配列のように JSON に変換できる値であっても、すでに JSON 文字列である値だけを `true` と判定します。
 
 ```typescript
-// 文字列でない値
+import { isJSON } from 'es-toolkit/predicate';
+
+// 文字列でなければ false を返します
 console.log(isJSON({ name: 'John' })); // false
 console.log(isJSON([1, 2, 3])); // false
 console.log(isJSON(42)); // false
@@ -45,58 +47,30 @@ console.log(isJSON(null)); // false
 console.log(isJSON(undefined)); // false
 ```
 
-API レスポンスやユーザー入力の検証で便利です。
+`isJSON` は型ガードなので、`true` を返すと値が `string` に絞り込まれます。次の例のように、検査を通過した値はそのまま `JSON.parse` に渡せるので、パースエラーを別途処理する必要はありません。
 
 ```typescript
-// API レスポンスの検証
-function processApiResponse(response: unknown) {
-  if (isJSON(response)) {
-    try {
-      const data = JSON.parse(response);
-      console.log('パースされたデータ:', data);
-      return data;
-    } catch (error) {
-      // isJSON が true を返したので、ここは実行されません
-      console.error('パース失敗:', error);
-    }
+import { isJSON } from 'es-toolkit/predicate';
+
+function parseConfig(input: unknown) {
+  if (isJSON(input)) {
+    // input は string 型に絞り込まれます
+    return JSON.parse(input);
   }
 
-  console.log('有効な JSON 文字列ではありません');
   return null;
 }
 
-// ユーザー入力の検証
-function validateJsonInput(input: unknown): string | null {
-  if (isJSON(input)) {
-    // TypeScript が input を string として型推論します
-    return input;
-  }
-
-  throw new Error('入力値は有効な JSON 文字列である必要があります');
-}
-
-// 設定ファイルの検証
-function loadConfig(configString: unknown) {
-  if (isJSON(configString)) {
-    const config = JSON.parse(configString);
-    return {
-      isValid: true,
-      config,
-      error: null,
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Invalid JSON format',
-  };
-}
+// JSON 文字列ならパースした値を、そうでなければ null を返します
+console.log(parseConfig('{"theme":"dark"}')); // { theme: 'dark' }
+console.log(parseConfig('{theme: dark}')); // null
 ```
 
-複雑な JSON 構造も正確に検出します。
+複数行にわたってネストされた JSON も、`JSON.parse` でパースできれば `true` を返します。逆に、最後の項目の後ろにカンマを付けるなど、JavaScript のオブジェクトでは書けても JSON では許可されていない構文があると `false` を返します。
 
 ```typescript
+import { isJSON } from 'es-toolkit/predicate';
+
 const complexJson = `{
   "users": [
     {
@@ -114,12 +88,11 @@ const complexJson = `{
   }
 }`;
 
+// ネストされた JSON も確認します
 console.log(isJSON(complexJson)); // true
 
-// 不正な形式
-console.log(isJSON('{ "name": "John", }')); // false (trailing comma)
-console.log(isJSON('{ name: "John" }')); // false (unquoted key)
-console.log(isJSON("{ 'name': 'John' }")); // false (single quotes)
+// 末尾にカンマがあると false を返します
+console.log(isJSON('{ "name": "John", }')); // false
 ```
 
 #### パラメータ

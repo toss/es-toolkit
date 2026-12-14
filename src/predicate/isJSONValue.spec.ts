@@ -33,6 +33,14 @@ describe('isJSONValue', () => {
     expect(isJSONValue(/regex/)).toBe(false);
     expect(isJSONValue(Symbol('symbol'))).toBe(false);
   });
+
+  it('should return false for numbers that JSON cannot represent', () => {
+    expect(isJSONValue(NaN)).toBe(false);
+    expect(isJSONValue(Infinity)).toBe(false);
+    expect(isJSONValue(-Infinity)).toBe(false);
+    expect(isJSONValue([1, NaN])).toBe(false);
+    expect(isJSONValue({ value: Infinity })).toBe(false);
+  });
 });
 
 describe('isJSONArray', () => {

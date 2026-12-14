@@ -74,4 +74,4 @@ console.log(windowed(small, 5, 1, { partialWindows: true })); // [[1, 2], [2]]
 
 #### 错误
 
-- 当 `size` 或 `step` 不是正整数时会抛出错误。
+当 `size` 或 `step` 不是正整数时会抛出错误。

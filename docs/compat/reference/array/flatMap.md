@@ -11,7 +11,7 @@ Use the faster and more modern [flatMap](../../../reference/array/flatMap.md) fr
 Applies a function to each element and flattens the result.
 
 ```typescript
-const result = flatMap(collection, iteratee);
+const result = flatMap(collection, iteratee?);
 ```
 
 ## Usage

@@ -1,9 +1,13 @@
 import { isMatch } from './isMatch.ts';
+import { isPrimitive } from '../../predicate/isPrimitive.ts';
+import { getTag } from '../_internal/getTag.ts';
+import { isKey } from '../_internal/isKey.ts';
 import { toKey } from '../_internal/toKey.ts';
 import { cloneDeep } from '../object/cloneDeep.ts';
 import { get } from '../object/get.ts';
 import { has } from '../object/has.ts';
 import type { PropertyPath } from '../types/PropertyPath.ts';
+import { eq } from '../util/eq.ts';
 
 /**
  * Creates a function that checks if a given target object matches a specific property value.
@@ -82,15 +86,29 @@ export function matchesProperty<T, V>(property: PropertyPath, source: T): (targe
 
   source = cloneDeep(source);
 
+  // Like lodash, a single key is compared with `===` when `source` is a primitive other than `NaN`.
+  const isStrictComparison = isKey(property) && source === source;
+
   return function (target?: unknown) {
     const result = get(target, property as PropertyKey | PropertyKey[]);
 
     if (result === undefined) {
-      return has(target, property as PropertyKey | PropertyKey[]);
+      return result === source && has(target, property as PropertyKey | PropertyKey[]);
     }
 
     if (source === undefined) {
       return result === undefined;
+    }
+
+    if (isPrimitive(source)) {
+      // Like lodash, a primitive `source` is compared by value, so it never matches a plain object
+      // such as `{ a: 1 }`. When lodash compares deeply instead of with `===`, a wrapper object such
+      // as `new Number(1)` can still be equal to it.
+      if (typeof result === 'object' && result !== null) {
+        return !isStrictComparison && getTag(result) === getTag(source) && eq(result.valueOf(), source);
+      }
+
+      return eq(result, source);
     }
 
     return isMatch(result, source as object);
