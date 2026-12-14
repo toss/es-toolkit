@@ -38,11 +38,14 @@ describe('memoize', () => {
       return (a + this.b + this.c) as number;
     };
     const memoized = memoize(fn);
-    const object = { memoized: memoized, b: 2, c: 3 };
+    const withCacheKey = memoize(fn, { getCacheKey: fn });
+    const object = { memoized, withCacheKey, b: 2, c: 3 };
     expect(object.memoized(1)).toBe(6); // {1: 6}
+    expect(object.withCacheKey(1)).toBe(6);
     object.b = 3;
     object.c = 5;
     expect(object.memoized(1)).toBe(6); // {1: 6}
+    expect(object.withCacheKey(1)).toBe(9);
   });
 
   it('should check cache for built-in properties', () => {
