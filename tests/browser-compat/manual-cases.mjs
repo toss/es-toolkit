@@ -25,7 +25,8 @@ export const manualCases = [
     },
   },
   {
-    // Node.js keeps `lastModified` in own symbol properties, which `cloneDeep` copies, so only browsers can lose it.
+    // Node.js 23 and later keep `lastModified` in an own symbol property, which `cloneDeep` copies,
+    // so this case can only fail in browsers or in Node.js 22 and earlier.
     id: 'manual:main/cloneDeep-file',
     async: false,
     browserOnly: true,
