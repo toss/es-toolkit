@@ -25,6 +25,17 @@ export const manualCases = [
     },
   },
   {
+    // Node.js keeps `lastModified` in own symbol properties, which `cloneDeep` copies, so only browsers can lose it.
+    id: 'manual:main/cloneDeep-file',
+    async: false,
+    browserOnly: true,
+    run: function (__ns, __assertEq) {
+      const { cloneDeep } = __ns.main;
+      const file = new File(['es-toolkit'], 'es-toolkit.txt', { type: 'text/plain', lastModified: 1000000000000 });
+      __assertEq(cloneDeep(file).lastModified, 1000000000000);
+    },
+  },
+  {
     id: 'manual:main/round',
     async: false,
     run: function (__ns, __assertEq) {
