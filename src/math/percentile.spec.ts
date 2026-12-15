@@ -29,6 +29,12 @@ describe('percentile', () => {
     expect(percentile(shortList, 28)).toBe(7);
   });
 
+  it('returns the exact nearest rank for fractional percentiles', () => {
+    const list = Array.from({ length: 250 }, (_, i) => i + 1);
+    expect(percentile(list, 64.4)).toBe(161);
+    expect(percentile(list, 64.41)).toBe(162);
+  });
+
   it('sorts unsorted input before computing the percentile', () => {
     const list = [50, 10, 30, 20, 40];
     expect(percentile(list, 50)).toBe(30);

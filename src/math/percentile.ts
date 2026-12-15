@@ -1,3 +1,5 @@
+import { nearestRank } from '../_internal/nearestRank.ts';
+
 /**
  * Calculates the value at the given percentile of an array of numbers.
  *
@@ -51,6 +53,6 @@ export function percentile(arr: readonly number[], percentile: number): number {
     return sorted[0];
   }
 
-  const index = Math.ceil((sorted.length * percentile) / 100) - 1;
+  const index = nearestRank(sorted.length, percentile) - 1;
   return sorted[index];
 }

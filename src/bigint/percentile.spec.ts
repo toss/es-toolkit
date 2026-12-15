@@ -36,6 +36,12 @@ describe('percentile', () => {
     expect(percentile(list, 14)).toBe(14n);
   });
 
+  it('returns the exact nearest rank for fractional percentiles', () => {
+    const list = Array.from({ length: 250 }, (_, i) => BigInt(i + 1));
+    expect(percentile(list, 64.4)).toBe(161n);
+    expect(percentile(list, 64.41)).toBe(162n);
+  });
+
   it('throws for a percentile below 0', () => {
     expect(() => percentile([1n], -1)).toThrowError('Expected percentile to be >= 0 but got "-1".');
   });
