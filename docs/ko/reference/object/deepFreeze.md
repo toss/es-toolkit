@@ -14,6 +14,8 @@ const frozen = deepFreeze(obj);
 
 객체는 그 자리에서 얼려지고, 같은 참조가 그대로 반환돼요. 이미 얼려진 객체는 건너뛰기 때문에 순환 참조가 있어도 안전하게 처리돼요.
 
+`Uint8Array` 같은 TypedArray는 JavaScript에서 얼릴 수 없기 때문에 그대로 둬요.
+
 ```typescript
 import { deepFreeze } from 'es-toolkit/object';
 

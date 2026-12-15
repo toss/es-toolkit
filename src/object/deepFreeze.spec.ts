@@ -75,6 +75,22 @@ describe('deepFreeze', () => {
     expect(Object.isFrozen(obj.regex)).toBe(true);
   });
 
+  it('should leave typed arrays as they are and freeze the rest', () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    const obj = deepFreeze({ bytes, meta: { name: 'file' } });
+
+    expect(Object.isFrozen(obj)).toBe(true);
+    expect(Object.isFrozen(obj.meta)).toBe(true);
+    expect(obj.bytes).toBe(bytes);
+    expect(Object.isFrozen(obj.bytes)).toBe(false);
+  });
+
+  it('should return a typed array as it is', () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+
+    expect(deepFreeze(bytes)).toBe(bytes);
+  });
+
   it('should prevent modifications in strict mode', () => {
     'use strict';
     const obj = deepFreeze({ user: { name: 'Alex', age: 20 } });

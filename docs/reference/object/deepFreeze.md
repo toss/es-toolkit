@@ -14,6 +14,8 @@ Use `deepFreeze` when you want to make an object completely immutable. `Object.f
 
 The object is frozen in place and the same reference is returned. Objects that are already frozen are skipped, so circular references are handled safely.
 
+Typed arrays such as `Uint8Array` are left as they are, because JavaScript does not allow freezing them.
+
 ```typescript
 import { deepFreeze } from 'es-toolkit/object';
 
