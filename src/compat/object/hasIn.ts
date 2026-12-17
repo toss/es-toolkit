@@ -48,6 +48,10 @@ export function hasIn<T>(object: T, path: PropertyPath): boolean {
     return false;
   }
 
+  if (typeof path === 'object' && path !== null && !Array.isArray(path)) {
+    path = toKey(path);
+  }
+
   let resolvedPath;
 
   if (Array.isArray(path)) {

@@ -20,21 +20,23 @@ const debouncedFunction = debounce(func, wait, options);
 
 当您想要延迟函数调用时,使用 `debounce`。它对于防止搜索输入、滚动事件、按钮点击等中的过度调用很有用。
 
+用 `debounce` 包装函数,然后像平常一样调用包装后的函数即可。在下面的示例中,300ms 内调用了三次,因此前两次调用不会执行,只会在最后一次调用 300ms 后以 `'Angular'` 执行一次。
+
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-// 基本用法
 const searchFunction = debounce(query => {
   console.log('搜索:', query);
 }, 300);
 
-// 仅当在 300ms 内未再次调用时执行
-searchFunction('React'); // 不执行
-searchFunction('Vue'); // 不执行
-searchFunction('Angular'); // 300ms 后输出 "搜索: Angular"
+// 在 300ms 内连续调用
+searchFunction('React');
+searchFunction('Vue');
+searchFunction('Angular');
+// 300ms 后只输出 '搜索: Angular'
 ```
 
-与主库 debounce 的比较:
+与主库的 `debounce` 相比,这个函数像 Lodash 一样通过 `leading` 和 `trailing` 选项决定执行时机,并且还支持 `maxWait` 选项。主库则用一个 `edges` 数组来表达相同的设置。下面两个函数都只在调用开始时执行。
 
 ```typescript
 // compat 版本(Lodash 兼容,包含 maxWait 等额外选项)
@@ -42,43 +44,41 @@ import { debounce } from 'es-toolkit/compat';
 const debouncedCompat = debounce(func, 300, {
   leading: true,
   trailing: false,
-  maxWait: 1000,
 });
 
 // 主库版本(更快、更简单)
 import { debounce } from 'es-toolkit';
 const debouncedMain = debounce(func, 300, {
-  edges: ['leading'], // 使用 edges 而不是 leading/trailing
+  edges: ['leading'],
 });
 ```
 
-leading 和 trailing 选项:
+可以通过 `leading` 和 `trailing` 选项改变函数的执行时机。像默认值那样只有 `trailing` 为 `true` 时,会在调用停止并经过等待时间后执行。只有 `leading` 为 `true` 时,会在第一次调用时立即执行,等待时间内的后续调用会被忽略。两者都为 `true` 时,会在第一次调用时立即执行,如果在等待时间内再次被调用,还会在调用停止后再执行一次。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
 const func = () => console.log('执行了');
 
-// leading: true - 首次调用时立即执行
-const leadingDebounce = debounce(func, 1000, { leading: true });
-leadingDebounce(); // 立即输出 "执行了"
-leadingDebounce(); // 等待 1 秒
-// 1 秒后没有额外执行
+// 第一次调用时立即执行,忽略后续调用
+const leadingDebounce = debounce(func, 1000, { leading: true, trailing: false });
+leadingDebounce(); // 立即输出 '执行了'
+leadingDebounce(); // 被忽略
 
-// trailing: true(默认) - 最后一次调用后延迟执行
+// 调用停止 1 秒后执行
 const trailingDebounce = debounce(func, 1000, { trailing: true });
-trailingDebounce(); // 等待 1 秒
-trailingDebounce(); // 等待 1 秒(取消之前的计时器)
-// 1 秒后输出 "执行了"
+trailingDebounce();
+trailingDebounce(); // 取消之前的计时器,重新等待 1 秒
+// 1 秒后输出 '执行了'
 
-// 两者都为 true - 在开始和结束时执行
+// 第一次调用时立即执行,调用停止后再执行一次
 const bothDebounce = debounce(func, 1000, {
   leading: true,
   trailing: true,
 });
-bothDebounce(); // 立即输出 "执行了"
-bothDebounce(); // 等待 1 秒
-// 1 秒后输出 "执行了"(trailing)
+bothDebounce(); // 立即输出 '执行了'
+bothDebounce();
+// 1 秒后再输出一次 '执行了'
 ```
 
 如果希望在持续调用期间也能执行函数,请使用 `maxWait`。例如,将 `wait` 设为 100ms,在 0~180ms 每 60ms 调用一次,函数要到调用停止后的 280ms 才会执行。设置 `maxWait: 150` 后,在调用仍在继续的 150ms 也会执行。
@@ -100,88 +100,7 @@ setInterval(() => {
 }, 100); // 每 100ms 调用一次,但每 2 秒输出 "已保存"
 ```
 
-实际搜索示例:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class SearchComponent {
-  constructor() {
-    this.searchInput = document.getElementById('search');
-
-    // 将用户输入防抖 300ms
-    this.debouncedSearch = debounce(this.performSearch.bind(this), 300, {
-      leading: false, // 输入开始时不立即搜索
-      trailing: true, // 输入停止后搜索
-    });
-
-    this.searchInput.addEventListener('input', e => {
-      this.debouncedSearch(e.target.value);
-    });
-  }
-
-  performSearch(query) {
-    if (query.length < 2) return;
-
-    console.log('API 调用:', query);
-    // fetch(`/api/search?q=${query}`)...
-  }
-}
-```
-
-滚动事件优化:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-// 将滚动事件防抖 100ms,但至少每 500ms 执行一次
-const optimizedScrollHandler = debounce(
-  () => {
-    const scrollTop = window.pageYOffset;
-    console.log('滚动位置:', scrollTop);
-
-    // 头部隐藏/显示逻辑
-    if (scrollTop > 100) {
-      document.header.classList.add('hidden');
-    } else {
-      document.header.classList.remove('hidden');
-    }
-  },
-  100,
-  { maxWait: 500 }
-);
-
-window.addEventListener('scroll', optimizedScrollHandler);
-```
-
-API 调用限制:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-class AutoSave {
-  constructor() {
-    // 防抖 500ms,至少每 5 秒保存一次
-    this.debouncedSave = debounce(this.saveToServer.bind(this), 500, { maxWait: 5000 });
-  }
-
-  onTextChange(content) {
-    this.pendingContent = content;
-    this.debouncedSave();
-  }
-
-  saveToServer() {
-    if (!this.pendingContent) return;
-
-    console.log('保存到服务器:', this.pendingContent);
-    // fetch('/api/save', { ... })
-
-    this.pendingContent = null;
-  }
-}
-```
-
-cancel 和 flush 方法:
+防抖函数带有 `cancel` 和 `flush` 方法。`cancel` 会取消等待中的执行,`flush` 会立即执行等待中的调用。在下面的示例中,第一次调用被 `cancel` 取消而不会执行,第二次调用通过 `flush` 立即执行,无需等待 1 秒。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
@@ -190,68 +109,29 @@ const debouncedFunc = debounce(() => {
   console.log('执行了');
 }, 1000);
 
-debouncedFunc(); // 等待 1 秒
-
-// 取消待执行的调用
+// 取消等待中的执行
+debouncedFunc();
 debouncedFunc.cancel();
 
-// 或立即执行
-debouncedFunc(); // 开始等待 1 秒
-debouncedFunc.flush(); // 立即输出 "执行了" 并取消计时器
+// 立即执行等待中的调用
+debouncedFunc();
+debouncedFunc.flush(); // 立即输出 '执行了'
 ```
 
-防止重复按钮点击:
+当您想把快速连续发生的事件合并为一次操作时很有用,例如根据用户输入调用搜索 API。下面的示例在输入停止 300ms 后,只用最后的输入值搜索一次。
 
 ```typescript
 import { debounce } from 'es-toolkit/compat';
 
-const handleSubmit = debounce(
-  async formData => {
-    console.log('正在提交表单...');
-    try {
-      const response = await fetch('/api/submit', {
-        method: 'POST',
-        body: formData,
-      });
-      console.log('提交完成');
-    } catch (error) {
-      console.error('提交失败:', error);
-    }
-  },
-  1000,
-  { leading: true, trailing: false } // 仅处理第一次点击
-);
+const searchInput = document.getElementById('search');
 
-document.getElementById('submit-btn').addEventListener('click', e => {
-  const formData = new FormData(e.target.form);
-  handleSubmit(formData);
-});
-```
+// 输入停止 300ms 后进行搜索
+const debouncedSearch = debounce(query => {
+  console.log('API 调用:', query);
+}, 300);
 
-调整大小事件处理:
-
-```typescript
-import { debounce } from 'es-toolkit/compat';
-
-const handleResize = debounce(
-  () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    console.log('窗口已调整大小:', { width, height });
-
-    // 重新计算布局
-    recalculateLayout();
-  },
-  250,
-  { leading: false, trailing: true }
-);
-
-window.addEventListener('resize', handleResize);
-
-// 页面卸载时清理
-window.addEventListener('beforeunload', () => {
-  handleResize.cancel();
+searchInput.addEventListener('input', e => {
+  debouncedSearch(e.target.value);
 });
 ```
 

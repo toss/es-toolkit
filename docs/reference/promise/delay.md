@@ -27,9 +27,11 @@ async function example() {
 example();
 ```
 
-You can also cancel the delay using AbortSignal:
+Pass an `AbortSignal` to the `signal` option to cancel the delay while it's still waiting. In the example below, `abort` is called after 50ms, so the Promise returned by `delay` rejects with an `AbortError` without waiting the full second. The rest of the `try` block doesn't run, and execution moves to the `catch` block.
 
 ```typescript
+import { delay } from 'es-toolkit/promise';
+
 async function cancellableDelay() {
   const controller = new AbortController();
   const { signal } = controller;

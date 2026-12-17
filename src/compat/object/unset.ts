@@ -30,36 +30,20 @@ export function unset(obj: any, path: PropertyKey | readonly PropertyKey[]): boo
 
   switch (typeof path) {
     case 'symbol':
-    case 'number':
+    case 'number': {
+      try {
+        delete obj[toKey(path)];
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
     case 'object': {
       if (Array.isArray(path)) {
         return unsetWithPath(obj, path);
       }
 
-      if (typeof path === 'number') {
-        path = toKey(path);
-      } else if (typeof path === 'object') {
-        if (Object.is(path?.valueOf(), -0)) {
-          path = '-0';
-        } else {
-          path = String(path);
-        }
-      }
-
-      if (isUnsafeProperty(path as PropertyKey)) {
-        return false;
-      }
-
-      if (obj?.[path as PropertyKey] === undefined) {
-        return true;
-      }
-
-      try {
-        delete obj[path as PropertyKey];
-        return true;
-      } catch (e) {
-        return false;
-      }
+      return unset(obj, toKey(path));
     }
     case 'string': {
       if (obj?.[path] === undefined && isDeepKey(path) && !hasOwn(obj, path)) {
@@ -91,7 +75,7 @@ function unsetWithPath(obj: any, path: readonly PropertyKey[]): boolean {
 
   const parent = keys.length === 1 ? obj : get(obj, parentKeys);
 
-  if (parent?.[lastKey] === undefined) {
+  if (parent == null) {
     return true;
   }
 

@@ -33,9 +33,11 @@ const complexArray = [42, 'text', true, null, { key: 'value' }, [1, 2, 3]];
 console.log(isJSONArray(complexArray)); // true
 ```
 
-Distinguishes from invalid JSON arrays:
+It returns `false` if the array contains even one value that can't be serialized to JSON, such as a function, `undefined`, a `Symbol`, or a `Date` object. It also returns `false` for values that aren't arrays, and that includes array-like objects with a `length`.
 
 ```typescript
+import { isJSONArray } from 'es-toolkit/predicate';
+
 // Arrays containing functions - invalid
 console.log(isJSONArray([1, 2, () => {}])); // false
 console.log(isJSONArray([function () {}])); // false

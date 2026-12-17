@@ -43,7 +43,7 @@ isEmpty({ 0: 'a', length: 1 }); // false
 isEmpty({ length: 0 }); // false
 ```
 
-プリミティブ値はすべて空の値として処理されます:
+数値や真偽値のようなプリミティブ値は、値に関係なく常に空と判定され、`true` を返します。ただし、文字列は長さで判定するため、`'text'` のように文字があれば `false` を返します。
 
 ```typescript
 import { isEmpty } from 'es-toolkit/compat';

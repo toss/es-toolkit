@@ -82,7 +82,7 @@ const clonedWithFunc = cloneDeepWith(objWithFunc, value => {
 // }
 ```
 
-순환 참조와 커스터마이저 조합:
+자기 자신을 가리키는 순환 참조가 있는 객체도 커스터마이저와 함께 복사할 수 있어요. 아래 예시에서 숫자는 커스터마이저가 100을 더한 값으로 바뀌고, `self`는 원본 객체가 아니라 복사된 객체를 가리켜요.
 
 ```typescript
 import { cloneDeepWith } from 'es-toolkit/compat';

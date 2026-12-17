@@ -32,212 +32,28 @@ console.log(isRegExp(null)); // false
 console.log(isRegExp(undefined)); // false
 ```
 
-정규식 패턴 검증이나 문자열 처리에 유용해요:
+`isRegExp`는 타입 가드라서, `true`를 반환한 분기 안에서는 TypeScript가 값을 `RegExp`로 좁혀 줘요. 아래 예시는 정규식을 받으면 그대로 `test`를 호출하고, 문자열을 받으면 정규식으로 만들어서 검사해요. 둘 다 아니면 `false`를 반환해요.
 
 ```typescript
-// 동적 패턴 검증
-function validatePattern(pattern: unknown, text: string) {
+import { isRegExp } from 'es-toolkit/predicate';
+
+function matchesPattern(pattern: unknown, text: string) {
   if (isRegExp(pattern)) {
-    // TypeScript가 pattern을 RegExp로 추론
+    // pattern이 RegExp 타입으로 좁혀져요
     return pattern.test(text);
   }
 
-  // 문자열 패턴은 정규식으로 변환
   if (typeof pattern === 'string') {
-    const regex = new RegExp(pattern);
-    return regex.test(text);
+    return new RegExp(pattern).test(text);
   }
 
   return false;
 }
 
-// 사용 예시
-console.log(validatePattern(/hello/, 'hello world')); // true
-console.log(validatePattern('\\d+', '123')); // true
-console.log(validatePattern('invalid', 'text')); // false
-
-// 폼 검증에서 활용
-function createValidator(rule: unknown) {
-  if (isRegExp(rule)) {
-    return (value: string) => rule.test(value);
-  }
-
-  // 다른 타입의 규칙들...
-  return () => false;
-}
-
-// 이메일 검증기 생성
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const emailValidator = createValidator(emailRegex);
-
-console.log(emailValidator('test@example.com')); // true
-console.log(emailValidator('invalid-email')); // false
-```
-
-조건부 문자열 처리에서 사용:
-
-```typescript
-// 텍스트 처리 유틸리티
-function processText(input: string, processor: unknown) {
-  if (isRegExp(processor)) {
-    // 정규식으로 매칭되는 부분 추출
-    const matches = input.match(processor);
-    return matches ? matches : [];
-  }
-
-  // 다른 처리기 타입들...
-  return [input];
-}
-
-// 숫자 추출
-const numberRegex = /\d+/g;
-const numbers = processText('가격: 1000원, 할인: 200원', numberRegex);
-console.log(numbers); // ['1000', '200']
-
-// URL 추출
-const urlRegex = /https?:\/\/[^\s]+/g;
-const urls = processText('사이트: https://example.com 참고', urlRegex);
-console.log(urls); // ['https://example.com']
-
-// 설정 기반 텍스트 검증
-class TextValidator {
-  private rules: Array<{ name: string; rule: unknown }> = [];
-
-  addRule(name: string, rule: unknown) {
-    this.rules.push({ name, rule });
-  }
-
-  validate(text: string) {
-    const results: Array<{ rule: string; passed: boolean }> = [];
-
-    for (const { name, rule } of this.rules) {
-      if (isRegExp(rule)) {
-        results.push({
-          rule: name,
-          passed: rule.test(text),
-        });
-      } else {
-        results.push({
-          rule: name,
-          passed: false,
-        });
-      }
-    }
-
-    return results;
-  }
-}
-
-// 사용 예시
-const validator = new TextValidator();
-validator.addRule('영문자만', /^[a-zA-Z]+$/);
-validator.addRule('숫자 포함', /\d/);
-validator.addRule('특수문자 금지', /^[^!@#$%^&*()]+$/);
-
-console.log(validator.validate('Hello123'));
-// [
-//   { rule: '영문자만', passed: false },
-//   { rule: '숫자 포함', passed: true },
-//   { rule: '특수문자 금지', passed: true }
-// ]
-```
-
-문자열과 정규식 구분하기:
-
-```typescript
-// 검색 기능에서 활용
-function searchText(content: string, query: unknown) {
-  if (isRegExp(query)) {
-    // 정규식 검색 - 고급 패턴 매칭
-    const matches = content.match(query);
-    return matches ? matches.length : 0;
-  }
-
-  if (typeof query === 'string') {
-    // 일반 문자열 검색
-    const regex = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-    const matches = content.match(regex);
-    return matches ? matches.length : 0;
-  }
-
-  return 0;
-}
-
-// 사용 예시
-const text = 'Hello world! Hello everyone!';
-
-console.log(searchText(text, /hello/gi)); // 2 (정규식)
-console.log(searchText(text, 'Hello')); // 2 (문자열, 이스케이프됨)
-console.log(searchText(text, /h.llo/gi)); // 2 (패턴 매칭)
-
-// 동적 필터링
-function createFilter(patterns: unknown[]) {
-  const regexPatterns = patterns.filter(isRegExp);
-
-  return (text: string) => {
-    return regexPatterns.some(pattern => pattern.test(text));
-  };
-}
-
-// 스팸 필터 예시
-const spamPatterns = [
-  /(ad|promo)/,
-  /\d{3}-\d{4}-\d{4}/, // 전화번호 패턴
-  'invalid', // RegExp가 아님, 필터에서 제외
-  /\$\d+/, // 가격 패턴
-];
-
-const spamFilter = createFilter(spamPatterns);
-console.log(spamFilter('Urgent ad!')); // true
-console.log(spamFilter('Hello')); // false
-```
-
-정규식 플래그와 속성 활용:
-
-```typescript
-// RegExp 속성 확인
-function analyzeRegex(value: unknown) {
-  if (isRegExp(value)) {
-    return {
-      source: value.source,
-      flags: value.flags,
-      global: value.global,
-      ignoreCase: value.ignoreCase,
-      multiline: value.multiline,
-      unicode: value.unicode,
-      sticky: value.sticky,
-    };
-  }
-
-  return null;
-}
-
-// 사용 예시
-const regex = /hello/gim;
-const analysis = analyzeRegex(regex);
-console.log(analysis);
-// {
-//   source: 'hello',
-//   flags: 'gim',
-//   global: true,
-//   ignoreCase: true,
-//   multiline: true,
-//   unicode: false,
-//   sticky: false
-// }
-
-// 정규식 복제
-function cloneRegex(value: unknown) {
-  if (isRegExp(value)) {
-    return new RegExp(value.source, value.flags);
-  }
-
-  return null;
-}
-
-const originalRegex = /test/gi;
-const clonedRegex = cloneRegex(originalRegex);
-console.log(clonedRegex?.test('TEST')); // true
+// 정규식과 문자열 패턴을 모두 받아서 검사해요
+console.log(matchesPattern(/hello/, 'hello world')); // true
+console.log(matchesPattern('\\d+', '123')); // true
+console.log(matchesPattern(42, '42')); // false
 ```
 
 #### 파라미터

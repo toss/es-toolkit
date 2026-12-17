@@ -88,4 +88,22 @@ describe('toPath function', () => {
     expect(toPath(null)).toEqual([]);
     expect(toPath(undefined)).toEqual([]);
   });
+
+  it('should treat `[]` as an empty segment only next to a separator or the end, like lodash', () => {
+    expect(toPath('a.[]')).toEqual(['a', '', '']);
+    expect(toPath('[]a')).toEqual(['a']);
+    expect(toPath('a[]b')).toEqual(['a', 'b']);
+    expect(toPath('a[][0]')).toEqual(['a', '0']);
+  });
+
+  it('should skip unmatched brackets and quotes like lodash', () => {
+    expect(toPath('a[b')).toEqual(['a', 'b']);
+    expect(toPath('a]b')).toEqual(['a', 'b']);
+    expect(toPath('a].b')).toEqual(['a', 'b']);
+    expect(toPath('a[[b]')).toEqual(['a', 'b']);
+    expect(toPath('a["b]')).toEqual(['a', '"b']);
+    expect(toPath('a["b"c]')).toEqual(['a', '"b"c']);
+    expect(toPath('a[..]')).toEqual(['a', '']);
+    expect(toPath('a[1.]')).toEqual(['a', '1']);
+  });
 });

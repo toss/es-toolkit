@@ -431,4 +431,19 @@ describe('matchesProperty', () => {
     expect(matches(truthy)).toBe(false);
     expect(matches(falsey)).toBe(true);
   });
+
+  it('should not match an object against a primitive `srcValue`', () => {
+    expect(matchesProperty('a', 1)({ a: { z: 1 } })).toBe(false);
+    expect(matchesProperty('a', '')({ a: {} })).toBe(false);
+    expect(matchesProperty('a', null)({ a: {} })).toBe(false);
+    expect(matchesProperty('a', 1)({ a: () => 1 })).toBe(false);
+    expect(matchesProperty('a.b', 1)({ a: { b: { z: 1 } } })).toBe(false);
+  });
+
+  it('should compare a wrapper object with a primitive `srcValue` like lodash', () => {
+    // lodash compares a single key with `===`, and a deep path or `NaN` with `isEqual`.
+    expect(matchesProperty('a', 1)({ a: Object(1) })).toBe(false);
+    expect(matchesProperty('a.b', 1)({ a: { b: Object(1) } })).toBe(true);
+    expect(matchesProperty('a', NaN)({ a: Object(NaN) })).toBe(true);
+  });
 });

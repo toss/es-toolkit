@@ -34,29 +34,12 @@ console.log(isFunction(RegExp)); // true
 console.log(isFunction(Promise)); // true
 ```
 
-내장 JavaScript 함수와 클래스들도 감지해요:
+함수가 아닌 값에는 `false`를 반환해요. `call` 메서드를 가진 객체처럼 함수와 비슷해 보이는 값도, `typeof`로 확인했을 때 `'function'`이 아니면 함수로 보지 않아요.
 
 ```typescript
-// 내장 생성자들
-console.log(isFunction(Object)); // true
-console.log(isFunction(String)); // true
-console.log(isFunction(Number)); // true
-console.log(isFunction(Boolean)); // true
+import { isFunction } from 'es-toolkit/predicate';
 
-// 타입 배열 생성자들
-console.log(isFunction(Int8Array)); // true
-console.log(isFunction(Uint8Array)); // true
-console.log(isFunction(Float32Array)); // true
-
-// 프록시와 리플렉트
-console.log(isFunction(Proxy)); // true
-console.log(isFunction(Reflect.get)); // true
-```
-
-함수가 아닌 값들과 구분해요:
-
-```typescript
-// 함수가 아닌 것들
+// 함수가 아닌 값은 false를 반환해요
 console.log(isFunction({})); // false
 console.log(isFunction([])); // false
 console.log(isFunction('text')); // false
@@ -64,45 +47,29 @@ console.log(isFunction(42)); // false
 console.log(isFunction(null)); // false
 console.log(isFunction(undefined)); // false
 
-// 함수처럼 보이지만 함수가 아닌 것들
+// 함수처럼 보이는 객체도 false를 반환해요
 console.log(isFunction({ call: function () {} })); // false
 ```
 
-콜백 함수 검증이나 동적 함수 호출에서 유용해요:
+`isFunction`은 타입 가드라서 `true`를 반환한 분기 안에서는 값을 함수로 호출할 수 있어요. 아래 예시는 선택적으로 받은 콜백이 함수일 때만 계산 결과를 넘겨서 호출해요.
 
 ```typescript
-// 콜백 함수 검증
-function processData(data: any[], callback?: unknown) {
-  const result = data.map(item => item * 2);
+import { isFunction } from 'es-toolkit/predicate';
 
-  if (isFunction(callback)) {
-    // callback이 함수임이 확실하므로 안전하게 호출 가능
-    callback(result);
+function doubleAll(numbers: number[], onDone?: unknown) {
+  const result = numbers.map(n => n * 2);
+
+  if (isFunction(onDone)) {
+    // onDone이 함수 타입으로 좁혀져서 바로 호출할 수 있어요
+    onDone(result);
   }
 
   return result;
 }
 
-// 동적 함수 실행
-function executeIfFunction(fn: unknown, ...args: any[]) {
-  if (isFunction(fn)) {
-    return fn(...args);
-  }
-
-  console.log('주어진 값이 함수가 아닙니다');
-  return null;
-}
-
-// 메서드 체이닝에서 함수 확인
-const utils = {
-  data: [1, 2, 3],
-  process(fn: unknown) {
-    if (isFunction(fn)) {
-      this.data = this.data.map(fn);
-    }
-    return this;
-  },
-};
+// 콜백이 함수일 때만 호출해요
+doubleAll([1, 2, 3], result => console.log(result)); // [2, 4, 6]을 출력해요
+doubleAll([1, 2, 3], 'not a function'); // 콜백을 호출하지 않아요
 ```
 
 #### 파라미터

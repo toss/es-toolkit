@@ -188,7 +188,8 @@ describe('unset', () => {
 
     const object = { a: 1 };
     expect(unset(object, '__proto__')).toBe(false);
-    expect(unset(object, { toString: () => '__proto__' } as any)).toBe(false);
+    expect(unset(object, { toString: () => '__proto__' } as unknown as string)).toBe(false);
+    expect(unset({ a: {} }, { toString: () => 'a.__proto__' } as unknown as string)).toBe(false);
     expect(unset(object, ['a', '__proto__'])).toBe(false);
   });
 
@@ -202,6 +203,7 @@ describe('unset', () => {
       ['a', 'constructor', 'prototype', key],
       [['__proto__'], key],
       [{ toString: () => '__proto__' }, key],
+      { toString: () => `a.__proto__.${key}` },
     ];
 
     (Object.prototype as any)[key] = 1;
@@ -264,5 +266,34 @@ describe('unset', () => {
 
     expect(unset(Foo, 'prototype.method')).toBe(false);
     expect(Foo.prototype.method).toBeDefined();
+  });
+
+  it('should delete properties whose value is `undefined`', () => {
+    const object = { a: { b: undefined, c: 1 } };
+    expect(unset(object, 'a.b')).toBe(true);
+    expect(object).toEqual({ a: { c: 1 } });
+    expect('b' in object.a).toBe(false);
+
+    const array = [undefined, 1];
+    expect(unset(array, 0)).toBe(true);
+    expect(0 in array).toBe(false);
+
+    const key = Symbol('key');
+    const withSymbol = { [key]: undefined };
+    expect(unset(withSymbol, key)).toBe(true);
+    expect(key in withSymbol).toBe(false);
+  });
+
+  it('should use an object with a custom `toString` as a string path', () => {
+    const object = { a: { b: 1, c: 2 } };
+    expect(unset(object, { toString: () => 'a.b' } as unknown as string)).toBe(true);
+    expect(object).toEqual({ a: { c: 2 } });
+  });
+
+  it('should unset empty-string keys produced by a leading or trailing dot', () => {
+    const object = { a: { '': 1 }, '': { b: 2 } };
+    expect(unset(object, 'a.')).toBe(true);
+    expect(unset(object, '.b')).toBe(true);
+    expect(object).toEqual({ a: {}, '': {} });
   });
 });

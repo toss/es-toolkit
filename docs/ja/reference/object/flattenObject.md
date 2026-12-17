@@ -46,7 +46,7 @@ console.log(withCustomDelimiter);
 // }
 ```
 
-次のように設定オブジェクトをフラット化する時に便利に使用できます。
+ネストされた設定オブジェクトを一階層のキーと値のペアに変換する時に便利です。下の例では、ネストされたオブジェクトは `'database.credentials.username'` のようにドットでつながったキーになり、`features` 配列はインデックスがキーに付いて `'features.0'`、`'features.1'` になります。
 
 ```typescript
 // 設定オブジェクトをフラット化

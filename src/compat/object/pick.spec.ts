@@ -143,4 +143,12 @@ describe('compat/pick', () => {
 
     expect(Reflect.ownKeys(result)).toEqual([]);
   });
+
+  it('should use an object with a custom `toString` as a string path', () => {
+    const path = { toString: () => 'a.b' } as unknown as string;
+
+    expect(pick({ a: { b: 1, c: 2 } }, path)).toEqual({ a: { b: 1 } });
+    expect(pick({ a: { b: 1, c: 2 } }, [path])).toEqual({ a: { b: 1 } });
+    expect(pick({ a: { b: 1 }, 'a.b': 2 }, path)).toEqual({ 'a.b': 2 });
+  });
 });

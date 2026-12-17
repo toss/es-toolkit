@@ -1,5 +1,6 @@
 import { isFunction } from '../../predicate/isFunction.ts';
 import { isNil } from '../../predicate/isNil.ts';
+import { isKey } from '../_internal/isKey.ts';
 import { objectValues } from '../_internal/objectValues.ts';
 import { get } from '../object/get.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
@@ -74,7 +75,7 @@ export function invokeMap<T, R>(
 
     let thisContext = value;
 
-    const keys = Array.isArray(path) ? path : toPath(path);
+    const keys = Array.isArray(path) ? path : isKey(path, value) ? [path] : toPath(path);
     if (keys.length > 1) {
       thisContext = get(value, keys.slice(0, -1));
     }

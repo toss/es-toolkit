@@ -20,24 +20,25 @@ const curriedFunction = curryRight(func, arity);
 
 Use `curryRight` when you want to curry a function from right to left and partially apply arguments starting from the last one. Unlike regular `curry`, it processes arguments starting from the last one first.
 
+Each argument you pass later is placed to the left of the arguments you passed before. When you pass several arguments at once, they go in as-is, in the order you passed them. That's why, in the example below, `curriedSubtract(1)(2)(5)` calls `subtract(5, 2, 1)` and `curriedSubtract(1)(2, 5)` calls `subtract(2, 5, 1)`.
+
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// Basic usage
 function subtract(a, b, c) {
   return a - b - c;
 }
 
 const curriedSubtract = curryRight(subtract);
 
-// Currying from right (starting from last argument)
+// Fills from the last argument
 console.log(curriedSubtract(1)(2)(5)); // 5 - 2 - 1 = 2
-console.log(curriedSubtract(1, 2)(5)); // 5 - 2 - 1 = 2
+console.log(curriedSubtract(1, 2)(5)); // 5 - 1 - 2 = 2
 console.log(curriedSubtract(1)(2, 5)); // 2 - 5 - 1 = -4
 console.log(curriedSubtract(1, 2, 5)); // 1 - 2 - 5 = -6
 ```
 
-Difference between `curry` and `curryRight`:
+`curry` fills arguments from the first one, and `curryRight` fills them from the last one. In the example below, both functions call the same `divide(12, 3, 2)`, but the arguments are passed in the opposite order.
 
 ```typescript
 import { curry, curryRight } from 'es-toolkit/compat';
@@ -46,189 +47,96 @@ function divide(a, b, c) {
   return a / b / c;
 }
 
-// Regular curry (from left)
+// Fills from the first argument
 const leftCurried = curry(divide);
-console.log(leftCurried(12)(3)(2)); // ((12 / 3) / 2) = 2
+console.log(leftCurried(12)(3)(2)); // 12 / 3 / 2 = 2
 
-// curryRight (from right)
+// Fills from the last argument
 const rightCurried = curryRight(divide);
-console.log(rightCurried(2)(3)(12)); // ((12 / 3) / 2) = 2
-// The last provided 12 becomes the first argument (a)
+console.log(rightCurried(2)(3)(12)); // 12 / 3 / 2 = 2
 ```
 
-Comparison with main library:
+Compared with `curryRight` from the main library, this function can take several arguments at once and also supports `curryRight.placeholder`. The main library's `curryRight` takes only one argument at a time, so if you call it like `curriedMain(1, 2)`, the `2` is ignored.
 
 ```typescript
-// compat version (flexible, but slower)
+// compat version (flexible but slow)
 import { curryRight } from 'es-toolkit/compat';
 const curriedCompat = curryRight(subtract);
-curriedCompat(1, 2)(3); // supported
-curriedCompat(1)(curryRight.placeholder, 3)(2); // placeholder supported
+curriedCompat(1, 2)(5); // 5 - 1 - 2 = 2
+curriedCompat(1)(curryRight.placeholder, 3)(2); // 2 - 3 - 1 = -2
 
-// main library version (faster, but one at a time only)
+// Main library version (faster, takes one argument at a time)
 import { curryRight } from 'es-toolkit';
 const curriedMain = curryRight(subtract);
-curriedMain(1)(2)(3); // supported
-curriedMain(1, 2)(3); // not supported
+curriedMain(1)(2)(5); // 5 - 2 - 1 = 2
+curriedMain(1, 2)(5); // 2 is ignored, so it returns a function instead of a result
 ```
 
-Using placeholder feature:
+Pass `curryRight.placeholder` to leave a position empty and set the other arguments first. The empty position is filled with the argument of the next call. In the example below, the first argument (the name) and the third argument (the time) are set first, and the action in the middle is passed later.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
 function formatMessage(name, action, time) {
-  return `${name} did ${action} at ${time}`;
+  return `${name} ${action} at ${time}`;
 }
 
 const curriedFormat = curryRight(formatMessage);
 
-// Skip specific positions with placeholder
-const todayAction = curriedFormat('today');
-const todayLoginAction = todayAction(curryRight.placeholder, 'login');
+// Leave the middle position empty and set the name and time
+const formatMorningAction = curriedFormat('John', curryRight.placeholder, '9 AM');
 
-console.log(todayLoginAction('John'));
-// "John did login at today"
-
-// Fix time first
-const morningFormat = curriedFormat('9 AM');
-console.log(morningFormat('Jane', 'comment'));
-// "Jane did comment at 9 AM"
+// Fill the empty position
+console.log(formatMorningAction('logged in')); // 'John logged in at 9 AM'
 ```
 
-Using in array processing:
+Use `arity` to set how many arguments must be collected before the original function is called. If you omit it, `func.length` is used. A function with only a rest parameter (`...words`) has a `func.length` of `0`, so it runs on the first call, but with `arity` set to `3`, it waits until three arguments are collected.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// Take a specific number of items from the end of an array
-function takeFromEnd(array, count, separator = ', ') {
-  return array.slice(-count).join(separator);
+function joinWords(...words) {
+  return words.join(' ');
 }
 
-const curriedTake = curryRight(takeFromEnd);
-
-// Create function that separates with comma
-const takeWithComma = curriedTake(', ');
-
-const fruits = ['apple', 'banana', 'orange', 'grape', 'kiwi'];
-
-// Get last 3 items
-console.log(takeWithComma(fruits, 3)); // "orange, grape, kiwi"
-
-// Use different separator
-const takeWithDash = curriedTake(' - ');
-console.log(takeWithDash(fruits, 2)); // "grape - kiwi"
+// Waits until three arguments are collected
+const curriedJoin = curryRight(joinWords, 3);
+console.log(curriedJoin('currying')('learn')('I')); // 'I learn currying'
 ```
 
-Using in function composition:
+If you don't need `curryRight.placeholder`, you can curry with closures yourself. The two functions below give the same result, but the closure is faster.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// Log output function
-function logWithPrefix(message, level, timestamp) {
-  return `[${timestamp}] ${level}: ${message}`;
-}
-
-const curriedLog = curryRight(logWithPrefix);
-
-// Fix with current time
-const currentTimeLog = curriedLog(new Date().toISOString());
-
-// Create loggers by level
-const errorLog = currentTimeLog('ERROR');
-const infoLog = currentTimeLog('INFO');
-const debugLog = currentTimeLog('DEBUG');
-
-// Usage
-console.log(errorLog('Database connection failed'));
-console.log(infoLog('Server started'));
-console.log(debugLog('Processing user request'));
-```
-
-Functional programming pipeline:
-
-```typescript
-import { curryRight } from 'es-toolkit/compat';
-
-// Data transformation functions
-const mapWith = curryRight((array, fn) => array.map(fn));
-const filterWith = curryRight((array, predicate) => array.filter(predicate));
-const reduceWith = curryRight((array, reducer, initial) => array.reduce(reducer, initial));
-
-const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-// Define transformation functions
-const double = x => x * 2;
-const isEven = x => x % 2 === 0;
-const sum = (acc, val) => acc + val;
-
-// Compose pipeline (right first)
-const processNumbers = nums => {
-  return reduceWith(filterWith(mapWith(nums, double), isEven), sum, 0);
-};
-
-console.log(processNumbers(numbers)); // Double all numbers, filter even ones, then sum
-```
-
-API request builder:
-
-```typescript
-import { curryRight } from 'es-toolkit/compat';
-
-function makeRequest(url, method, headers, body) {
-  return fetch(url, { method, headers, body });
-}
-
-const curriedRequest = curryRight(makeRequest);
-
-// Set body first
-const withJsonBody = curriedRequest(JSON.stringify({ data: 'test' }));
-
-// Add headers
-const withHeaders = withJsonBody({
-  'Content-Type': 'application/json',
-  Authorization: 'Bearer token123',
-});
-
-// Set POST method
-const postRequest = withHeaders('POST');
-
-// Final usage
-postRequest('/api/data')
-  .then(response => response.json())
-  .then(data => console.log(data));
-```
-
-Manual currying alternative:
-
-```typescript
-// Using curryRight
+// Curry with curryRight
 const curriedSubtract = curryRight((a, b, c) => a - b - c);
 
-// Manual closure (faster, from right)
+// Take arguments from the last one with closures yourself
 const manualCurryRight = c => b => a => a - b - c;
 
-// Both give same result
 console.log(curriedSubtract(1)(2)(5)); // 2
 console.log(manualCurryRight(1)(2)(5)); // 2
 ```
 
-Specifying arity:
+It's useful for creating reusable functions with the trailing arguments set in advance. The example below sets the time and level of a log function in advance, creating `errorLog` and `infoLog` that only need a message.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-function variableArgsFunction(a, b, c, ...rest) {
-  return { a, b, c, rest };
+function formatLog(message, level, timestamp) {
+  return `[${timestamp}] ${level}: ${message}`;
 }
 
-// Limit arity to 3 (ignore rest)
-const curriedFixed = curryRight(variableArgsFunction, 3);
+const curriedLog = curryRight(formatLog);
 
-// Receive in order c, b, a from right
-console.log(curriedFixed(3)(2)(1)); // { a: 1, b: 2, c: 3, rest: [] }
+// Set the time and level in advance
+const todayLog = curriedLog('2025-01-01');
+const errorLog = todayLog('ERROR');
+const infoLog = todayLog('INFO');
+
+console.log(errorLog('Database connection failed')); // '[2025-01-01] ERROR: Database connection failed'
+console.log(infoLog('Server started')); // '[2025-01-01] INFO: Server started'
 ```
 
 #### Parameters

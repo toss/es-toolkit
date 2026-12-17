@@ -455,6 +455,13 @@ describe('isEqual', () => {
     expect(isEqual(buffer, new ArrayBuffer(1))).toBe(false);
   });
 
+  it('should compare data views', () => {
+    const view = new DataView(new Uint8Array([1, 2]).buffer);
+
+    expect(isEqual(view, new DataView(new Uint8Array([1, 2]).buffer))).toBe(true);
+    expect(isEqual(view, new DataView(new Uint8Array([1, 3]).buffer))).toBe(false);
+  });
+
   it('should compare array views', () => {
     const pairs = arrayViews.map((type, viewIndex) => {
       const otherType = arrayViews[(viewIndex + 1) % arrayViews.length];

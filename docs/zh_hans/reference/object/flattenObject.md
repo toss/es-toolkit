@@ -46,7 +46,7 @@ console.log(withCustomDelimiter);
 // }
 ```
 
-在扁平化配置对象时非常有用。
+在把嵌套的配置对象转换为单层键值对时非常有用。在下面的示例中，嵌套对象会变成 `'database.credentials.username'` 这样用点连接的键，`features` 数组则会把索引拼进键里，变成 `'features.0'` 和 `'features.1'`。
 
 ```typescript
 // 扁平化配置对象

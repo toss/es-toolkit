@@ -20,10 +20,11 @@ const boundFunction = bind(func, thisObj, ...partialArgs);
 
 Use `bind` when you want to fix the `this` context of a function or provide some arguments in advance. It's especially useful when you want to use placeholders to provide arguments at specific positions later.
 
+Pass `bind` a function, an object to use as `this`, and arguments to provide in advance, and it returns a new function. When you call the returned function, the arguments you pass are added after the ones provided in advance, and the original function is called. In the example below, `this` is fixed to `object` and the first argument is fixed to `'Hello'`.
+
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-// Basic usage
 function greet(greeting, punctuation) {
   return greeting + ' ' + this.user + punctuation;
 }
@@ -31,25 +32,27 @@ function greet(greeting, punctuation) {
 const object = { user: 'John' };
 const boundGreet = bind(greet, object, 'Hello');
 
-console.log(boundGreet('!')); // "Hello John!"
-console.log(boundGreet('~')); // "Hello John~"
+// Pass only the last argument
+console.log(boundGreet('!')); // 'Hello John!'
+console.log(boundGreet('~')); // 'Hello John~'
 ```
 
-Comparison with native bind:
+If you don't use `bind.placeholder`, the result is the same as the native `Function.prototype.bind()`. The native `bind` is faster, so use it in that case.
 
 ```typescript
-// Using bind
 import { bind } from 'es-toolkit/compat';
 
-const boundFn1 = bind(func, thisObj, 'arg1');
+// Use bind from compat
+const boundGreet1 = bind(greet, object, 'Hello');
 
-// Using native bind (faster)
-const boundFn2 = func.bind(thisObj, 'arg1');
+// Use the native bind (faster)
+const boundGreet2 = greet.bind(object, 'Hello');
 
-// Results are the same but native is faster
+console.log(boundGreet1('!')); // 'Hello John!'
+console.log(boundGreet2('!')); // 'Hello John!'
 ```
 
-Using placeholder functionality:
+Pass `bind.placeholder` to leave a position empty and set the arguments after it first. The empty positions are filled from the front with the arguments you pass when you call the returned function. In the example below, only the last argument, `' points'`, is set in advance, and the first three arguments are passed at call time.
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -58,110 +61,14 @@ function calculate(operation, a, b, suffix) {
   return `${a} ${operation} ${b} = ${operation === '+' ? a + b : a - b}${suffix}`;
 }
 
-// Provide arguments at specific positions later using placeholders
-const calcWithSuffix = bind(
-  calculate,
-  null,
-  bind.placeholder, // operation will be provided later
-  bind.placeholder, // a will be provided later
-  bind.placeholder, // b will be provided later
-  ' points' // suffix is provided in advance
-);
+// Leave the first three positions empty and set only the last argument
+const calcWithSuffix = bind(calculate, null, bind.placeholder, bind.placeholder, bind.placeholder, ' points');
 
-console.log(calcWithSuffix('+', 5, 3)); // "5 + 3 = 8 points"
-console.log(calcWithSuffix('-', 10, 4)); // "10 - 4 = 6 points"
+console.log(calcWithSuffix('+', 5, 3)); // '5 + 3 = 8 points'
+console.log(calcWithSuffix('-', 10, 4)); // '10 - 4 = 6 points'
 ```
 
-More practical placeholder example:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-function apiRequest(method, url, options, callback) {
-  // API request logic
-  console.log(`${method} ${url}`, options);
-  callback(`${method} request complete`);
-}
-
-// Create a partially applied function for POST requests
-const postRequest = bind(
-  apiRequest,
-  null,
-  'POST', // method fixed
-  bind.placeholder, // url will be provided later
-  { 'Content-Type': 'application/json' }, // options fixed
-  bind.placeholder // callback will be provided later
-);
-
-postRequest('/api/users', result => {
-  console.log(result); // "POST request complete"
-});
-
-postRequest('/api/products', result => {
-  console.log(result); // "POST request complete"
-});
-```
-
-Method binding:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class Logger {
-  constructor(prefix) {
-    this.prefix = prefix;
-  }
-
-  log(level, message) {
-    console.log(`[${this.prefix}] ${level}: ${message}`);
-  }
-}
-
-const logger = new Logger('MyApp');
-
-// Bind method to use in a different context
-const logError = bind(logger.log, logger, 'ERROR');
-const logInfo = bind(logger.log, logger, 'INFO');
-
-// Now can be used independently
-setTimeout(() => logError('Server connection failed'), 1000);
-setTimeout(() => logInfo('Application started'), 2000);
-```
-
-Using in event handlers:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class ButtonHandler {
-  constructor(name) {
-    this.name = name;
-    this.clickCount = 0;
-  }
-
-  handleClick(event, customData) {
-    this.clickCount++;
-    console.log(`${this.name} button clicked #${this.clickCount}`);
-    console.log('Custom data:', customData);
-    console.log('Event type:', event.type);
-  }
-}
-
-const handler = new ButtonHandler('Menu');
-
-// Provide custom data in advance, pass event later
-const boundHandler = bind(
-  handler.handleClick,
-  handler,
-  bind.placeholder, // event comes later
-  'Menu selected' // customData provided in advance
-);
-
-// Connect to DOM event (event is automatically passed as first argument)
-document.getElementById('menu-btn')?.addEventListener('click', boundHandler);
-```
-
-Constructor functions are also supported:
+If you call the returned function with `new`, the value passed as `this` is ignored and the original function is called as a constructor. In the example below, it creates a constructor with `city` set to `'Seoul'`, then calls it with `new` to create a `Person` instance.
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -169,35 +76,28 @@ import { bind } from 'es-toolkit/compat';
 function Person(name, age, city) {
   this.name = name;
   this.age = age;
-  this.city = city || 'Seoul';
+  this.city = city;
 }
 
-// Constructor for creating Seoul residents
 const SeoulPerson = bind(Person, null, bind.placeholder, bind.placeholder, 'Seoul');
 
-const person1 = new SeoulPerson('John', 30);
-const person2 = new SeoulPerson('Jane', 25);
-
-console.log(person1); // Person { name: 'John', age: 30, city: 'Seoul' }
-console.log(person2); // Person { name: 'Jane', age: 25, city: 'Seoul' }
+// Calling it with new creates a Person instance
+const person = new SeoulPerson('John', 30);
+console.log(person); // Person { name: 'John', age: 30, city: 'Seoul' }
 ```
 
-Using in functional programming:
+It's useful for fixing some arguments of a function you pass as a callback. The example below fixes the second argument of `parseInt`, the radix, to `10`. That way, the index that `map` passes isn't used as the radix, and every string is converted as a decimal number.
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-const numbers = [1, 2, 3, 4, 5];
-
-// Fix parseInt radix to 10
+// Leave the first position empty and fix the radix to 10
 const parseDecimal = bind(parseInt, null, bind.placeholder, 10);
 
-// Safe to use in map
-const parsed = ['1', '2', '3'].map(parseDecimal);
-console.log(parsed); // [1, 2, 3]
+console.log(['1', '2', '3'].map(parseDecimal)); // [1, 2, 3]
 
-// Problem when using regular parseInt
-const problematic = ['1', '2', '3'].map(parseInt); // [1, NaN, NaN]
+// If you pass parseInt as is, the index is used as the radix
+console.log(['1', '2', '3'].map(parseInt)); // [1, NaN, NaN]
 ```
 
 #### Parameters
