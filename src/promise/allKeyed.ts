@@ -28,9 +28,15 @@
 export async function allKeyed<T extends Record<string, unknown>>(
   tasks: T
 ): Promise<{ [K in keyof T]: Awaited<T[K]> }> {
-  const keys = Reflect.ownKeys(tasks).filter(key =>
-    Object.prototype.propertyIsEnumerable.call(tasks, key)
-  ) as Array<keyof T>;
+  const keys = Object.keys(tasks) as Array<keyof T>;
+  const symbols = Object.getOwnPropertySymbols(tasks) as Array<keyof T>;
+
+  for (let i = 0; i < symbols.length; i++) {
+    if (Object.prototype.propertyIsEnumerable.call(tasks, symbols[i])) {
+      keys.push(symbols[i]);
+    }
+  }
+
   const values = await Promise.all(keys.map((key): unknown => tasks[key]));
 
   const result = {} as { [K in keyof T]: Awaited<T[K]> };
