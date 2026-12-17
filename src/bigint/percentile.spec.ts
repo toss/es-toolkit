@@ -7,6 +7,15 @@ describe('percentile', () => {
     expect(percentile([1n, 2n, 3n, 4n, 5n], 90)).toBe(5n);
   });
 
+  it('avoids floating-point over-rounding for exact nearest-rank percentiles', () => {
+    const list = Array.from({ length: 100 }, (_, i) => BigInt(i + 1));
+    expect(percentile(list, 7)).toBe(7n);
+    expect(percentile(list, 14)).toBe(14n);
+    const short = Array.from({ length: 25 }, (_, i) => BigInt(i + 1));
+    expect(percentile(short, 28)).toBe(7n);
+    expect(percentile([42n], Number.MIN_VALUE)).toBe(42n);
+  });
+
   it('returns the smallest value for the 0th percentile', () => {
     expect(percentile([5n, 1n, 3n], 0)).toBe(1n);
   });

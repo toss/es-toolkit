@@ -19,6 +19,16 @@ describe('percentile', () => {
     expect(percentile(list, 25)).toBe(25);
     expect(percentile(list, 50)).toBe(50);
     expect(percentile(list, 75)).toBe(75);
+    expect(percentile(list, 7)).toBe(7);
+    expect(percentile(list, 14)).toBe(14);
+  });
+
+  it('avoids floating-point over-rounding for exact nearest-rank percentiles', () => {
+    const short = Array.from({ length: 25 }, (_, i) => i + 1);
+    expect(percentile(short, 28)).toBe(7);
+    const thousand = Array.from({ length: 1000 }, (_, i) => i + 1);
+    expect(percentile(thousand, 0.7)).toBe(7);
+    expect(percentile([42], Number.MIN_VALUE)).toBe(42);
   });
 
   it('sorts unsorted input before computing the percentile', () => {
