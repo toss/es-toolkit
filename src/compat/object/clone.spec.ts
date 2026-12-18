@@ -531,6 +531,39 @@ describe('clone', () => {
     });
   });
 
+  it('should clone own enumerable properties of top-level functions', () => {
+    function fn(a: number, b: number) {
+      return a + b;
+    }
+    (fn as any).meta = { value: 1 };
+    const sym = Symbol('meta');
+    (fn as any)[sym] = 'symbol-value';
+
+    const actual = clone(fn) as any;
+
+    expect(actual).toEqual({ meta: { value: 1 }, [sym]: 'symbol-value' });
+    expect(actual.meta).toBe((fn as any).meta);
+    expect(actual[sym]).toBe('symbol-value');
+    expect(typeof actual).toBe('object');
+  });
+
+  it('should clone own enumerable properties of top-level generator functions', () => {
+    function* fn() {}
+    (fn as any).meta = { value: 1 };
+
+    const actual = clone(fn) as any;
+
+    expect(actual).toEqual({ meta: { value: 1 } });
+    expect(actual.meta).toBe((fn as any).meta);
+  });
+
+  it('should return an empty object for top-level async functions', () => {
+    const fn = async function () {};
+    (fn as any).meta = { value: 1 };
+
+    expect(clone(fn)).toEqual({});
+  });
+
   const errorTypes = ['Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError', 'TypeError', 'URIError'];
 
   lodashStable.each(errorTypes, type => {

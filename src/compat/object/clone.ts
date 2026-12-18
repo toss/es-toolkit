@@ -10,6 +10,8 @@ import {
   dateTag,
   float32ArrayTag,
   float64ArrayTag,
+  functionTag,
+  generatorFunctionTag,
   int8ArrayTag,
   int16ArrayTag,
   int32ArrayTag,
@@ -62,8 +64,9 @@ export function clone<T>(obj: T): T {
   }
 
   const tag = getTag(obj);
+  const isFunc = tag === functionTag || tag === generatorFunctionTag;
 
-  if (!isCloneableObject(obj)) {
+  if (!isCloneableObject(obj) && !isFunc) {
     return {} as T;
   }
 
@@ -166,7 +169,9 @@ export function clone<T>(obj: T): T {
 
   const result = {} as any;
 
-  copyPrototype(result, obj);
+  if (!isFunc) {
+    copyPrototype(result, obj);
+  }
   copyOwnProperties(result, obj);
   copySymbolProperties(result, obj);
 

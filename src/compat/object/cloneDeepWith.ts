@@ -12,6 +12,8 @@ import {
   errorTag,
   float32ArrayTag,
   float64ArrayTag,
+  functionTag,
+  generatorFunctionTag,
   int8ArrayTag,
   int16ArrayTag,
   int32ArrayTag,
@@ -108,7 +110,7 @@ export function cloneDeepWith<T>(value: T): T;
  * console.log(clonedArr === arr); // false
  */
 export function cloneDeepWith<T>(obj: T, customizer?: CloneDeepWithCustomizer<T>): any {
-  return cloneDeepWithImpl(obj, undefined, obj, new Map(), customizer);
+  return cloneDeepWithImpl(obj, undefined, obj, new Map(), customizer, true);
 }
 
 // This is a standalone port of `cloneDeepWith` from `es-toolkit/object`, with the
@@ -121,7 +123,8 @@ function cloneDeepWithImpl<T>(
   keyToClone: PropertyKey | undefined,
   objectToClone: T,
   stack: Map<any, any>,
-  customizer: CloneDeepWithCustomizer<T> | undefined
+  customizer: CloneDeepWithCustomizer<T> | undefined,
+  isTopLevel: boolean
 ): any {
   if (customizer != null) {
     const cloned = customizer(valueToClone, keyToClone as any, objectToClone, stack);
@@ -135,6 +138,13 @@ function cloneDeepWithImpl<T>(
     return valueToClone;
   }
 
+  const tag = getTag(valueToClone);
+  const isFunc = tag === functionTag || tag === generatorFunctionTag;
+
+  if (isFunc && !isTopLevel) {
+    return valueToClone;
+  }
+
   if (stack.has(valueToClone)) {
     return stack.get(valueToClone);
   }
@@ -144,7 +154,7 @@ function cloneDeepWithImpl<T>(
     stack.set(valueToClone, result);
 
     for (let i = 0; i < valueToClone.length; i++) {
-      result[i] = cloneDeepWithImpl(valueToClone[i], i, objectToClone, stack, customizer);
+      result[i] = cloneDeepWithImpl(valueToClone[i], i, objectToClone, stack, customizer, false);
     }
 
     // For RegExpArrays
@@ -175,7 +185,7 @@ function cloneDeepWithImpl<T>(
     stack.set(valueToClone, result);
 
     valueToClone.forEach((value, key) => {
-      result.set(key, cloneDeepWithImpl(value, key, objectToClone, stack, customizer));
+      result.set(key, cloneDeepWithImpl(value, key, objectToClone, stack, customizer, false));
     });
 
     return result;
@@ -186,7 +196,7 @@ function cloneDeepWithImpl<T>(
     stack.set(valueToClone, result);
 
     valueToClone.forEach(value => {
-      result.add(cloneDeepWithImpl(value, undefined, objectToClone, stack, customizer));
+      result.add(cloneDeepWithImpl(value, undefined, objectToClone, stack, customizer, false));
     });
 
     return result;
@@ -201,7 +211,7 @@ function cloneDeepWithImpl<T>(
     stack.set(valueToClone, result);
 
     for (let i = 0; i < valueToClone.length; i++) {
-      result[i] = cloneDeepWithImpl(valueToClone[i], i, objectToClone, stack, customizer);
+      result[i] = cloneDeepWithImpl(valueToClone[i], i, objectToClone, stack, customizer, false);
     }
 
     return result;
@@ -246,10 +256,8 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  const tag = getTag(valueToClone);
-
   if (tag === errorTag) {
-    if (valueToClone === objectToClone) {
+    if (isTopLevel) {
       return {};
     }
 
@@ -279,10 +287,10 @@ function cloneDeepWithImpl<T>(
     }
   }
 
-  if (typeof valueToClone === 'object' && isCloneableObject(tag)) {
-    // Objects without a `constructor` (e.g. `Object.create(null)`) become plain objects, like lodash.
+  if (isFunc || (typeof valueToClone === 'object' && isCloneableObject(tag))) {
+    // Functions and objects without a `constructor` (e.g. `Object.create(null)`) become plain objects, like lodash.
     const result =
-      tag === objectTag && typeof valueToClone.constructor !== 'function'
+      isFunc || (tag === objectTag && typeof valueToClone.constructor !== 'function')
         ? {}
         : Object.create(Object.getPrototypeOf(valueToClone));
 
@@ -293,7 +301,7 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  return valueToClone;
+  return isTopLevel ? {} : valueToClone;
 }
 
 function copyProperties<T>(
@@ -310,7 +318,7 @@ function copyProperties<T>(
     const descriptor = Object.getOwnPropertyDescriptor(target, key);
 
     if (descriptor == null || descriptor.writable) {
-      target[key] = cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer);
+      target[key] = cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer, false);
     }
   }
 }

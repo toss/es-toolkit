@@ -271,6 +271,68 @@ describe('cloneDeep', () => {
     expect(cloneDeep(regexp).lastIndex).toBe(3);
   });
 
+  it('should deep clone own enumerable properties of top-level functions', () => {
+    function fn(a: number, b: number) {
+      return a + b;
+    }
+    (fn as any).meta = { value: 1 };
+    const sym = Symbol('meta');
+    (fn as any)[sym] = { value: 2 };
+
+    const actual = cloneDeep(fn) as any;
+
+    expect(actual).toEqual({ meta: { value: 1 }, [sym]: { value: 2 } });
+    expect(actual.meta).not.toBe((fn as any).meta);
+    expect(actual[sym]).not.toBe((fn as any)[sym]);
+    expect(typeof actual).toBe('object');
+  });
+
+  it('should deep clone own enumerable properties of top-level generator functions', () => {
+    function* fn() {}
+    (fn as any).meta = { value: 1 };
+
+    const actual = cloneDeep(fn) as any;
+
+    expect(actual).toEqual({ meta: { value: 1 } });
+    expect(actual.meta).not.toBe((fn as any).meta);
+  });
+
+  it('should return an empty object for top-level async functions', () => {
+    const fn = async function () {};
+    (fn as any).meta = { value: 1 };
+
+    expect(cloneDeep(fn)).toEqual({});
+  });
+
+  it('should not deep clone functions nested in objects', () => {
+    function fn() {}
+    const object = { fn, nested: { fn } };
+
+    const actual = cloneDeep(object);
+
+    expect(actual).not.toBe(object);
+    expect(actual.fn).toBe(fn);
+    expect(actual.nested.fn).toBe(fn);
+  });
+
+  it('should return a reference to itself for function properties pointing to the top-level function', () => {
+    function fn() {}
+    (fn as any).self = fn;
+
+    const actual = cloneDeep(fn) as any;
+
+    expect(actual).not.toBe(fn);
+    expect(actual.self).toBe(fn);
+  });
+
+  it('should return an empty object for top-level non-cloneable objects', () => {
+    const promise = Promise.resolve(1) as any;
+    promise.meta = { value: 1 };
+
+    expect(cloneDeep(promise)).toEqual({});
+    expect(cloneDeep(new WeakMap())).toEqual({});
+  });
+
   it(`should clone expando properties`, () => {
     const values = [false, true, 1, 'a'].map(value => {
       const object = Object(value);
