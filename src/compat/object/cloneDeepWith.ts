@@ -12,6 +12,8 @@ import {
   errorTag,
   float32ArrayTag,
   float64ArrayTag,
+  functionTag,
+  generatorFunctionTag,
   int8ArrayTag,
   int16ArrayTag,
   int32ArrayTag,
@@ -123,6 +125,8 @@ function cloneDeepWithImpl<T>(
   stack: Map<any, any>,
   customizer: CloneDeepWithCustomizer<T> | undefined
 ): any {
+  const isTopLevel = stack.size === 0;
+
   if (customizer != null) {
     const cloned = customizer(valueToClone, keyToClone as any, objectToClone, stack);
 
@@ -132,6 +136,13 @@ function cloneDeepWithImpl<T>(
   }
 
   if (isPrimitive(valueToClone)) {
+    return valueToClone;
+  }
+
+  const tag = getTag(valueToClone);
+  const isFunc = tag === functionTag || tag === generatorFunctionTag;
+
+  if (isFunc && !isTopLevel) {
     return valueToClone;
   }
 
@@ -246,10 +257,8 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  const tag = getTag(valueToClone);
-
   if (tag === errorTag) {
-    if (valueToClone === objectToClone) {
+    if (isTopLevel) {
       return {};
     }
 
@@ -279,10 +288,10 @@ function cloneDeepWithImpl<T>(
     }
   }
 
-  if (typeof valueToClone === 'object' && isCloneableObject(tag)) {
-    // Objects without a `constructor` (e.g. `Object.create(null)`) become plain objects, like lodash.
+  if (isFunc || (typeof valueToClone === 'object' && isCloneableObject(tag))) {
+    // Functions and objects without a `constructor` (e.g. `Object.create(null)`) become plain objects, like lodash.
     const result =
-      tag === objectTag && typeof valueToClone.constructor !== 'function'
+      isFunc || (tag === objectTag && typeof valueToClone.constructor !== 'function')
         ? {}
         : Object.create(Object.getPrototypeOf(valueToClone));
 
@@ -293,7 +302,7 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  return valueToClone;
+  return isTopLevel ? {} : valueToClone;
 }
 
 function copyProperties<T>(
