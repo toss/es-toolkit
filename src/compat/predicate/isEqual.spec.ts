@@ -583,6 +583,27 @@ describe('isEqual', () => {
     });
   });
 
+  it('should compare maps with deep equal object keys', () => {
+    const map1 = new Map([[{ a: 1 }, 'value']]);
+    const map2 = new Map([[{ a: 1 }, 'value']]);
+
+    expect(isEqual(map1, map2)).toBe(true);
+
+    const map3 = new Map([[{ a: 1 }, 'other']]);
+    expect(isEqual(map1, map3)).toBe(false);
+
+    const map4 = new Map([
+      [{ a: 1 }, 'first'],
+      [{ a: 1 }, 'second'],
+    ]);
+    const map5 = new Map([
+      [{ a: 1 }, 'second'],
+      [{ a: 1 }, 'first'],
+    ]);
+
+    expect(isEqual(map4, map5)).toBe(true);
+  });
+
   it('should compare maps with circular references', () => {
     const map1 = new Map();
     const map2 = new Map();

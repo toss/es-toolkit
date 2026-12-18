@@ -181,10 +181,21 @@ function areObjectsEqual(
           return false;
         }
 
+        const bEntries: Array<[any, any]> = Array.from(b.entries());
+
         for (const [key, value] of a.entries()) {
-          if (!b.has(key) || !isEqualWithImpl(value, b.get(key), key, a, b, stack, areValuesEqual)) {
+          const index = bEntries.findIndex(entry => {
+            return (
+              isEqualWithImpl(key, entry[0], undefined, a, b, stack, areValuesEqual) &&
+              isEqualWithImpl(value, entry[1], key, a, b, stack, areValuesEqual)
+            );
+          });
+
+          if (index === -1) {
             return false;
           }
+
+          bEntries.splice(index, 1);
         }
 
         return true;
