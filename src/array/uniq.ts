@@ -14,5 +14,11 @@
  * // result will be [1, 2, 3, 4, 5]
  */
 export function uniq<T>(arr: readonly T[]): T[] {
-  return [...new Set(arr)];
+  const set = new Set<T>();
+
+  for (let i = 0; i < arr.length; i++) {
+    set.add(arr[i]);
+  }
+
+  return [...set];
 }
