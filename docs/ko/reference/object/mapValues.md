@@ -31,6 +31,18 @@ const grades = mapValues(scores, (value, key) => `${key}: ${value >= 90 ? 'A' : 
 // grades는 { alice: 'alice: B', bob: 'bob: A', charlie: 'charlie: A' }가 돼요
 ```
 
+`item`을 그대로 넘기면 TypeScript는 `value`의 타입을 `number`로 추론해요. 하지만 `mapValues`는 객체 자체의 열거 가능한 문자열 키를 모두 순회하므로 `available`의 값인 `true`에도 `toFixed`를 호출하게 되어 `TypeError`가 발생해요. 형식을 바꿀 필드만 골라서 전달하세요.
+
+```typescript
+import { mapValues } from 'es-toolkit/object';
+
+const data = { price: 10, available: true };
+const item: { price: number } = data;
+
+mapValues({ price: item.price }, value => value.toFixed(2));
+// { price: '10.00' }
+```
+
 #### 파라미터
 
 - `object` (`T extends object`): 값을 변환할 객체예요.
