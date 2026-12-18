@@ -89,6 +89,16 @@ describe('round function', () => {
     expect(round(1250, -2)).toBe(1300);
   });
 
+  it('handles zero and non-finite values with extreme precisions without returning NaN', () => {
+    expect(round(0, 400)).toBe(0);
+    expect(Object.is(round(-0, 400), -0)).toBe(true);
+    expect(round(123, -325)).toBe(0);
+    expect(Object.is(round(-123, -325), -0)).toBe(true);
+    expect(round(Infinity, -325)).toBe(Infinity);
+    expect(round(-Infinity, -325)).toBe(-Infinity);
+    expect(round(NaN, -325)).toBeNaN();
+  });
+
   it('handles edge cases where precision is not integer', () => {
     const value = 1.2345;
     const precision = 3.1;
