@@ -36,6 +36,14 @@ describe('percentile', () => {
     expect(percentile([1, 100, NaN, NaN], 75)).toBe(1);
   });
 
+  it('sorts NaN before -Infinity regardless of input order', () => {
+    expect(percentile([-Infinity, NaN, 1], 0)).toBeNaN();
+    expect(percentile([NaN, -Infinity, 1], 0)).toBeNaN();
+    expect(percentile([-Infinity, 1, 2, NaN], 25)).toBeNaN();
+    expect(percentile([-Infinity, 1, 2, NaN], 50)).toBe(-Infinity);
+    expect(percentile([Infinity, 1, Infinity, -Infinity], 100)).toBe(Infinity);
+  });
+
   it('does not mutate the input array', () => {
     const list = [5, 1, 4, 2, 3];
     percentile(list, 50);

@@ -41,9 +41,18 @@ export function percentile(arr: readonly number[], percentile: number): number {
   }
 
   const sorted = arr.slice().sort((a, b) => {
-    const x = Number.isNaN(a) ? Number.NEGATIVE_INFINITY : a;
-    const y = Number.isNaN(b) ? Number.NEGATIVE_INFINITY : b;
-    return x - y;
+    const aIsNaN = Number.isNaN(a);
+    const bIsNaN = Number.isNaN(b);
+
+    if (aIsNaN) {
+      return bIsNaN ? 0 : -1;
+    }
+
+    if (bIsNaN) {
+      return 1;
+    }
+
+    return a < b ? -1 : a > b ? 1 : 0;
   });
 
   // Nearest rank method: https://en.wikipedia.org/wiki/Percentile#The_nearest-rank_method
