@@ -31,6 +31,18 @@ const grades = mapValues(scores, (value, key) => `${key}: ${value >= 90 ? 'A' : 
 // gradesは{ alice: 'alice: B', bob: 'bob: A', charlie: 'charlie: A' }になります
 ```
 
+`item` をそのまま渡すと、TypeScript は `value` の型を `number` と推論します。しかし、`mapValues` はオブジェクト自身の列挙可能な文字列キーをすべて処理するため、`available` の値である `true` に対しても `toFixed` が呼び出され、`TypeError` が発生します。書式を変更するフィールドだけを渡してください。
+
+```typescript
+import { mapValues } from 'es-toolkit/object';
+
+const data = { price: 10, available: true };
+const item: { price: number } = data;
+
+mapValues({ price: item.price }, value => value.toFixed(2));
+// { price: '10.00' }
+```
+
 #### パラメータ
 
 - `object` (`T extends object`): 値を変換するオブジェクトです。
