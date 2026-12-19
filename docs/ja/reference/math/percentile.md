@@ -28,9 +28,30 @@ const result = percentile([50, 10, 30, 20, 40], 50); // resultは30になりま�
 
 // 0パーセンタイルは最小値を返します
 const min = percentile([5, 1, 4, 2, 3], 0); // minは1になります
+```
 
-// 空の配列の場合はNaNを返します
+空の配列が与えられた場合、または配列に `NaN` が含まれる場合は `NaN` を返します。`NaN` を除いて計算したい場合は、先に取り除いてください。
+
+```typescript
+import { percentile } from 'es-toolkit/math';
+
 const empty = percentile([], 50); // emptyはNaNになります
+const withNaN = percentile([1, NaN, 3], 50); // withNaNはNaNになります
+
+// 先にNaNを取り除いてから計算します
+const values = [1, NaN, 3, 5];
+const valuesWithoutNaN = values.filter(x => !Number.isNaN(x));
+const ignoringNaN = percentile(valuesWithoutNaN, 50); // ignoringNaNは3になります
+```
+
+`Infinity` と `-Infinity` は他の数値と同じようにソートされます。
+
+```typescript
+import { percentile } from 'es-toolkit/math';
+
+const smallest = percentile([Infinity, 1, -Infinity], 0); // smallestは-Infinityになります
+const middle = percentile([Infinity, 1, -Infinity], 50); // middleは1になります
+const largest = percentile([Infinity, 1, -Infinity], 100); // largestはInfinityになります
 ```
 
 #### パラメータ
@@ -40,7 +61,7 @@ const empty = percentile([], 50); // emptyはNaNになります
 
 #### 戻り値
 
-(`number`): 指定されたパーセンタイルに対応する値を返します。空の配列の場合は `NaN` を返します。
+(`number`): 指定されたパーセンタイルに対応する値を返します。配列が空の場合、または `NaN` を含む場合は `NaN` を返します。
 
 #### エラー
 
