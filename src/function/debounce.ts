@@ -81,6 +81,8 @@ export function debounce<F extends (...args: any[]) => void>(
 ): DebouncedFunction<F> {
   let pendingThis: any = undefined;
   let pendingArgs: Parameters<F> | null = null;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let lastCallTime: number | null = null;
 
   const leading = edges != null && edges.includes('leading');
   const trailing = edges == null || edges.includes('trailing');
@@ -94,25 +96,30 @@ export function debounce<F extends (...args: any[]) => void>(
   };
 
   const onTimerEnd = () => {
+    const remaining = lastCallTime !== null ? debounceMs - (Date.now() - lastCallTime) : 0;
+
+    if (remaining > 0) {
+      timeoutId = setTimeout(onTimerEnd, remaining);
+      return;
+    }
+
+    timeoutId = null;
+    lastCallTime = null;
+
     if (trailing) {
       invoke();
+    } else {
+      pendingThis = undefined;
+      pendingArgs = null;
     }
-
-    cancel();
   };
 
-  let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
   const schedule = () => {
-    if (timeoutId != null) {
-      clearTimeout(timeoutId);
+    lastCallTime = Date.now();
+
+    if (timeoutId === null) {
+      timeoutId = setTimeout(onTimerEnd, debounceMs);
     }
-
-    timeoutId = setTimeout(() => {
-      timeoutId = null;
-
-      onTimerEnd();
-    }, debounceMs);
   };
 
   const cancelTimer = () => {
@@ -126,6 +133,7 @@ export function debounce<F extends (...args: any[]) => void>(
     cancelTimer();
     pendingThis = undefined;
     pendingArgs = null;
+    lastCallTime = null;
   };
 
   const flush = () => {
