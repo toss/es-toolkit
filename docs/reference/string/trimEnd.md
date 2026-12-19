@@ -43,7 +43,7 @@ trimEnd('hello__  ', ['_', ' ']); // 'hello'
 #### Parameters
 
 - `str` (`string`): The string from which to remove characters from the end.
-- `chars` (`string | string[]`, optional): The characters to remove. Can be a string or an array of characters. Defaults to whitespace characters.
+- `chars` (`string | string[]`, optional): The characters to remove. Can be a single-character string or an array of characters. Defaults to whitespace characters.
 
 #### Returns
 
@@ -52,3 +52,5 @@ trimEnd('hello__  ', ['_', ' ']); // 'hello'
 #### Throws
 
 Throws an error if `chars` is a string with a length other than 1.
+
+To pass several characters as one string like Lodash does (for example, `'-_'`), use `trimEnd` from `es-toolkit/compat` instead.

@@ -43,7 +43,7 @@ trimStart('  __hello', ['_', ' ']); // 'hello'
 #### 参数
 
 - `str` (`string`): 要从开头删除字符的字符串。
-- `chars` (`string | string[]`, 可选): 要删除的字符。可以是字符串或字符数组。默认为空白字符。
+- `chars` (`string | string[]`, 可选): 要删除的字符。可以是单个字符的字符串或字符数组。默认为空白字符。
 
 #### 返回值
 
@@ -52,3 +52,5 @@ trimStart('  __hello', ['_', ' ']); // 'hello'
 #### 错误
 
 如果 `chars` 是字符串且长度不为 1，则抛出错误。
+
+如果想像 Lodash 一样将多字符字符串用作 `chars`，请使用 `es-toolkit/compat` 中的 `trimStart`。
