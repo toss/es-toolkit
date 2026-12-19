@@ -31,6 +31,18 @@ const grades = mapValues(scores, (value, key) => `${key}: ${value >= 90 ? 'A' : 
 // grades 是 { alice: 'alice: B', bob: 'bob: A', charlie: 'charlie: A' }
 ```
 
+直接传入 `item` 时，TypeScript 会将 `value` 的类型推断为 `number`。但 `mapValues` 会遍历对象自身所有可枚举的字符串键，包括 `available`。对它的值 `true` 调用 `toFixed` 会抛出 `TypeError`。请只传入需要格式化的字段。
+
+```typescript
+import { mapValues } from 'es-toolkit/object';
+
+const data = { price: 10, available: true };
+const item: { price: number } = data;
+
+mapValues({ price: item.price }, value => value.toFixed(2));
+// { price: '10.00' }
+```
+
 #### 参数
 
 - `object` (`T extends object`): 要转换值的对象。

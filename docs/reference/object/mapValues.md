@@ -31,6 +31,18 @@ const grades = mapValues(scores, (value, key) => `${key}: ${value >= 90 ? 'A' : 
 // grades becomes { alice: 'alice: B', bob: 'bob: A', charlie: 'charlie: A' }
 ```
 
+TypeScript infers `value` as `number` from the type of `item`. But `mapValues` visits every own enumerable string key, including `available`. Passing `item` directly would call `toFixed` on `true` and throw a `TypeError`. Pass only the fields you want to format.
+
+```typescript
+import { mapValues } from 'es-toolkit/object';
+
+const data = { price: 10, available: true };
+const item: { price: number } = data;
+
+mapValues({ price: item.price }, value => value.toFixed(2));
+// { price: '10.00' }
+```
+
 #### Parameters
 
 - `object` (`T extends object`): The object to transform values from.
