@@ -299,4 +299,29 @@ describe('debounce', () => {
 
     expect(calledAt).toEqual([0, 130, 300, 370]);
   });
+
+  it('should reuse the active timer instead of clearing and recreating it on every call', () => {
+    vi.useFakeTimers({ now: 0 });
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
+    onTestFinished(() => {
+      setTimeoutSpy.mockRestore();
+      clearTimeoutSpy.mockRestore();
+      vi.useRealTimers();
+    });
+
+    const calledAt: number[] = [];
+    const debounced = debounce(() => calledAt.push(Date.now()), 50);
+
+    for (const at of [0, 10, 20, 30, 40]) {
+      vi.advanceTimersByTime(at - Date.now());
+      debounced();
+    }
+
+    expect(setTimeoutSpy).toHaveBeenCalledTimes(1);
+    expect(clearTimeoutSpy).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(100);
+    expect(calledAt).toEqual([90]);
+  });
 });
