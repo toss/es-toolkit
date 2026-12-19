@@ -10,7 +10,7 @@ const middle = median(nums);
 
 ### `median(nums)`
 
-Use `median` when you want to find the median value of an array of numbers. After sorting the array in ascending order, it finds the value located in the middle. For an array with an odd number of elements, it returns the exact middle value, and for an array with an even number of elements, it returns the average of the two middle values. If given an empty array, it returns `NaN`.
+Use `median` when you want to find the median value of an array of numbers. After sorting the array in ascending order, it finds the value located in the middle. For an array with an odd number of elements, it returns the exact middle value, and for an array with an even number of elements, it returns the average of the two middle values. If given an empty array or an array that contains `NaN`, it returns `NaN`. `Infinity` and `-Infinity` are sorted like any other number.
 
 ```typescript
 import { median } from 'es-toolkit/math';
@@ -33,6 +33,15 @@ const unorderedResult = median(unordered);
 // Returns NaN for an empty array
 const emptyResult = median([]);
 // emptyResult is NaN
+
+// Returns NaN if the array contains NaN
+const nanResult = median([1, NaN, 3]);
+// nanResult is NaN
+
+// To ignore NaN values, filter them out first
+const values = [1, NaN, 3, 5];
+const ignoringNaN = median(values.filter(x => !Number.isNaN(x)));
+// ignoringNaN is 3
 ```
 
 #### Parameters
@@ -41,4 +50,4 @@ const emptyResult = median([]);
 
 #### Returns
 
-(`number`): Returns the median of all numbers in the array. Returns `NaN` if the array is empty.
+(`number`): Returns the median of all numbers in the array. Returns `NaN` if the array is empty or contains `NaN`.

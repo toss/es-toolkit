@@ -14,6 +14,8 @@ const value = percentile(arr, p);
 
 当您想从数字数组中找到特定百分位数对应的值时,请使用 `percentile`。例如,第 50 百分位是中位数,第 75 百分位是 75% 的数据小于或等于该值的位置。
 
+如果数组为空或包含 `NaN`,则返回 `NaN`。`Infinity` 和 `-Infinity` 会像其他数字一样排序。
+
 ```typescript
 import { percentile } from 'es-toolkit/math';
 
@@ -31,6 +33,17 @@ const min = percentile([5, 1, 4, 2, 3], 0); // min 为 1
 
 // 空数组返回 NaN
 const empty = percentile([], 50); // empty 为 NaN
+
+// 数组包含 NaN 时返回 NaN
+const withNaN = percentile([1, NaN, 3], 50); // withNaN 为 NaN
+
+// Infinity 和 -Infinity 会像其他数字一样排序
+const withInfinity = percentile([Infinity, 1, -Infinity], 0); // withInfinity 为 -Infinity
+
+// 如果想忽略 NaN,请先将其过滤掉
+const values = [1, NaN, 3, 5];
+const valuesWithoutNaN = values.filter(x => !Number.isNaN(x));
+const ignoringNaN = percentile(valuesWithoutNaN, 50); // ignoringNaN 为 3
 ```
 
 #### 参数
@@ -40,7 +53,7 @@ const empty = percentile([], 50); // empty 为 NaN
 
 #### 返回值
 
-(`number`): 返回给定百分位数对应的值。如果数组为空,则返回 `NaN`。
+(`number`): 返回给定百分位数对应的值。如果数组为空或包含 `NaN`,则返回 `NaN`。
 
 #### 错误
 

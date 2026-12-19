@@ -10,7 +10,7 @@ const middle = median(nums);
 
 ### `median(nums)`
 
-当您想求数字数组的中位数时,请使用 `median`。将数组按升序排序后,找到位于中间的值。对于具有奇数个元素的数组,返回正中间的值,对于具有偶数个元素的数组,返回中间两个值的平均值。如果给定空数组,则返回 `NaN`。
+当您想求数字数组的中位数时,请使用 `median`。将数组按升序排序后,找到位于中间的值。对于具有奇数个元素的数组,返回正中间的值,对于具有偶数个元素的数组,返回中间两个值的平均值。如果给定空数组或包含 `NaN` 的数组,则返回 `NaN`。`Infinity` 和 `-Infinity` 会像其他数字一样排序。
 
 ```typescript
 import { median } from 'es-toolkit/math';
@@ -33,6 +33,15 @@ const unorderedResult = median(unordered);
 // 空数组返回 NaN
 const emptyResult = median([]);
 // emptyResult 为 NaN
+
+// 数组包含 NaN 时返回 NaN
+const nanResult = median([1, NaN, 3]);
+// nanResult 为 NaN
+
+// 如果想忽略 NaN,请先将其过滤掉
+const values = [1, NaN, 3, 5];
+const ignoringNaN = median(values.filter(x => !Number.isNaN(x)));
+// ignoringNaN 为 3
 ```
 
 #### 参数
@@ -41,4 +50,4 @@ const emptyResult = median([]);
 
 #### 返回值
 
-(`number`): 返回数组中所有数字的中位数。如果数组为空,则返回 `NaN`。
+(`number`): 返回数组中所有数字的中位数。如果数组为空或包含 `NaN`,则返回 `NaN`。

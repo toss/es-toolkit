@@ -14,6 +14,8 @@ const value = percentile(arr, p);
 
 Use `percentile` when you want to find the value at a specific percentile of a numeric array. For example, the 50th percentile is the median, and the 75th percentile is the value below which 75% of the data falls.
 
+If the array is empty or contains `NaN`, `percentile` returns `NaN`. `Infinity` and `-Infinity` are sorted like any other number.
+
 ```typescript
 import { percentile } from 'es-toolkit/math';
 
@@ -31,6 +33,17 @@ const min = percentile([5, 1, 4, 2, 3], 0); // min is 1
 
 // Returns NaN for an empty array
 const empty = percentile([], 50); // empty is NaN
+
+// Returns NaN if the array contains NaN
+const withNaN = percentile([1, NaN, 3], 50); // withNaN is NaN
+
+// Infinity and -Infinity are sorted like other numbers
+const withInfinity = percentile([Infinity, 1, -Infinity], 0); // withInfinity is -Infinity
+
+// To ignore NaN values, filter them out first
+const values = [1, NaN, 3, 5];
+const valuesWithoutNaN = values.filter(x => !Number.isNaN(x));
+const ignoringNaN = percentile(valuesWithoutNaN, 50); // ignoringNaN is 3
 ```
 
 #### Parameters
@@ -40,7 +53,7 @@ const empty = percentile([], 50); // empty is NaN
 
 #### Returns
 
-(`number`): Returns the value at the given percentile. Returns `NaN` if the array is empty.
+(`number`): Returns the value at the given percentile. Returns `NaN` if the array is empty or contains `NaN`.
 
 #### Throws
 

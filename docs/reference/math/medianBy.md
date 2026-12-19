@@ -10,7 +10,7 @@ const middle = medianBy(items, getValue);
 
 ### `medianBy(items, getValue)`
 
-Use `medianBy` when you want to find the median of the results of applying a function to each element of an array. It's useful for calculating the median of a specific property from an array of objects or for finding the median after transforming each element. For an array with an odd number of elements, it returns the exact middle value, and for an array with an even number of elements, it returns the average of the two middle values. If given an empty array, it returns `NaN`.
+Use `medianBy` when you want to find the median of the results of applying a function to each element of an array. It's useful for calculating the median of a specific property from an array of objects or for finding the median after transforming each element. For an array with an odd number of elements, it returns the exact middle value, and for an array with an even number of elements, it returns the average of the two middle values. If given an empty array, or if `getValue` returns `NaN` for any element, it returns `NaN`. For example, `item => Number(item.score)` returns `NaN` for an element without a `score` property.
 
 ```typescript
 import { medianBy } from 'es-toolkit/math';
@@ -33,6 +33,11 @@ const medianLength = medianBy(words, word => word.length);
 // Returns NaN for an empty array
 const emptyResult = medianBy([], x => x);
 // emptyResult is NaN
+
+// Returns NaN if getValue returns NaN for any element
+const partialScores: Array<{ score?: number }> = [{ score: 80 }, {}, { score: 90 }];
+const nanResult = medianBy(partialScores, item => Number(item.score));
+// nanResult is NaN (Number(undefined) is NaN)
 ```
 
 #### Parameters
@@ -42,4 +47,4 @@ const emptyResult = medianBy([], x => x);
 
 #### Returns
 
-(`number`): Returns the median of all values as determined by the `getValue` function. Returns `NaN` if the array is empty.
+(`number`): Returns the median of all values as determined by the `getValue` function. Returns `NaN` if the array is empty or `getValue` returns `NaN` for any element.

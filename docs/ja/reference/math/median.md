@@ -10,7 +10,7 @@ const middle = median(nums);
 
 ### `median(nums)`
 
-数値配列の中央値を求めたい場合は `median` を使用してください。配列を昇順に並び替えた後、真ん中に位置する値を見つけます。奇数個の要素を持つ配列の場合は正確に真ん中の値を、偶数個の要素を持つ配列の場合は真ん中の2つの値の平均を返します。空の配列が与えられた場合は `NaN` を返します。
+数値配列の中央値を求めたい場合は `median` を使用してください。配列を昇順に並び替えた後、真ん中に位置する値を見つけます。奇数個の要素を持つ配列の場合は正確に真ん中の値を、偶数個の要素を持つ配列の場合は真ん中の2つの値の平均を返します。空の配列、または `NaN` を含む配列が与えられた場合は `NaN` を返します。`Infinity` と `-Infinity` は他の数値と同じようにソートされます。
 
 ```typescript
 import { median } from 'es-toolkit/math';
@@ -33,6 +33,15 @@ const unorderedResult = median(unordered);
 // 空の配列の場合はNaNを返します
 const emptyResult = median([]);
 // emptyResultはNaNになります
+
+// 配列にNaNが含まれる場合はNaNを返します
+const nanResult = median([1, NaN, 3]);
+// nanResultはNaNになります
+
+// NaNを除いて計算したい場合は、先に取り除いてください
+const values = [1, NaN, 3, 5];
+const ignoringNaN = median(values.filter(x => !Number.isNaN(x)));
+// ignoringNaNは3になります
 ```
 
 #### パラメータ
@@ -41,4 +50,4 @@ const emptyResult = median([]);
 
 #### 戻り値
 
-(`number`): 配列内のすべての数値の中央値を返します。空の配列の場合は `NaN` を返します。
+(`number`): 配列内のすべての数値の中央値を返します。配列が空の場合、または `NaN` を含む場合は `NaN` を返します。

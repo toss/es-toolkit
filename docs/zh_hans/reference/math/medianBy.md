@@ -10,7 +10,7 @@ const middle = medianBy(items, getValue);
 
 ### `medianBy(items, getValue)`
 
-当您想求对数组的每个元素应用函数后的结果的中位数时,请使用 `medianBy`。它对于计算对象数组中特定属性的中位数或在转换每个元素后求中位数很有用。对于具有奇数个元素的数组,返回正中间的值,对于具有偶数个元素的数组,返回中间两个值的平均值。如果给定空数组,则返回 `NaN`。
+当您想求对数组的每个元素应用函数后的结果的中位数时,请使用 `medianBy`。它对于计算对象数组中特定属性的中位数或在转换每个元素后求中位数很有用。对于具有奇数个元素的数组,返回正中间的值,对于具有偶数个元素的数组,返回中间两个值的平均值。如果给定空数组,或 `getValue` 对任一元素返回 `NaN`,则返回 `NaN`。例如,对于没有 `score` 属性的元素,`item => Number(item.score)` 会返回 `NaN`。
 
 ```typescript
 import { medianBy } from 'es-toolkit/math';
@@ -33,6 +33,11 @@ const medianLength = medianBy(words, word => word.length);
 // 空数组返回 NaN
 const emptyResult = medianBy([], x => x);
 // emptyResult 为 NaN
+
+// getValue 对任一元素返回 NaN 时返回 NaN
+const partialScores: Array<{ score?: number }> = [{ score: 80 }, {}, { score: 90 }];
+const nanResult = medianBy(partialScores, item => Number(item.score));
+// nanResult 为 NaN (Number(undefined) 为 NaN)
 ```
 
 #### 参数
@@ -42,4 +47,4 @@ const emptyResult = medianBy([], x => x);
 
 #### 返回值
 
-(`number`): 根据 `getValue` 函数,返回数组中所有值的中位数。如果数组为空,则返回 `NaN`。
+(`number`): 根据 `getValue` 函数,返回数组中所有值的中位数。如果数组为空,或 `getValue` 对任一元素返回 `NaN`,则返回 `NaN`。
