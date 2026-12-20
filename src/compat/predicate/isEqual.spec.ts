@@ -462,6 +462,13 @@ describe('isEqual', () => {
     expect(isEqual(view, new DataView(new Uint8Array([1, 3]).buffer))).toBe(false);
   });
 
+  it('should compare Float16Arrays', () => {
+    const array = new Float16Array([1, 2]);
+
+    expect(isEqual(array, new Float16Array([1, 2]))).toBe(true);
+    expect(isEqual(array, new Float16Array([1, 3]))).toBe(false);
+  });
+
   it('should compare array views', () => {
     const pairs = arrayViews.map((type, viewIndex) => {
       const otherType = arrayViews[(viewIndex + 1) % arrayViews.length];
