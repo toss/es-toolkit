@@ -30,9 +30,14 @@ import {
   uint16ArrayTag,
   uint32ArrayTag,
 } from './tags.ts';
+import { noop } from '../../function/noop.ts';
 import { isBuffer } from '../../predicate/isBuffer.ts';
 import { isPlainObject } from '../../predicate/isPlainObject.ts';
 import { eq } from '../util/eq.ts';
+
+function canCompareByIdentity(value: any): boolean {
+  return value === null || typeof value !== 'object';
+}
 
 /**
  * A copy of `isEqualWith` from `es-toolkit/predicate` that only relies on ES2015 built-ins,
@@ -198,6 +203,10 @@ function areObjectsEqual(
 
         const aValues = Array.from(a.values());
         const bValues = Array.from(b.values());
+
+        if (areValuesEqual === noop && aValues.every(canCompareByIdentity) && bValues.every(canCompareByIdentity)) {
+          return aValues.every(value => b.has(value));
+        }
 
         for (let i = 0; i < aValues.length; i++) {
           const aValue = aValues[i];

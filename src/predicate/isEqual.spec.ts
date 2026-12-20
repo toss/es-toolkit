@@ -134,4 +134,12 @@ describe('isEqual', () => {
   it('should return false for Float16Arrays with different values', () => {
     expect(isEqual(new Float16Array([1, 2, 3]), new Float16Array([1, 2, 4]))).toBe(false);
   });
+
+  it('should compare reversed primitive sets in linear time', () => {
+    const values = Array.from({ length: 64000 }, (_, index) => index);
+    const started = Date.now();
+
+    expect(isEqual(new Set(values), new Set([...values].reverse()))).toBe(true);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
 });

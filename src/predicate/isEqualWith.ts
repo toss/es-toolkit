@@ -32,6 +32,7 @@ import {
   uint32ArrayTag,
 } from '../compat/_internal/tags.ts';
 import { eq } from '../compat/util/eq.ts';
+import { noop } from '../function/noop.ts';
 
 /**
  * Compares two values for equality using a custom comparison function.
@@ -81,6 +82,10 @@ export function isEqualWith(
   ) => boolean | void
 ): boolean {
   return isEqualWithImpl(a, b, undefined, undefined, undefined, undefined, areValuesEqual);
+}
+
+function canCompareByIdentity(value: any): boolean {
+  return value === null || typeof value !== 'object';
 }
 
 function isEqualWithImpl(
@@ -221,6 +226,10 @@ function areObjectsEqual(
 
         const aValues = Array.from(a.values());
         const bValues = Array.from(b.values());
+
+        if (areValuesEqual === noop && aValues.every(canCompareByIdentity) && bValues.every(canCompareByIdentity)) {
+          return aValues.every(value => b.has(value));
+        }
 
         for (let i = 0; i < aValues.length; i++) {
           const aValue = aValues[i];

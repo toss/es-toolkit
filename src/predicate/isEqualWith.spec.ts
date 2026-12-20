@@ -706,6 +706,16 @@ describe('isEqualWith', () => {
     });
   });
 
+  it('should use the customizer for set values', () => {
+    const customizer = (a: any, b: any) => {
+      if (typeof a === 'string' && typeof b === 'string') {
+        return a.toLowerCase() === b.toLowerCase();
+      }
+    };
+
+    expect(isEqualWith(new Set(['a']), new Set(['A']), customizer)).toBe(true);
+  });
+
   it('should compare sets with circular references when customizer returns undefined', () => {
     const set1 = new Set();
     const set2 = new Set();

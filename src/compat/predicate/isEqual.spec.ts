@@ -712,4 +712,12 @@ describe('isEqual', () => {
 
     expect(actual).toEqual(expected);
   });
+
+  it('should compare reversed primitive sets in linear time', () => {
+    const values = Array.from({ length: 64000 }, (_, index) => index);
+    const started = Date.now();
+
+    expect(isEqual(new Set(values), new Set([...values].reverse()))).toBe(true);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
 });
