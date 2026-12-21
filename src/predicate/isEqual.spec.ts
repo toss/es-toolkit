@@ -126,4 +126,12 @@ describe('isEqual', () => {
 
     expect(isEqual(view1, view2)).toBe(false);
   });
+
+  it('should return true for Float16Arrays with the same values', () => {
+    expect(isEqual(new Float16Array([1, 2, 3]), new Float16Array([1, 2, 3]))).toBe(true);
+  });
+
+  it('should return false for Float16Arrays with different values', () => {
+    expect(isEqual(new Float16Array([1, 2, 3]), new Float16Array([1, 2, 4]))).toBe(false);
+  });
 });

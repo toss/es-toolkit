@@ -22,5 +22,6 @@ export const int8ArrayTag = '[object Int8Array]';
 export const int16ArrayTag = '[object Int16Array]';
 export const int32ArrayTag = '[object Int32Array]';
 export const bigInt64ArrayTag = '[object BigInt64Array]';
+export const float16ArrayTag = '[object Float16Array]';
 export const float32ArrayTag = '[object Float32Array]';
 export const float64ArrayTag = '[object Float64Array]';
