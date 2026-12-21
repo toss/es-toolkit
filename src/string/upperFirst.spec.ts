@@ -21,4 +21,12 @@ describe('upperFirst', () => {
   it('should keep white space and not alter string', () => {
     expect(upperFirst('  fred')).toEqual('  fred');
   });
+
+  it('should convert only the first code point', () => {
+    expect(upperFirst('𐐨Ab𐐨')).toBe('𐐀Ab𐐨');
+    expect(upperFirst('\uD800Ab')).toBe('\uD800Ab');
+    expect(upperFirst('\uDC00Ab')).toBe('\uDC00Ab');
+    expect(upperFirst('a\u0301Ab')).toBe('A\u0301Ab');
+    expect(upperFirst('ßAb')).toBe('SSAb');
+  });
 });

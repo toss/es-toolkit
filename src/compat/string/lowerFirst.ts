@@ -1,8 +1,7 @@
-import { lowerFirst as lowerFirstToolkit } from '../../string/lowerFirst.ts';
 import { toString } from '../util/toString.ts';
 
 /**
- * Converts the first character of string to lower case.
+ * Converts the first UTF-16 code unit of string to lower case.
  *
  * @param str - The string that is to be changed
  * @returns The converted string.
@@ -13,5 +12,6 @@ import { toString } from '../util/toString.ts';
  * const convertedStr3 = lowerFirst('FRED') // returns 'fRED'
  */
 export function lowerFirst<T extends string = string>(str?: T): Uncapitalize<T> {
-  return lowerFirstToolkit(toString(str)) as Uncapitalize<T>;
+  const value = toString(str);
+  return (value.charAt(0).toLowerCase() + value.slice(1)) as Uncapitalize<T>;
 }

@@ -1,8 +1,7 @@
-import { upperFirst as upperFirstToolkit } from '../../string/upperFirst.ts';
 import { toString } from '../util/toString.ts';
 
 /**
- * Converts the first character of string to upper case.
+ * Converts the first UTF-16 code unit of string to upper case.
  *
  * @param str - The string that is to be changed
  * @returns The converted string.
@@ -13,5 +12,6 @@ import { toString } from '../util/toString.ts';
  * const convertedStr3 = upperFirst('FRED') // returns 'FRED'
  */
 export function upperFirst<T extends string = string>(str?: T): Capitalize<T> {
-  return upperFirstToolkit(toString(str)) as Capitalize<T>;
+  const value = toString(str);
+  return (value.charAt(0).toUpperCase() + value.slice(1)) as Capitalize<T>;
 }

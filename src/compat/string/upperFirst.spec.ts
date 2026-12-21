@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { upperFirst } from './upperFirst';
 import { map } from '../array/map';
 import { stubString } from '../util/stubString';
@@ -18,5 +18,22 @@ describe('upperFirst', () => {
     const actual = map(values, (value, index) => (index ? upperFirst(value as any) : upperFirst()));
 
     expect(actual).toEqual(expected);
+  });
+
+  it('should convert only the first UTF-16 code unit', () => {
+    expect(upperFirst('𐐨Ab𐐨')).toBe('𐐨Ab𐐨');
+    expect(upperFirst('\uD800Ab')).toBe('\uD800Ab');
+    expect(upperFirst('\uDC00Ab')).toBe('\uDC00Ab');
+    expect(upperFirst('a\u0301Ab')).toBe('A\u0301Ab');
+    expect(upperFirst('ßAb')).toBe('SSAb');
+  });
+
+  it('should preserve literal return types', () => {
+    expectTypeOf(upperFirst('')).toEqualTypeOf<''>();
+    expectTypeOf(upperFirst('𐐨Ab𐐨')).toEqualTypeOf<'𐐨Ab𐐨'>();
+    expectTypeOf(upperFirst('\uD800Ab')).toEqualTypeOf<'\uD800Ab'>();
+    expectTypeOf(upperFirst('\uDC00Ab')).toEqualTypeOf<'\uDC00Ab'>();
+    expectTypeOf(upperFirst('a\u0301Ab')).toEqualTypeOf<'A\u0301Ab'>();
+    expectTypeOf(upperFirst('ßAb')).toEqualTypeOf<'SSAb'>();
   });
 });
