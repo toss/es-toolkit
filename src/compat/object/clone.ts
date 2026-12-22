@@ -10,6 +10,8 @@ import {
   dateTag,
   float32ArrayTag,
   float64ArrayTag,
+  functionTag,
+  generatorFunctionTag,
   int8ArrayTag,
   int16ArrayTag,
   int32ArrayTag,
@@ -64,6 +66,12 @@ export function clone<T>(obj: T): T {
   const tag = getTag(obj);
 
   if (!isCloneableObject(obj)) {
+    // Like lodash, a function's own enumerable properties are copied into a plain object,
+    // and any other value that can't be cloned becomes `{}`.
+    if (tag === functionTag || tag === generatorFunctionTag) {
+      return Object.assign({}, obj);
+    }
+
     return {} as T;
   }
 

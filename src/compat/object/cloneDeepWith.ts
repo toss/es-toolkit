@@ -9,9 +9,10 @@ import {
   booleanTag,
   dataViewTag,
   dateTag,
-  errorTag,
   float32ArrayTag,
   float64ArrayTag,
+  functionTag,
+  generatorFunctionTag,
   int8ArrayTag,
   int16ArrayTag,
   int32ArrayTag,
@@ -248,14 +249,6 @@ function cloneDeepWithImpl<T>(
 
   const tag = getTag(valueToClone);
 
-  if (tag === errorTag) {
-    if (valueToClone === objectToClone) {
-      return {};
-    }
-
-    return valueToClone;
-  }
-
   switch (tag) {
     case numberTag:
     case stringTag:
@@ -293,7 +286,21 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  return valueToClone;
+  // Like lodash, values that can't be cloned (functions, errors, weak maps, ...) are kept as they are
+  // when nested, but become `{}` at the top level, where a function's own enumerable properties are copied.
+  if (valueToClone !== objectToClone) {
+    return valueToClone;
+  }
+
+  const result = {};
+
+  if (tag === functionTag || tag === generatorFunctionTag) {
+    // References back to the function keep pointing at the function itself, as in lodash.
+    stack.set(valueToClone, valueToClone);
+    copyProperties(result, valueToClone, objectToClone, stack, customizer);
+  }
+
+  return result;
 }
 
 function copyProperties<T>(

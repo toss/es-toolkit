@@ -9,6 +9,7 @@ export const mapTag = '[object Map]';
 export const setTag = '[object Set]';
 export const arrayTag = '[object Array]';
 export const functionTag = '[object Function]';
+export const generatorFunctionTag = '[object GeneratorFunction]';
 export const arrayBufferTag = '[object ArrayBuffer]';
 export const objectTag = '[object Object]';
 export const errorTag = '[object Error]';
