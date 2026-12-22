@@ -117,4 +117,20 @@ describe('groupBy', () => {
       ],
     });
   });
+
+  it('should skip unsafe keys like __proto__', () => {
+    const array = [
+      { category: '__proto__', name: 'apple' },
+      { category: 'fruit', name: 'banana' },
+      { category: '__proto__', name: 'carrot' },
+    ];
+
+    const result = groupBy(array, item => item.category);
+
+    expect(result).toEqual({
+      fruit: [{ category: 'fruit', name: 'banana' }],
+    });
+    expect(Object.hasOwn(result, '__proto__')).toBe(false);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  });
 });
