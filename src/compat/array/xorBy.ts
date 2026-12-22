@@ -1,9 +1,7 @@
 import { differenceBy } from './differenceBy.ts';
-import { intersectionBy } from './intersectionBy.ts';
 import { last } from './last.ts';
-import { unionBy } from './unionBy.ts';
 import { uniq } from './uniq.ts';
-import { windowed } from '../../array/windowed.ts';
+import { uniqBy } from './uniqBy.ts';
 import { identity } from '../../function/identity.ts';
 import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
 import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
@@ -106,8 +104,16 @@ export function xorBy<T>(...values: Array<ArrayLike<T> | null | undefined | Valu
     return uniq(arrays[0]);
   }
 
-  const union = unionBy(...arrays, mapper);
-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionBy(arr1, arr2, mapper)) as [any];
+  const result: T[] = [];
 
-  return differenceBy(union, unionBy(...intersections, mapper), mapper) as T[];
+  for (let i = 0; i < arrays.length; i++) {
+    const others = arrays.filter((_, index) => index !== i) as [any];
+    const unique = differenceBy(arrays[i], ...others, mapper) as T[];
+
+    for (let j = 0; j < unique.length; j++) {
+      result.push(unique[j]);
+    }
+  }
+
+  return uniqBy(result, mapper);
 }
