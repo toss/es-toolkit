@@ -252,6 +252,18 @@ describe('cloneDeep', () => {
     expect(clonedError.stack).toBe(error.stack);
     expect(clonedError.cause).toBe(error.cause);
   });
+
+  it('should deep clone an Error cause shared with another property', () => {
+    const cause = { retries: 0 };
+    const error = new Error('Timeout', { cause });
+
+    const cloned = cloneDeep({ error, cause });
+
+    expect(cloned.error.cause).toBe(cloned.cause);
+    cloned.cause.retries++;
+    expect(cause.retries).toBe(0);
+  });
+
   it('should clone TypeError', () => {
     const error = new TypeError('es-toolkit');
     const clonedError = cloneDeep(error);

@@ -49,6 +49,14 @@ describe('cloneDeepWith', () => {
     expect(cloned.self).toBe(cloned);
   });
 
+  it('should allow the customizer to replace an Error cause', () => {
+    const error = new Error('Timeout', { cause: { retries: 0 } });
+
+    const cloned = cloneDeepWith(error, (_, key) => (key === 'cause' ? 'custom cause' : undefined));
+
+    expect(cloned.cause).toBe('custom cause');
+  });
+
   it('should pass correct arguments to customizer', () => {
     const calls: any[] = [];
     const obj = { a: 1, b: { c: 2 } };
