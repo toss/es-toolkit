@@ -11,6 +11,7 @@ import {
   dataViewTag,
   dateTag,
   errorTag,
+  float16ArrayTag,
   float32ArrayTag,
   float64ArrayTag,
   functionTag,
@@ -224,6 +225,7 @@ function areObjectsEqual(
       case int16ArrayTag:
       case int32ArrayTag:
       case bigInt64ArrayTag:
+      case float16ArrayTag:
       case float32ArrayTag:
       case float64ArrayTag: {
         // Buffers are also treated as [object Uint8Array]s.

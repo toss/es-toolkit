@@ -68,4 +68,12 @@ describe('pad', () => {
     expect(pad('ab', 8, '😀')).toBe('😀😀😀ab😀😀😀');
     expect(pad('😀😁😂', 8, '_')).toBe('__😀😁😂___');
   });
+
+  it('should count an emoji with a skin tone modifier as one symbol', () => {
+    expect(pad('👍🏽', 3, '.')).toBe('.👍🏽.');
+  });
+
+  it('should preserve a flag when padding by one symbol per side', () => {
+    expect(pad('A', 3, '🇰🇷')).toBe('🇰🇷A🇰🇷');
+  });
 });

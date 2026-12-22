@@ -31,15 +31,49 @@ describe('percentile', () => {
     expect(percentile([7, 6, -1, -2, -3, -4, -5], 50)).toBe(-2);
   });
 
-  it('treats NaN values as the smallest values when sorting', () => {
-    expect(percentile([NaN, NaN, 1, 100], 75)).toBe(1);
-    expect(percentile([1, 100, NaN, NaN], 75)).toBe(1);
+  it('returns NaN when the array contains NaN', () => {
+    expect(percentile([NaN, 1, 2, 3], 50)).toBeNaN();
+    expect(percentile([1, 2, NaN, 3], 50)).toBeNaN();
+    expect(percentile([1, 2, 3, NaN], 50)).toBeNaN();
+    expect(percentile([NaN, NaN, 1, 100], 75)).toBeNaN();
+    expect(percentile([1, 100, NaN, NaN], 75)).toBeNaN();
+  });
+
+  it('returns NaN when the array contains NaN, regardless of the percentile', () => {
+    expect(percentile([NaN, 1, 2, 3], 0)).toBeNaN();
+    expect(percentile([1, 2, 3, NaN], 100)).toBeNaN();
+  });
+
+  it('returns NaN when every value is NaN', () => {
+    expect(percentile([NaN], 50)).toBeNaN();
+    expect(percentile([NaN, NaN, NaN], 50)).toBeNaN();
+  });
+
+  it('returns NaN when the array contains both NaN and -Infinity', () => {
+    expect(percentile([-Infinity, NaN, 1], 0)).toBeNaN();
+    expect(percentile([-Infinity, NaN, 1], 50)).toBeNaN();
+    expect(percentile([NaN, 1, -Infinity], 50)).toBeNaN();
+    expect(percentile([1, -Infinity, NaN], 100)).toBeNaN();
+  });
+
+  it('sorts Infinity and -Infinity like other numbers', () => {
+    expect(percentile([Infinity, 1, -Infinity], 0)).toBe(-Infinity);
+    expect(percentile([Infinity, 1, -Infinity], 50)).toBe(1);
+    expect(percentile([Infinity, 1, -Infinity], 100)).toBe(Infinity);
+    expect(percentile([Infinity, -Infinity, Infinity, -Infinity], 50)).toBe(-Infinity);
+    expect(percentile([Infinity, -Infinity, Infinity, -Infinity], 75)).toBe(Infinity);
   });
 
   it('does not mutate the input array', () => {
     const list = [5, 1, 4, 2, 3];
     percentile(list, 50);
     expect(list).toEqual([5, 1, 4, 2, 3]);
+  });
+
+  it('does not mutate the input array when it contains NaN', () => {
+    const list = [5, NaN, 4, 2, 3];
+    percentile(list, 50);
+    expect(list).toEqual([5, NaN, 4, 2, 3]);
   });
 
   it('returns NaN for an empty array', () => {

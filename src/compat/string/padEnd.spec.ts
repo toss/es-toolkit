@@ -90,4 +90,16 @@ describe('padEnd', () => {
     expect(padEnd('abc', 6, '😀')).toBe('abc😀😀😀');
     expect(padEnd('😀😁😂', 8, '_')).toBe('😀😁😂_____');
   });
+
+  it('should count an emoji with a skin tone modifier as one symbol', () => {
+    expect(padEnd('👍🏽', 3, '.')).toBe('👍🏽..');
+  });
+
+  it('should preserve a flag when adding a single padding symbol', () => {
+    expect(padEnd('A', 2, '🇰🇷')).toBe('A🇰🇷');
+  });
+
+  it('should slice a repeated pattern at a symbol boundary', () => {
+    expect(padEnd('A', 4, '🇰🇷-')).toBe('A🇰🇷-🇰🇷');
+  });
 });
