@@ -69,4 +69,17 @@ describe('keyBy', () => {
 
     expect(result).toEqual({});
   });
+
+  it('should skip unsafe keys like __proto__', () => {
+    const people = [
+      { name: '__proto__', age: 20 },
+      { name: 'mike', age: 30 },
+    ];
+
+    const result = keyBy(people, person => person.name);
+
+    expect(result).toEqual({ mike: { name: 'mike', age: 30 } });
+    expect(Object.hasOwn(result, '__proto__')).toBe(false);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  });
 });

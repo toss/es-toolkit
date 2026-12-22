@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Groups the elements of an array based on a provided key-generating function.
  *
@@ -45,6 +47,10 @@ export function groupBy<T, K extends PropertyKey>(
   for (let i = 0; i < arr.length; i++) {
     const item = arr[i];
     const key = getKeyFromItem(item, i, arr);
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
 
     if (!Object.hasOwn(result, key)) {
       result[key] = [];
