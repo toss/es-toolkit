@@ -64,9 +64,14 @@ export function clone<T>(obj: T): T {
   }
 
   const tag = getTag(obj);
-  const isFunc = tag === functionTag || tag === generatorFunctionTag;
 
-  if (!isCloneableObject(obj) && !isFunc) {
+  if (!isCloneableObject(obj)) {
+    // Like lodash, a function's own enumerable properties are copied into a plain object,
+    // and any other value that can't be cloned becomes `{}`.
+    if (tag === functionTag || tag === generatorFunctionTag) {
+      return Object.assign({}, obj);
+    }
+
     return {} as T;
   }
 
@@ -169,9 +174,7 @@ export function clone<T>(obj: T): T {
 
   const result = {} as any;
 
-  if (!isFunc) {
-    copyPrototype(result, obj);
-  }
+  copyPrototype(result, obj);
   copyOwnProperties(result, obj);
   copySymbolProperties(result, obj);
 

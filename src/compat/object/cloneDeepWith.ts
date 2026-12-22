@@ -9,7 +9,6 @@ import {
   booleanTag,
   dataViewTag,
   dateTag,
-  errorTag,
   float32ArrayTag,
   float64ArrayTag,
   functionTag,
@@ -125,8 +124,6 @@ function cloneDeepWithImpl<T>(
   stack: Map<any, any>,
   customizer: CloneDeepWithCustomizer<T> | undefined
 ): any {
-  const isTopLevel = stack.size === 0;
-
   if (customizer != null) {
     const cloned = customizer(valueToClone, keyToClone as any, objectToClone, stack);
 
@@ -136,13 +133,6 @@ function cloneDeepWithImpl<T>(
   }
 
   if (isPrimitive(valueToClone)) {
-    return valueToClone;
-  }
-
-  const tag = getTag(valueToClone);
-  const isFunc = tag === functionTag || tag === generatorFunctionTag;
-
-  if (isFunc && !isTopLevel) {
     return valueToClone;
   }
 
@@ -257,13 +247,7 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  if (tag === errorTag) {
-    if (isTopLevel) {
-      return {};
-    }
-
-    return valueToClone;
-  }
+  const tag = getTag(valueToClone);
 
   switch (tag) {
     case numberTag:
@@ -288,10 +272,10 @@ function cloneDeepWithImpl<T>(
     }
   }
 
-  if (isFunc || (typeof valueToClone === 'object' && isCloneableObject(tag))) {
-    // Functions and objects without a `constructor` (e.g. `Object.create(null)`) become plain objects, like lodash.
+  if (typeof valueToClone === 'object' && isCloneableObject(tag)) {
+    // Objects without a `constructor` (e.g. `Object.create(null)`) become plain objects, like lodash.
     const result =
-      isFunc || (tag === objectTag && typeof valueToClone.constructor !== 'function')
+      tag === objectTag && typeof valueToClone.constructor !== 'function'
         ? {}
         : Object.create(Object.getPrototypeOf(valueToClone));
 
@@ -302,7 +286,21 @@ function cloneDeepWithImpl<T>(
     return result;
   }
 
-  return isTopLevel ? {} : valueToClone;
+  // Like lodash, values that can't be cloned (functions, errors, weak maps, ...) are kept as they are
+  // when nested, but become `{}` at the top level, where a function's own enumerable properties are copied.
+  if (valueToClone !== objectToClone) {
+    return valueToClone;
+  }
+
+  const result = {};
+
+  if (tag === functionTag || tag === generatorFunctionTag) {
+    // References back to the function keep pointing at the function itself, as in lodash.
+    stack.set(valueToClone, valueToClone);
+    copyProperties(result, valueToClone, objectToClone, stack, customizer);
+  }
+
+  return result;
 }
 
 function copyProperties<T>(
