@@ -8,6 +8,7 @@ import type { ObjectIteratee } from '../_internal/ObjectIteratee.ts';
 import type { ObjectIterator } from '../_internal/ObjectIterator.ts';
 import { objectValues } from '../_internal/objectValues.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
+import { matches } from '../predicate/matches.ts';
 import { toPath } from '../util/toPath.ts';
 
 export type Criterion<T> = ((item: T) => unknown) | PropertyKey | PropertyKey[] | null | undefined;
@@ -212,6 +213,10 @@ export function orderBy<T = any>(collection: any, criteria?: any, orders?: any, 
 
     if (criterion == null || typeof criterion === 'function' || Array.isArray(criterion) || isKey(criterion)) {
       return criterion;
+    }
+
+    if (typeof criterion === 'object') {
+      return matches(criterion);
     }
 
     // If criterion is not key, it has possibility to be a deep path. So we have to prepare both cases.
