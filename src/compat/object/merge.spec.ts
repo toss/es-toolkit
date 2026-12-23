@@ -247,6 +247,23 @@ describe('merge', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('should replace plain object values with non-plain source values', () => {
+    class Foo {
+      a = 1;
+
+      getA() {
+        return this.a;
+      }
+    }
+
+    const values = [new Foo(), new Map([['a', 1]]), new Set([1]), new Date(0), /a/, new Error('a')];
+
+    values.forEach(value => {
+      expect(merge({ a: {} }, { a: value }).a).toBe(value);
+      expect(merge({ a: { b: 1 } }, { a: value }).a).toBe(value);
+    });
+  });
+
   it('should clone buffer source values', () => {
     const buffer = Buffer.from([1]);
     const actual = merge({}, { value: buffer }).value;
