@@ -1,6 +1,5 @@
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
 import { spawn } from 'node:child_process';
-import { normalize as normalizePath } from 'node:path';
 import type { Readable } from 'node:stream';
 
 interface ExecOptions {
@@ -54,12 +53,11 @@ interface ExecResult {
  * // => 1 when there are changes
  */
 export async function exec(_command: string, args: string[] = [], options: ExecOptions = {}): Promise<ExecResult> {
-  const command = normalizePath(_command);
   const signal = parseAbortSignal(options);
 
   const resolver = Promise.withResolvers<void>();
 
-  const process = spawn(command, args, {
+  const process = spawn(_command, args, {
     windowsHide: true,
     ...options.spawnOptions,
     signal,
