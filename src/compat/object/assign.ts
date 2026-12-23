@@ -1,5 +1,6 @@
 import { keys as keysToolkit } from './keys.ts';
 import { eq } from '../util/eq.ts';
+import { assignValue } from '../../_internal/assignValue.ts';
 
 /**
  * Assigns properties from one source object to a target object.
@@ -147,7 +148,7 @@ function assignImpl(object: any, source: any): any {
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
     if (!(key in object) || !eq(object[key], source[key])) {
-      object[key] = source[key];
+      assignValue(object, key, source[key]);
     }
   }
 }

@@ -46,4 +46,12 @@ describe('assignInWith', () => {
     expect(booleanTarget.valueOf()).toBe(true);
     expect(booleanTarget.a).toBe(1);
   });
+
+  it('should not pollute the prototype through a `__proto__` key', () => {
+    const actual: any = assignInWith({}, JSON.parse('{"__proto__":{"isAdmin":true}}'));
+
+    expect(actual.isAdmin).toBeUndefined();
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+    expect(({} as any).isAdmin).toBeUndefined();
+  });
 });
