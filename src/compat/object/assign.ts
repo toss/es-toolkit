@@ -1,6 +1,6 @@
 import { keys as keysToolkit } from './keys.ts';
-import { eq } from '../util/eq.ts';
 import { assignValue } from '../../_internal/assignValue.ts';
+import { eq } from '../util/eq.ts';
 
 /**
  * Assigns properties from one source object to a target object.

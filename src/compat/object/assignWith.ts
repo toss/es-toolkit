@@ -1,6 +1,6 @@
 import { keys as keysToolkit } from './keys.ts';
-import { eq } from '../util/eq.ts';
 import { assignValue } from '../../_internal/assignValue.ts';
+import { eq } from '../util/eq.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 type AssignCustomizer = (objectValue: any, sourceValue: any, key?: string, object?: {}, source?: {}) => any;

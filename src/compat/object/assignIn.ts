@@ -1,6 +1,6 @@
 import { keysIn } from './keysIn.ts';
-import { eq } from '../util/eq.ts';
 import { assignValue } from '../../_internal/assignValue.ts';
+import { eq } from '../util/eq.ts';
 
 /**
  * Assigns own and inherited properties from one source object to a target object.
