@@ -1,10 +1,7 @@
-import { differenceBy } from './differenceBy.ts';
-import { intersectionBy } from './intersectionBy.ts';
 import { last } from './last.ts';
-import { unionBy } from './unionBy.ts';
 import { uniq } from './uniq.ts';
-import { windowed } from '../../array/windowed.ts';
 import { identity } from '../../function/identity.ts';
+import { normalizeZero } from '../_internal/normalizeZero.ts';
 import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
 import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
 import { iteratee } from '../util/iteratee.ts';
@@ -106,8 +103,33 @@ export function xorBy<T>(...values: Array<ArrayLike<T> | null | undefined | Valu
     return uniq(arrays[0]);
   }
 
-  const union = unionBy(...arrays, mapper);
-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionBy(arr1, arr2, mapper)) as [any];
+  // For each key, remember the first value that produced it and the index of the
+  // array it came from. Once the key shows up in a second array, mark it as shared.
+  const entries = new Map<unknown, { value: T; arrayIndex: number }>();
 
-  return differenceBy(union, unionBy(...intersections, mapper), mapper) as T[];
+  for (let i = 0; i < arrays.length; i++) {
+    const array = arrays[i];
+
+    for (let j = 0; j < array.length; j++) {
+      const value = array[j];
+      const key = mapper(value);
+      const entry = entries.get(key);
+
+      if (entry === undefined) {
+        entries.set(key, { value, arrayIndex: i });
+      } else if (entry.arrayIndex !== i) {
+        entry.arrayIndex = -1;
+      }
+    }
+  }
+
+  const result: T[] = [];
+
+  for (const entry of entries.values()) {
+    if (entry.arrayIndex !== -1) {
+      result.push(normalizeZero(entry.value));
+    }
+  }
+
+  return result;
 }
