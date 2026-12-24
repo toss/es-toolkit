@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { exec, ExecError } from './exec';
 
 describe('exec', () => {
@@ -62,6 +65,20 @@ describe('exec', () => {
     expect(result.stdout).toBe('0');
     expect(result.stderr).toBe('');
     expect(result.exitCode).toBe(0);
+  });
+
+  it.skipIf(process.platform === 'win32')('runs a relative command from the working directory', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'es-toolkit-exec-'));
+
+    try {
+      writeFileSync(join(cwd, 'script.sh'), '#!/bin/sh\necho local\n', { mode: 0o755 });
+
+      const result = await exec('./script.sh', [], { spawnOptions: { cwd } });
+
+      expect(result.stdout).toBe('local\n');
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   });
 
   it('rejects with ExecError when the command cannot be spawned', async () => {
