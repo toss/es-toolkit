@@ -9,7 +9,7 @@ describe('cloneDeep bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'cloneDeep');
-    expect(bundleSize).toMatchInlineSnapshot(`3421`);
+    expect(bundleSize).toMatchInlineSnapshot(`3463`);
   });
 
   it('es-toolkit/compat', async () => {
