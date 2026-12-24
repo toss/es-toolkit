@@ -24,7 +24,7 @@ interface ExecResult {
  * process result when execution finishes. By default, it throws an {@link ExecError} when the
  * process exits with a non-zero exit code.
  *
- * @param _command - The command to execute.
+ * @param command - The command to execute.
  * @param args - The arguments passed to the command.
  * @param options - The options object.
  * @param options.signal - An optional AbortSignal used to abort the process.
@@ -52,12 +52,12 @@ interface ExecResult {
  * console.log(result.exitCode);
  * // => 1 when there are changes
  */
-export async function exec(_command: string, args: string[] = [], options: ExecOptions = {}): Promise<ExecResult> {
+export async function exec(command: string, args: string[] = [], options: ExecOptions = {}): Promise<ExecResult> {
   const signal = parseAbortSignal(options);
 
   const resolver = Promise.withResolvers<void>();
 
-  const process = spawn(_command, args, {
+  const process = spawn(command, args, {
     windowsHide: true,
     ...options.spawnOptions,
     signal,
