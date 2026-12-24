@@ -172,6 +172,8 @@ export function assignInWith<R>(object: any, ...otherArgs: any[]): R;
  * console.log(result); // Output: { a: 1, b: 2, c: 3 }
  */
 export function assignInWith(object: any, ...sources: any[]): any {
+  object = Object(object);
+
   let getValueToAssign = sources[sources.length - 1];
 
   if (typeof getValueToAssign === 'function') {
@@ -199,7 +201,8 @@ function assignInWithImpl(
     const objValue = object[key];
     const srcValue = source[key];
 
-    const newValue = getValueToAssign?.(objValue, srcValue, key, object, source) ?? srcValue;
+    const customized = getValueToAssign?.(objValue, srcValue, key, object, source);
+    const newValue = customized === undefined ? srcValue : customized;
 
     if (!(key in object) || !eq(objValue, newValue)) {
       object[key] = newValue;

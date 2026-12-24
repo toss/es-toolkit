@@ -166,12 +166,12 @@ export function curry(func: (...args: any[]) => any): (...args: any[]) => any {
   };
 }
 
-function makeCurry<F extends (...args: any) => any>(origin: F, argsLength: number, args: any[]) {
+function makeCurry<F extends (...args: any) => any>(origin: F, argsLength: number, args: any[], thisArg?: unknown) {
   if (args.length === argsLength) {
-    return origin(...args);
+    return origin.apply(thisArg, args);
   } else {
-    const next = function (arg: Parameters<F>[0]) {
-      return makeCurry(origin, argsLength, [...args, arg]);
+    const next = function (this: unknown, arg: Parameters<F>[0]) {
+      return makeCurry(origin, argsLength, [...args, arg], this);
     };
 
     return next;

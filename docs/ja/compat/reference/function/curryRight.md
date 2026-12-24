@@ -20,24 +20,25 @@ const curriedFunction = curryRight(func, arity);
 
 関数を右からカリー化し、最後の引数から部分適用したい場合は `curryRight` を使用します。通常の `curry` とは異なり、最後の引数から先に処理します。
 
+カリー化した関数に後から渡した引数は、先に渡した引数の左側に付きます。一度に複数の引数を渡すと、それらの引数は渡した順番のまま入ります。そのため下の例では、`curriedSubtract(1)(2)(5)` は `subtract(5, 2, 1)` を、`curriedSubtract(1)(2, 5)` は `subtract(2, 5, 1)` を呼び出します。
+
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// 基本的な使用法
 function subtract(a, b, c) {
   return a - b - c;
 }
 
 const curriedSubtract = curryRight(subtract);
 
-// 右から(最後の引数から)カリー化
+// 最後の引数から埋めます
 console.log(curriedSubtract(1)(2)(5)); // 5 - 2 - 1 = 2
-console.log(curriedSubtract(1, 2)(5)); // 5 - 2 - 1 = 2
+console.log(curriedSubtract(1, 2)(5)); // 5 - 1 - 2 = 2
 console.log(curriedSubtract(1)(2, 5)); // 2 - 5 - 1 = -4
 console.log(curriedSubtract(1, 2, 5)); // 1 - 2 - 5 = -6
 ```
 
-`curry` と `curryRight` の違い:
+`curry` は最初の引数から、`curryRight` は最後の引数から埋めます。下の例では、2 つの関数は同じ `divide(12, 3, 2)` を呼び出しますが、引数を渡す順番が逆です。
 
 ```typescript
 import { curry, curryRight } from 'es-toolkit/compat';
@@ -46,189 +47,96 @@ function divide(a, b, c) {
   return a / b / c;
 }
 
-// 通常の curry(左から)
+// 最初の引数から埋めます
 const leftCurried = curry(divide);
-console.log(leftCurried(12)(3)(2)); // ((12 / 3) / 2) = 2
+console.log(leftCurried(12)(3)(2)); // 12 / 3 / 2 = 2
 
-// curryRight(右から)
+// 最後の引数から埋めます
 const rightCurried = curryRight(divide);
-console.log(rightCurried(2)(3)(12)); // ((12 / 3) / 2) = 2
-// 最後に渡した 12 が最初の引数(a)になる
+console.log(rightCurried(2)(3)(12)); // 12 / 3 / 2 = 2
 ```
 
-メインライブラリとの比較:
+メインライブラリの `curryRight` と比べると、この関数は一度に複数の引数を受け取れ、`curryRight.placeholder` にも対応しています。メインライブラリの `curryRight` は一度に引数を一つしか受け取らないため、`curriedMain(1, 2)` のように呼び出すと `2` は無視されます。
 
 ```typescript
 // compat バージョン(柔軟だが遅い)
 import { curryRight } from 'es-toolkit/compat';
 const curriedCompat = curryRight(subtract);
-curriedCompat(1, 2)(3); // サポート
-curriedCompat(1)(curryRight.placeholder, 3)(2); // プレースホルダーサポート
+curriedCompat(1, 2)(5); // 5 - 1 - 2 = 2
+curriedCompat(1)(curryRight.placeholder, 3)(2); // 2 - 3 - 1 = -2
 
-// メインライブラリバージョン(より高速だが一度に1つのみ)
+// メインライブラリバージョン(より高速、引数を一つずつしか受け取らない)
 import { curryRight } from 'es-toolkit';
 const curriedMain = curryRight(subtract);
-curriedMain(1)(2)(3); // サポート
-curriedMain(1, 2)(3); // サポートされていない
+curriedMain(1)(2)(5); // 5 - 2 - 1 = 2
+curriedMain(1, 2)(5); // 2 が無視されるので、結果ではなく関数を返します
 ```
 
-プレースホルダー機能の使用:
+`curryRight.placeholder` を渡すと、その位置を空けたまま、ほかの引数を先に決められます。空けた位置は、次の呼び出しで渡した引数で埋められます。下の例では、最初の引数である名前と 3 番目の引数である時刻を先に決め、真ん中にある行動は後から渡します。
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
 function formatMessage(name, action, time) {
-  return `${name}さんが${action}を${time}に行いました`;
+  return `${name}さんが${time}に${action}しました`;
 }
 
 const curriedFormat = curryRight(formatMessage);
 
-// プレースホルダーで特定の位置をスキップ
-const todayAction = curriedFormat('今日');
-const todayLoginAction = todayAction(curryRight.placeholder, 'ログイン');
+// 真ん中の位置を空けて、名前と時刻を決めます
+const formatMorningAction = curriedFormat('田中', curryRight.placeholder, '午前9時');
 
-console.log(todayLoginAction('田中'));
-// "田中さんがログインを今日に行いました"
-
-// 時間を先に固定
-const morningFormat = curriedFormat('朝9時');
-console.log(morningFormat('佐藤', 'コメント作成'));
-// "佐藤さんがコメント作成を朝9時に行いました"
+// 空けた位置を埋めます
+console.log(formatMorningAction('ログイン')); // '田中さんが午前9時にログインしました'
 ```
 
-配列処理での活用:
+`arity` で、いくつの引数が揃ったら元の関数を呼び出すかを決められます。省略すると `func.length` を使います。残余引数(`...words`)だけを持つ関数は `func.length` が `0` なので最初の呼び出しですぐに実行されますが、`arity` を `3` にすると引数が 3 つ揃うまで待ちます。
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// 配列の末尾から特定の数だけ取得
-function takeFromEnd(array, count, separator = ', ') {
-  return array.slice(-count).join(separator);
+function joinWords(...words) {
+  return words.join(' ');
 }
 
-const curriedTake = curryRight(takeFromEnd);
-
-// カンマ区切りの関数を作成
-const takeWithComma = curriedTake(', ');
-
-const fruits = ['りんご', 'バナナ', 'オレンジ', 'ぶどう', 'キウイ'];
-
-// 最後の3つを取得
-console.log(takeWithComma(fruits, 3)); // "オレンジ, ぶどう, キウイ"
-
-// 異なる区切り文字を使用
-const takeWithDash = curriedTake(' - ');
-console.log(takeWithDash(fruits, 2)); // "ぶどう - キウイ"
+// 引数が 3 つ揃うまで待ちます
+const curriedJoin = curryRight(joinWords, 3);
+console.log(curriedJoin('currying')('learn')('I')); // 'I learn currying'
 ```
 
-関数合成での活用:
+`curryRight.placeholder` が必要なければ、クロージャで直接カリー化しても構いません。下の 2 つの関数は同じ結果になりますが、クロージャの方が高速です。
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// ログ出力関数
-function logWithPrefix(message, level, timestamp) {
-  return `[${timestamp}] ${level}: ${message}`;
-}
-
-const curriedLog = curryRight(logWithPrefix);
-
-// 現在時刻で固定
-const currentTimeLog = curriedLog(new Date().toISOString());
-
-// レベル別のロガーを作成
-const errorLog = currentTimeLog('ERROR');
-const infoLog = currentTimeLog('INFO');
-const debugLog = currentTimeLog('DEBUG');
-
-// 使用
-console.log(errorLog('データベース接続失敗'));
-console.log(infoLog('サーバー起動'));
-console.log(debugLog('ユーザーリクエスト処理中'));
-```
-
-関数型プログラミングパイプライン:
-
-```typescript
-import { curryRight } from 'es-toolkit/compat';
-
-// データ変換関数
-const mapWith = curryRight((array, fn) => array.map(fn));
-const filterWith = curryRight((array, predicate) => array.filter(predicate));
-const reduceWith = curryRight((array, reducer, initial) => array.reduce(reducer, initial));
-
-const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-// 変換関数を定義
-const double = x => x * 2;
-const isEven = x => x % 2 === 0;
-const sum = (acc, val) => acc + val;
-
-// パイプラインを構成(右から優先)
-const processNumbers = nums => {
-  return reduceWith(filterWith(mapWith(nums, double), isEven), sum, 0);
-};
-
-console.log(processNumbers(numbers)); // すべての数を2倍にして偶数のみフィルタリングして合計
-```
-
-API リクエストビルダー:
-
-```typescript
-import { curryRight } from 'es-toolkit/compat';
-
-function makeRequest(url, method, headers, body) {
-  return fetch(url, { method, headers, body });
-}
-
-const curriedRequest = curryRight(makeRequest);
-
-// body から設定
-const withJsonBody = curriedRequest(JSON.stringify({ data: 'test' }));
-
-// headers を追加
-const withHeaders = withJsonBody({
-  'Content-Type': 'application/json',
-  Authorization: 'Bearer token123',
-});
-
-// POST メソッドを設定
-const postRequest = withHeaders('POST');
-
-// 最終的な使用
-postRequest('/api/data')
-  .then(response => response.json())
-  .then(data => console.log(data));
-```
-
-手動カリー化の代替:
-
-```typescript
-// curryRight を使用
+// curryRight でカリー化します
 const curriedSubtract = curryRight((a, b, c) => a - b - c);
 
-// 手動クロージャ(より高速、右から)
+// クロージャで直接、最後の引数から受け取ります
 const manualCurryRight = c => b => a => a - b - c;
 
-// 両方とも同じ結果
 console.log(curriedSubtract(1)(2)(5)); // 2
 console.log(manualCurryRight(1)(2)(5)); // 2
 ```
 
-引数数の指定:
+後ろの引数をあらかじめ決めておき、再利用できる関数を作るときに便利です。下の例では、ログ関数の時刻とレベルをあらかじめ決めて、メッセージだけを渡せばよい `errorLog` と `infoLog` を作ります。
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-function variableArgsFunction(a, b, c, ...rest) {
-  return { a, b, c, rest };
+function formatLog(message, level, timestamp) {
+  return `[${timestamp}] ${level}: ${message}`;
 }
 
-// 引数数を3に制限(rest は無視)
-const curriedFixed = curryRight(variableArgsFunction, 3);
+const curriedLog = curryRight(formatLog);
 
-// 右から c, b, a の順序で受け取る
-console.log(curriedFixed(3)(2)(1)); // { a: 1, b: 2, c: 3, rest: [] }
+// 時刻とレベルをあらかじめ決めておきます
+const todayLog = curriedLog('2025-01-01');
+const errorLog = todayLog('ERROR');
+const infoLog = todayLog('INFO');
+
+console.log(errorLog('データベース接続失敗')); // '[2025-01-01] ERROR: データベース接続失敗'
+console.log(infoLog('サーバー起動')); // '[2025-01-01] INFO: サーバー起動'
 ```
 
 #### パラメータ

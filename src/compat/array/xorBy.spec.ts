@@ -75,6 +75,11 @@ describe('xorBy', () => {
 
     expect(args).not.toEqual([1.2, 3.4]);
   });
+  it('should exclude values shared by arrays that are not next to each other', () => {
+    expect(xorBy([1.2, 2.3], [3.4], [1.5, 4.6], Math.floor)).toEqual([2.3, 3.4, 4.6]);
+    expect(xorBy([{ x: 1 }, { x: 2 }], [{ x: 3 }], [{ x: 1 }], 'x')).toEqual([{ x: 2 }, { x: 3 }]);
+  });
+
   it('should ignore the `iteratee` when given a single array like lodash', () => {
     expect(xorBy([2.1, 2.3], Math.floor)).toEqual([2.1, 2.3]);
     expect(xorBy([{ x: 1 }, { x: 1 }], 'x')).toEqual([{ x: 1 }, { x: 1 }]);

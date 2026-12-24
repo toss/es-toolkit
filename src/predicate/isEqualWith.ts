@@ -12,6 +12,7 @@ import {
   dataViewTag,
   dateTag,
   errorTag,
+  float16ArrayTag,
   float32ArrayTag,
   float64ArrayTag,
   functionTag,
@@ -247,6 +248,7 @@ function areObjectsEqual(
       case int16ArrayTag:
       case int32ArrayTag:
       case bigInt64ArrayTag:
+      case float16ArrayTag:
       case float32ArrayTag:
       case float64ArrayTag: {
         // Buffers are also treated as [object Uint8Array]s.
@@ -280,7 +282,7 @@ function areObjectsEqual(
           return false;
         }
 
-        return areObjectsEqual(new Uint8Array(a), new Uint8Array(b), stack, areValuesEqual);
+        return areObjectsEqual(new Uint8Array(a.buffer), new Uint8Array(b.buffer), stack, areValuesEqual);
       }
 
       case errorTag: {

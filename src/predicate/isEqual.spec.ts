@@ -112,4 +112,26 @@ describe('isEqual', () => {
 
     expect(isEqual(buffer3, buffer4)).toBe(false);
   });
+
+  it('should return true for data views with the same bytes', () => {
+    const view1 = new DataView(new Uint8Array([1, 2, 3]).buffer);
+    const view2 = new DataView(new Uint8Array([1, 2, 3]).buffer);
+
+    expect(isEqual(view1, view2)).toBe(true);
+  });
+
+  it('should return false for data views with different bytes', () => {
+    const view1 = new DataView(new Uint8Array([1, 2, 3]).buffer);
+    const view2 = new DataView(new Uint8Array([1, 2, 4]).buffer);
+
+    expect(isEqual(view1, view2)).toBe(false);
+  });
+
+  it('should return true for Float16Arrays with the same values', () => {
+    expect(isEqual(new Float16Array([1, 2, 3]), new Float16Array([1, 2, 3]))).toBe(true);
+  });
+
+  it('should return false for Float16Arrays with different values', () => {
+    expect(isEqual(new Float16Array([1, 2, 3]), new Float16Array([1, 2, 4]))).toBe(false);
+  });
 });

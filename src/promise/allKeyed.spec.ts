@@ -21,6 +21,15 @@ describe('allKeyed', () => {
     expect(result).toEqual({ a: 1, b: 'hello' });
   });
 
+  it('should resolve enumerable symbol keys and skip non-enumerable ones', async () => {
+    const visible = Symbol('visible');
+    const hidden = Symbol('hidden');
+    const tasks = { name: 'example', [visible]: Promise.resolve(42) };
+    Object.defineProperty(tasks, hidden, { value: Promise.resolve(7) });
+
+    expect(await allKeyed(tasks)).toEqual({ name: 'example', [visible]: 42 });
+  });
+
   it('should handle a mix of promises and plain values', async () => {
     const result = await allKeyed({
       a: Promise.resolve(1),

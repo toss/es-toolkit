@@ -6,7 +6,7 @@
 const chunked = chunk(arr, size);
 ```
 
-## インターフェース
+## 使用法
 
 ### `chunk(arr, size)`
 

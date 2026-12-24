@@ -17,20 +17,20 @@ group('throttle', () => {
   });
 });
 
-describe('throttle: repeated calls', () => {
+group('throttle: repeated calls', () => {
   const throttledToolkit = throttleToolkit(() => undefined, 1000);
   const throttledCompatToolkit = throttleCompatToolkit(() => undefined, 1000);
-  const throttledLodash = throttleLodash(() => undefined, 1000);
+  const throttledLodash = lodash.throttle(() => undefined, 1000);
 
   bench('es-toolkit/throttle', () => {
-    throttledToolkit();
+    do_not_optimize(throttledToolkit());
   });
 
   bench('es-toolkit/compat/throttle', () => {
-    throttledCompatToolkit();
+    do_not_optimize(throttledCompatToolkit());
   });
 
   bench('lodash/throttle', () => {
-    throttledLodash();
+    do_not_optimize(throttledLodash());
   });
 });

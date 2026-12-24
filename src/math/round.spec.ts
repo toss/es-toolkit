@@ -52,6 +52,43 @@ describe('round function', () => {
     expect(round(8.88888, 5)).toBe(8.88888);
   });
 
+  it('rounds decimals that are stored just below a half boundary', () => {
+    expect(round(1.005, 2)).toBe(1.01);
+    expect(round(5.015, 2)).toBe(5.02);
+    expect(round(1.555, 2)).toBe(1.56);
+    expect(round(1.45, 1)).toBe(1.5);
+    expect(round(0.285, 2)).toBe(0.29);
+  });
+
+  it('rounds negative decimals at a half boundary toward positive infinity', () => {
+    expect(round(-1.005, 2)).toBe(-1);
+    expect(round(-1.015, 2)).toBe(-1.01);
+    expect(round(-5.015, 2)).toBe(-5.01);
+  });
+
+  it('does not round up decimals just below a half boundary', () => {
+    expect(round(1.0049999999999997, 2)).toBe(1);
+    expect(round(1.0049, 2)).toBe(1);
+  });
+
+  it('returns numbers that have no fractional digits left to round as they are', () => {
+    expect(round(1e21, 2)).toBe(1e21);
+    expect(round(-1e21, 2)).toBe(-1e21);
+    expect(round(1.5, 400)).toBe(1.5);
+    expect(round(1e308, 10)).toBe(1e308);
+  });
+
+  it('returns non-finite numbers as they are', () => {
+    expect(round(NaN, 2)).toBe(NaN);
+    expect(round(Infinity, 2)).toBe(Infinity);
+    expect(round(-Infinity, 2)).toBe(-Infinity);
+  });
+
+  it('rounds with negative precision', () => {
+    expect(round(1234.5, -2)).toBe(1200);
+    expect(round(1250, -2)).toBe(1300);
+  });
+
   it('handles edge cases where precision is not integer', () => {
     const value = 1.2345;
     const precision = 3.1;

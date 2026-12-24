@@ -52,3 +52,16 @@ flatMap(arr, item => [[[item, item]]], 3);
 #### 返回值
 
 (`Array<FlatArray<U[], D>>`): 返回每个元素被转换并扁平化到指定深度的新数组。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const arr = [1, 2, 3];
+flatMap(arr, (item, index) => [item + index]);
+// Returns: [1, 3, 5]
+
+// 使用数组参数。
+flatMap(arr, (item, _index, array) => [item * array.length]);
+// Returns: [3, 6, 9]
+```

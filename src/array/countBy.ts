@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Count the occurrences of each item in an array
  * based on a transformation function.
@@ -41,7 +43,18 @@ export function countBy<T, K extends PropertyKey>(
     const item = arr[i];
     const key = mapper(item, i, arr);
 
-    result[key] = (result[key] ?? 0) + 1;
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
+    // For keys like `toString`, `result[key]` is an inherited method, not a count.
+    const count = result[key];
+
+    if (typeof count === 'number') {
+      result[key] = count + 1;
+    } else {
+      result[key] = 1;
+    }
   }
 
   return result;

@@ -4,7 +4,9 @@ import { unset } from './unset.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
 import { isDeepKey } from '../_internal/isDeepKey.ts';
 import type { Many } from '../_internal/Many.ts';
+import { toKey } from '../_internal/toKey.ts';
 import { flatten } from '../array/flatten.ts';
+import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { isPlainObject } from '../predicate/isPlainObject.ts';
 
 /**
@@ -83,6 +85,14 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
   }
 
   keysArr = flatten(keysArr);
+
+  for (let i = 0; i < keysArr.length; i++) {
+    const keys = keysArr[i];
+
+    if (typeof keys === 'object' && keys !== null && !Array.isArray(keys) && !isArrayLike(keys)) {
+      keysArr[i] = toKey(keys);
+    }
+  }
 
   const result = cloneInOmit(obj, keysArr);
 

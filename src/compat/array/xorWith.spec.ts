@@ -67,6 +67,12 @@ describe('xorWith', () => {
     expect(actual).toEqual([objects[1], others[0]]);
   });
 
+  it('should exclude values shared by arrays that are not next to each other', () => {
+    const comparator = (a: { x: number }, b: { x: number }) => a.x === b.x;
+
+    expect(xorWith([{ x: 1 }, { x: 2 }], [{ x: 3 }], [{ x: 1 }], comparator)).toEqual([{ x: 2 }, { x: 3 }]);
+  });
+
   it('should match `NaN` like lodash when no `comparator` is given', () => {
     expect(xorWith([NaN], [NaN])).toEqual([]);
     expect(xorWith([1, NaN], [2, NaN])).toEqual([1, 2]);

@@ -1,10 +1,8 @@
 import { differenceWith } from './differenceWith.ts';
-import { intersectionWith } from './intersectionWith.ts';
 import { last } from './last.ts';
-import { unionWith } from './unionWith.ts';
 import { uniq } from './uniq.ts';
+import { uniqWith } from './uniqWith.ts';
 import { xor } from './xor.ts';
-import { windowed } from '../../array/windowed.ts';
 import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
 
 /**
@@ -103,12 +101,16 @@ export function xorWith<T>(...values: Array<ArrayLike<T> | null | undefined | ((
     return uniq(arrays[0]);
   }
 
-  // eslint-disable-next-line
-  // @ts-ignore
-  const union = unionWith(...arrays, comparator);
-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionWith(arr1, arr2, comparator));
+  const result: T[] = [];
 
-  // eslint-disable-next-line
-  // @ts-ignore
-  return differenceWith(union, unionWith(...intersections, comparator), comparator);
+  for (let i = 0; i < arrays.length; i++) {
+    const others = arrays.filter((_, index) => index !== i) as [any];
+    const unique = differenceWith(arrays[i], ...others, comparator) as T[];
+
+    for (let j = 0; j < unique.length; j++) {
+      result.push(unique[j]);
+    }
+  }
+
+  return uniqWith(result, comparator);
 }

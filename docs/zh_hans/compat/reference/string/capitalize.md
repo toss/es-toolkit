@@ -41,7 +41,7 @@ capitalize(undefined); // ''
 
 #### 参数
 
-- `str` (`string`,可选): 要首字母大写的字符串。
+- `str` (`string`, 可选): 要首字母大写的字符串。
 
 #### 返回值
 

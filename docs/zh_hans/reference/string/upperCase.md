@@ -32,19 +32,16 @@ upperCase('HTTPSRequest');
 // 返回值: 'HTTPS REQUEST'
 ```
 
-将各种命名约定转换为统一的大写格式时很有用:
+当您想把混用多种表示法的名称列表统一成相同格式时很有用。下面的示例对以 snake_case、camelCase、kebab-case 书写的键应用 `upperCase`,将它们全部转换为以空格分隔的大写格式。
 
 ```typescript
-// 统一API响应中的各种键名
+import { upperCase } from 'es-toolkit/string';
+
+// 将表示法不同的键转换为相同格式
 const apiKeys = ['user_name', 'firstName', 'email-address', 'phoneNumber'];
 const upperCaseKeys = apiKeys.map(key => upperCase(key));
 console.log(upperCaseKeys);
 // ['USER NAME', 'FIRST NAME', 'EMAIL ADDRESS', 'PHONE NUMBER']
-
-// 显示文件名时使用
-const fileName = 'profile_image_thumbnail.jpg';
-const displayName = upperCase(fileName.replace('.jpg', ''));
-console.log(displayName); // 'PROFILE IMAGE THUMBNAIL'
 ```
 
 #### 参数

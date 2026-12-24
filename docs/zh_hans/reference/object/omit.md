@@ -27,9 +27,9 @@ const safe = omit(obj, ['b', 'nonexistent']);
 
 #### 参数
 
-- `obj` (`T extends Record<string, any>`):要排除键的对象。
-- `keys` (`readonly K[]`):要从对象中排除的键的数组。
+- `obj` (`T extends Record<string, any>`): 要排除键的对象。
+- `keys` (`readonly K[]`): 要从对象中排除的键的数组。
 
 #### 返回值
 
-(`Omit<T, K>`):排除了指定键的新对象。
+(`Omit<T, K>`): 排除了指定键的新对象。

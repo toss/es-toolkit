@@ -43,4 +43,24 @@ describe('countBy', () => {
       large: 3,
     });
   });
+
+  it('should count keys that are also property names of `Object.prototype`', () => {
+    const words = ['toString', 'constructor', 'toString', 'valueOf'];
+    const result = countBy(words, word => word);
+
+    expect(result).toEqual({
+      toString: 2,
+      constructor: 1,
+      valueOf: 1,
+    });
+  });
+
+  it('should skip unsafe keys like __proto__', () => {
+    const words = ['__proto__', 'apple', '__proto__'];
+    const result = countBy(words, word => word);
+
+    expect(result).toEqual({ apple: 1 });
+    expect(Object.hasOwn(result, '__proto__')).toBe(false);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  });
 });

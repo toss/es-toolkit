@@ -20,15 +20,17 @@ const timerId = delay(func, wait, ...args);
 
 当您想要将函数执行延迟特定时间时，请使用 `delay`。它对于动画定时、延迟用户反馈或调度异步操作很有用。
 
+向 `delay` 传入要执行的函数和要等待的毫秒数，它会在这段时间过后执行该函数。从第三个参数开始的参数会在执行函数时原样传给它。
+
 ```typescript
 import { delay } from 'es-toolkit/compat';
 
-// 基本用法
-const timerId = delay(() => {
+// 1 秒后执行函数
+delay(() => {
   console.log('1秒后执行');
 }, 1000);
 
-// 带参数使用
+// 2 秒后将 '张三' 和 30 作为参数传入并执行
 delay(
   (name, age) => {
     console.log(`你好，${age}岁的${name}！`);
@@ -37,120 +39,36 @@ delay(
   '张三',
   30
 );
-// 2秒后：打印 "你好，30岁的张三！"
+// 2 秒后输出 '你好，30岁的张三！'
 ```
 
-与 `setTimeout` 比较：
+`delay` 接收函数、等待时间和参数的顺序与 `setTimeout` 相同。因此只需改个名字就可以直接使用 `setTimeout`，也可以不传参数，而是用箭头函数包装调用。
 
 ```typescript
-// 使用 delay
 import { delay } from 'es-toolkit/compat';
 
+// 使用 delay
 const timerId1 = delay(myFunction, 1000, 'arg1', 'arg2');
 
-// 使用 setTimeout（更快，标准）
+// 直接使用 setTimeout
 const timerId2 = setTimeout(myFunction, 1000, 'arg1', 'arg2');
 
-// 或使用箭头函数
+// 用箭头函数包装后传给 setTimeout
 const timerId3 = setTimeout(() => myFunction('arg1', 'arg2'), 1000);
 ```
 
-动画序列：
+`delay` 返回的值与 `setTimeout` 的计时器 ID 相同。在函数执行之前把这个值传给 `clearTimeout`，就可以取消执行。
 
 ```typescript
 import { delay } from 'es-toolkit/compat';
 
-class AnimationSequence {
-  constructor(element) {
-    this.element = element;
-  }
+const timerId = delay(() => {
+  console.log('已自动保存');
+}, 5000);
 
-  fadeInSequence() {
-    // 立即开始
-    this.element.style.opacity = '0';
-    this.element.style.display = 'block';
-
-    // 100ms 后开始淡入
-    delay(() => {
-      this.element.style.transition = 'opacity 500ms ease-in';
-      this.element.style.opacity = '1';
-    }, 100);
-
-    // 1秒后缩放动画
-    delay(() => {
-      this.element.style.transform = 'scale(1.1)';
-    }, 1000);
-
-    // 1.5秒后恢复原始大小
-    delay(() => {
-      this.element.style.transform = 'scale(1)';
-    }, 1500);
-  }
-}
-```
-
-取消定时器：
-
-```typescript
-import { delay } from 'es-toolkit/compat';
-
-class TimerManager {
-  constructor() {
-    this.timers = new Map();
-  }
-
-  setDelayedTask(id, task, delayMs) {
-    // 如果存在现有定时器则取消
-    this.cancelTask(id);
-
-    const timerId = delay(task, delayMs);
-    this.timers.set(id, timerId);
-
-    return timerId;
-  }
-
-  cancelTask(id) {
-    const timerId = this.timers.get(id);
-    if (timerId) {
-      clearTimeout(timerId);
-      this.timers.delete(id);
-      return true;
-    }
-    return false;
-  }
-
-  cancelAllTasks() {
-    this.timers.forEach(timerId => clearTimeout(timerId));
-    this.timers.clear();
-  }
-}
-
-const timerManager = new TimerManager();
-
-// 调度任务
-timerManager.setDelayedTask(
-  'save',
-  () => {
-    console.log('自动保存');
-  },
-  5000
-);
-
-timerManager.setDelayedTask(
-  'cleanup',
-  () => {
-    console.log('清理完成');
-  },
-  10000
-);
-
-// 必要时取消特定任务
-// timerManager.cancelTask('save');
-
-// 页面卸载时清理所有定时器
-window.addEventListener('beforeunload', () => {
-  timerManager.cancelAllTasks();
-});
+// 在执行之前取消计时器
+clearTimeout(timerId);
+// 不会输出 '已自动保存'
 ```
 
 #### 参数

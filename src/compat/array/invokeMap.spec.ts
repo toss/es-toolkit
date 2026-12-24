@@ -163,4 +163,15 @@ describe('invokeMap', () => {
     const aEmptyDotC = invokeMap([objectWithEmptyPart], 'a..c');
     expect(aEmptyDotC[0]).toBe(objectWithEmptyPart.a['']);
   });
+
+  it('should call a method at a key that does not look like a deep path with the element as `this`', () => {
+    const object = {
+      a: { b: 1 },
+      'a]b'() {
+        return this;
+      },
+    };
+
+    expect(invokeMap([object], 'a]b')).toEqual([object]);
+  });
 });

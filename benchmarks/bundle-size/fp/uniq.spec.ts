@@ -5,7 +5,7 @@ describe('fp/uniq bundle size', () => {
   it('es-toolkit/fp', async () => {
     expect(
       await getBundleSizeFromScript('import { uniq } from "es-toolkit/fp"; console.log(uniq)')
-    ).toMatchInlineSnapshot(`255`);
+    ).toMatchInlineSnapshot(`299`);
   });
 
   it('lodash/fp/uniq', async () => {

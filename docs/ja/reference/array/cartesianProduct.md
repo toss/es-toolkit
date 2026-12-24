@@ -6,7 +6,7 @@
 const tuples = cartesianProduct(arr1, arr2);
 ```
 
-## インターフェース
+## 使用法
 
 ### `cartesianProduct(...arrs)`
 

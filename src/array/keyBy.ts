@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Maps each element of an array based on a provided key-generating function.
  *
@@ -40,6 +42,11 @@ export function keyBy<T, K extends PropertyKey>(
   for (let i = 0; i < arr.length; i++) {
     const item = arr[i];
     const key = getKeyFromItem(item, i, arr);
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     result[key] = item;
   }
 
