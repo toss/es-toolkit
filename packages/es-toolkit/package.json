@@ -6,13 +6,13 @@
   "bugs": "https://github.com/toss/es-toolkit/issues",
   "repository": {
     "type": "git",
-    "url": "https://github.com/toss/es-toolkit.git"
+    "url": "https://github.com/toss/es-toolkit.git",
+    "directory": "packages/es-toolkit"
   },
   "license": "MIT",
   "sideEffects": false,
   "jsdelivr": "./dist/browser.global.js",
   "unpkg": "./dist/browser.global.js",
-  "packageManager": "yarn@4.12.0",
   "exports": {
     ".": "./src/index.ts",
     "./array": "./src/array/index.ts",
@@ -83,27 +83,16 @@
     "server.js",
     "util.js"
   ],
-  "workspaces": [
-    "docs",
-    "benchmarks",
-    "tests/types",
-    "tests/browser-compat"
-  ],
   "scripts": {
     "bench": "yarn workspace benchmarks bench",
     "build": "tsdown && ./.scripts/postbuild.sh",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
     "gen:benchmark": "node ./.scripts/generate-benchmark.mjs",
     "gen:bundle-size": "node ./.scripts/generate-bundle-size.mjs",
     "lint": "oxlint && oxlint -c .oxlintrc.compat.json src/compat",
-    "lint:docs": "markdownlint-cli2 \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
-    "lint:docs:fix": "markdownlint-cli2 --fix \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
     "lint:fix": "oxlint --fix && oxlint -c .oxlintrc.compat.json --fix src/compat",
-    "packlint": "packlint sort -R",
-    "prepack": "yarn build",
+    "prepack": "yarn build && cp ../../README.md ../../LICENSE ../../CHANGELOG.md .",
     "test": "vitest --coverage",
-    "transform": "jscodeshift -t ./.scripts/tests/transform-lodash-test.ts $0 && oxfmt $0",
+    "transform": "jscodeshift -t ./.scripts/tests/transform-lodash-test.ts $0 && yarn run -T oxfmt $0",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -111,12 +100,10 @@
     "@changesets/changelog-github": "^0.5.0",
     "@changesets/cli": "^2.27.1",
     "@fixture-kit/core": "^1.1.0",
-    "@types/broken-link-checker": "0.7.3",
     "@types/jscodeshift": "^0.12.0",
     "@types/node": "^24.10.9",
     "@vitest/coverage-istanbul": "^4.1.10",
     "@vue/compiler-sfc": "^3.5.10",
-    "broken-link-checker": "0.7.8",
     "eslint-plugin-compat": "^7.0.2",
     "eslint-plugin-es-x": "^10.0.0",
     "eslint-plugin-perfectionist": "^5.13.0",
@@ -124,17 +111,13 @@
     "fast-check": "4.8.0",
     "happy-dom": "20.9.0",
     "jscodeshift": "^17.0.0",
-    "markdownlint-cli2": "^0.24.2",
-    "oxfmt": "^0.76.0",
     "oxlint": "^1.91.0",
     "oxlint-tsgolint": "^7.0.2005",
-    "packlint": "^0.2.4",
     "rolldown": "^1.2.15",
     "tsdown": "^0.23.1",
     "tslib": "^2.6.3",
     "tsx": "^4.19.0",
     "typescript": "^5.8.2",
-    "vercel": "^54.4.1",
     "vitest": "^4.1.10"
   },
   "publishConfig": {
@@ -515,11 +498,6 @@
       "./package.json": "./package.json"
     },
     "types": "./dist/index.d.ts"
-  },
-  "dependenciesMeta": {
-    "vitepress-plugin-sandpack@1.1.4": {
-      "unplugged": true
-    }
   },
   "react-native": "./dist/index.js"
 }

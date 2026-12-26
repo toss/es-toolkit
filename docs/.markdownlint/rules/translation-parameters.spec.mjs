@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dedent } from '../../../src/string/dedent.ts';
+import { dedent } from '../../../packages/es-toolkit/src/string/dedent.ts';
 import { createDocsFixture } from '../docs-fixture.mjs';
 
 describe('translation-parameters', () => {
