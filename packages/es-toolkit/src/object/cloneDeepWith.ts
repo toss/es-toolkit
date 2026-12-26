@@ -216,8 +216,12 @@ export function cloneDeepWithImpl<T>(
     result.message = valueToClone.message;
     result.name = valueToClone.name;
     result.stack = valueToClone.stack;
-    result.cause = valueToClone.cause;
     result.constructor = valueToClone.constructor;
+
+    // A cause passed to the Error constructor is non-enumerable, so copyProperties skips it.
+    if (Object.getOwnPropertyDescriptor(valueToClone, 'cause')?.enumerable === false) {
+      result.cause = cloneDeepWithImpl(valueToClone.cause, 'cause', objectToClone, stack, cloneValue);
+    }
 
     copyProperties(result, valueToClone, objectToClone, stack, cloneValue);
 
