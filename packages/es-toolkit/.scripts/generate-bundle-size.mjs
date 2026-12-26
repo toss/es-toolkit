@@ -10,7 +10,7 @@ const require = createRequire(path.join(ROOT, 'benchmarks', 'package.json'));
 const esbuild = require('esbuild');
 
 const funcNames = ['sample', 'difference', 'sum', 'debounce', 'throttle', 'pick', 'zip'];
-const OUT_JSON = path.join(ROOT, 'docs', 'data', 'bundle-size.json');
+const OUT_JSON = path.join(ROOT, '..', '..', 'docs', 'data', 'bundle-size.json');
 
 async function getSize(pkg, funcName) {
   const script = `import { ${funcName} } from "${pkg}"; console.log(${funcName})`;

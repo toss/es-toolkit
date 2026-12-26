@@ -299,4 +299,57 @@ describe('debounce', () => {
 
     expect(calledAt).toEqual([0, 130, 300, 370]);
   });
+
+  it('should keep a call made while the function is running', async () => {
+    const debounceMs = 50;
+    const func = vi.fn((value: number) => {
+      if (value < 3) {
+        debouncedFunc(value + 1);
+      }
+    });
+    const debouncedFunc = debounce(func, debounceMs);
+
+    debouncedFunc(1);
+    await delay(debounceMs * 6);
+
+    expect(func).toHaveBeenCalledTimes(3);
+    expect(func.mock.calls).toEqual([[1], [2], [3]]);
+  });
+
+  it('should keep a call made while the function is running on the leading edge', async () => {
+    const debounceMs = 50;
+    const func = vi.fn((value: number) => {
+      if (value < 3) {
+        debouncedFunc(value + 1);
+      }
+    });
+    const debouncedFunc = debounce(func, debounceMs, { edges: ['leading', 'trailing'] });
+
+    debouncedFunc(1);
+    expect(func).toHaveBeenCalledTimes(1);
+
+    await delay(debounceMs * 4);
+
+    expect(func).toHaveBeenCalledTimes(3);
+    expect(func.mock.calls).toEqual([[1], [2], [3]]);
+  });
+
+  it('should keep a call made while `flush` is running the function', async () => {
+    const debounceMs = 50;
+    const func = vi.fn((value: number) => {
+      if (value < 2) {
+        debouncedFunc(value + 1);
+      }
+    });
+    const debouncedFunc = debounce(func, debounceMs);
+
+    debouncedFunc(1);
+    debouncedFunc.flush();
+    expect(func).toHaveBeenCalledTimes(1);
+
+    await delay(debounceMs * 4);
+
+    expect(func).toHaveBeenCalledTimes(2);
+    expect(func.mock.calls).toEqual([[1], [2]]);
+  });
 });
