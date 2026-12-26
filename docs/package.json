@@ -4,15 +4,22 @@
   "scripts": {
     "docs:build": "vitepress build",
     "docs:dev": "vitepress dev",
-    "docs:preview": "vitepress preview"
+    "docs:preview": "vitepress preview",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "test": "vitest run"
   },
   "devDependencies": {
     "chart.js": "^4.5.1",
     "fast-glob": "^3.3.2",
     "markdown-it-container": "^4.0.0",
+    "markdownlint-cli2": "^0.24.2",
+    "oxlint": "^1.91.0",
+    "oxlint-tsgolint": "^7.0.2005",
     "vitepress": "^1.6.4",
     "vitepress-plugin-llms": "^1.10.0",
     "vitepress-plugin-sandpack": "^1.1.4",
+    "vitest": "^4.1.10",
     "vue": "^3.5.13",
     "vue-chartjs": "^5.3.3"
   }

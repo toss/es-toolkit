@@ -1,0 +1,503 @@
+{
+  "name": "es-toolkit",
+  "version": "1.54.0",
+  "description": "A state-of-the-art, high-performance JavaScript utility library with a small bundle size and strong type annotations.",
+  "homepage": "https://es-toolkit.dev",
+  "bugs": "https://github.com/toss/es-toolkit/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/toss/es-toolkit.git",
+    "directory": "packages/es-toolkit"
+  },
+  "license": "MIT",
+  "sideEffects": false,
+  "jsdelivr": "./dist/browser.global.js",
+  "unpkg": "./dist/browser.global.js",
+  "exports": {
+    ".": "./src/index.ts",
+    "./array": "./src/array/index.ts",
+    "./array/*": "./src/array/*.ts",
+    "./bigint": "./src/bigint/index.ts",
+    "./bigint/*": "./src/bigint/*.ts",
+    "./compat": "./src/compat/index.ts",
+    "./error": "./src/error/index.ts",
+    "./error/*": "./src/error/*.ts",
+    "./fp": "./src/fp/index.ts",
+    "./fp/iterator": "./src/fp/iterator/index.ts",
+    "./function": "./src/function/index.ts",
+    "./function/*": "./src/function/*.ts",
+    "./iterator": "./src/iterator/index.ts",
+    "./iterator/*": "./src/iterator/*.ts",
+    "./iterator/_internal/*": null,
+    "./map": "./src/map/index.ts",
+    "./map/*": "./src/map/*.ts",
+    "./math": "./src/math/index.ts",
+    "./math/*": "./src/math/*.ts",
+    "./object": "./src/object/index.ts",
+    "./object/*": "./src/object/*.ts",
+    "./predicate": "./src/predicate/index.ts",
+    "./predicate/*": "./src/predicate/*.ts",
+    "./promise": "./src/promise/index.ts",
+    "./promise/*": "./src/promise/*.ts",
+    "./query-string": "./src/query-string/index.ts",
+    "./set": "./src/set/index.ts",
+    "./set/*": "./src/set/*.ts",
+    "./string": "./src/string/index.ts",
+    "./string/*": "./src/string/*.ts",
+    "./server": "./src/server/index.ts",
+    "./types": "./src/types/index.ts",
+    "./types/*": "./src/types/*.ts",
+    "./util": "./src/util/index.ts",
+    "./util/*": "./src/util/*.ts",
+    "./util/hash/*": null,
+    "./util/hash": {
+      "node": "./src/util/hash/node.ts",
+      "default": "./src/util/hash/browser.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "NOTICE",
+    "dist",
+    "compat",
+    "*.d.ts",
+    "array.js",
+    "bigint.js",
+    "compat.js",
+    "error.js",
+    "fp.js",
+    "fp/iterator.js",
+    "fp/iterator.d.ts",
+    "util/hash.js",
+    "util/hash.d.ts",
+    "function.js",
+    "iterator.js",
+    "map.js",
+    "math.js",
+    "object.js",
+    "predicate.js",
+    "promise.js",
+    "query-string.js",
+    "set.js",
+    "string.js",
+    "server.js",
+    "util.js"
+  ],
+  "scripts": {
+    "bench": "yarn workspace benchmarks bench",
+    "build": "tsdown && ./.scripts/postbuild.sh",
+    "gen:benchmark": "node ./.scripts/generate-benchmark.mjs",
+    "gen:bundle-size": "node ./.scripts/generate-bundle-size.mjs",
+    "lint": "oxlint && oxlint -c .oxlintrc.compat.json src/compat",
+    "lint:fix": "oxlint --fix && oxlint -c .oxlintrc.compat.json --fix src/compat",
+    "prepack": "yarn build && cp ../../README.md ../../LICENSE ../../CHANGELOG.md .",
+    "test": "vitest --coverage",
+    "transform": "jscodeshift -t ./.scripts/tests/transform-lodash-test.ts $0 && yarn run -T oxfmt $0",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.15.3",
+    "@changesets/changelog-github": "^0.5.0",
+    "@changesets/cli": "^2.27.1",
+    "@fixture-kit/core": "^1.1.0",
+    "@types/jscodeshift": "^0.12.0",
+    "@types/node": "^24.10.9",
+    "@vitest/coverage-istanbul": "^4.1.10",
+    "@vue/compiler-sfc": "^3.5.10",
+    "eslint-plugin-compat": "^7.0.2",
+    "eslint-plugin-es-x": "^10.0.0",
+    "eslint-plugin-perfectionist": "^5.13.0",
+    "execa": "^9.3.0",
+    "fast-check": "4.8.0",
+    "happy-dom": "20.9.0",
+    "jscodeshift": "^17.0.0",
+    "oxlint": "^1.91.0",
+    "oxlint-tsgolint": "^7.0.2005",
+    "rolldown": "^1.2.15",
+    "tsdown": "^0.23.1",
+    "tslib": "^2.6.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.10"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "module": "./dist/index.mjs",
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.mts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.js"
+        }
+      },
+      "./array": {
+        "import": {
+          "types": "./dist/array/index.d.mts",
+          "default": "./dist/array/index.mjs"
+        },
+        "require": {
+          "types": "./dist/array/index.d.ts",
+          "default": "./dist/array/index.js"
+        }
+      },
+      "./array/*": {
+        "import": {
+          "types": "./dist/array/*.d.mts",
+          "default": "./dist/array/*.mjs"
+        },
+        "require": {
+          "types": "./dist/array/*.d.ts",
+          "default": "./dist/array/*.js"
+        }
+      },
+      "./bigint": {
+        "import": {
+          "types": "./dist/bigint/index.d.mts",
+          "default": "./dist/bigint/index.mjs"
+        },
+        "require": {
+          "types": "./dist/bigint/index.d.ts",
+          "default": "./dist/bigint/index.js"
+        }
+      },
+      "./bigint/*": {
+        "import": {
+          "types": "./dist/bigint/*.d.mts",
+          "default": "./dist/bigint/*.mjs"
+        },
+        "require": {
+          "types": "./dist/bigint/*.d.ts",
+          "default": "./dist/bigint/*.js"
+        }
+      },
+      "./compat": {
+        "import": {
+          "types": "./dist/compat/index.d.mts",
+          "default": "./dist/compat/index.mjs"
+        },
+        "require": {
+          "types": "./dist/compat/index.d.ts",
+          "default": "./dist/compat/index.js"
+        }
+      },
+      "./compat/*": {
+        "import": {
+          "types": "./compat/*.d.mts",
+          "default": "./compat/*.mjs"
+        },
+        "require": {
+          "types": "./compat/*.d.ts",
+          "default": "./compat/*.js"
+        }
+      },
+      "./server": {
+        "import": {
+          "types": "./dist/server/index.d.mts",
+          "default": "./dist/server/index.mjs"
+        },
+        "require": {
+          "types": "./dist/server/index.d.ts",
+          "default": "./dist/server/index.js"
+        }
+      },
+      "./error": {
+        "import": {
+          "types": "./dist/error/index.d.mts",
+          "default": "./dist/error/index.mjs"
+        },
+        "require": {
+          "types": "./dist/error/index.d.ts",
+          "default": "./dist/error/index.js"
+        }
+      },
+      "./error/*": {
+        "import": {
+          "types": "./dist/error/*.d.mts",
+          "default": "./dist/error/*.mjs"
+        },
+        "require": {
+          "types": "./dist/error/*.d.ts",
+          "default": "./dist/error/*.js"
+        }
+      },
+      "./fp": {
+        "import": {
+          "types": "./dist/fp/index.d.mts",
+          "default": "./dist/fp/index.mjs"
+        },
+        "require": {
+          "types": "./dist/fp/index.d.ts",
+          "default": "./dist/fp/index.js"
+        }
+      },
+      "./fp/iterator": {
+        "import": {
+          "types": "./dist/fp/iterator/index.d.mts",
+          "default": "./dist/fp/iterator/index.mjs"
+        },
+        "require": {
+          "types": "./dist/fp/iterator/index.d.ts",
+          "default": "./dist/fp/iterator/index.js"
+        }
+      },
+      "./function": {
+        "import": {
+          "types": "./dist/function/index.d.mts",
+          "default": "./dist/function/index.mjs"
+        },
+        "require": {
+          "types": "./dist/function/index.d.ts",
+          "default": "./dist/function/index.js"
+        }
+      },
+      "./function/*": {
+        "import": {
+          "types": "./dist/function/*.d.mts",
+          "default": "./dist/function/*.mjs"
+        },
+        "require": {
+          "types": "./dist/function/*.d.ts",
+          "default": "./dist/function/*.js"
+        }
+      },
+      "./iterator": {
+        "import": {
+          "types": "./dist/iterator/index.d.mts",
+          "default": "./dist/iterator/index.mjs"
+        },
+        "require": {
+          "types": "./dist/iterator/index.d.ts",
+          "default": "./dist/iterator/index.js"
+        }
+      },
+      "./iterator/*": {
+        "import": {
+          "types": "./dist/iterator/*.d.mts",
+          "default": "./dist/iterator/*.mjs"
+        },
+        "require": {
+          "types": "./dist/iterator/*.d.ts",
+          "default": "./dist/iterator/*.js"
+        }
+      },
+      "./iterator/_internal/*": null,
+      "./map": {
+        "import": {
+          "types": "./dist/map/index.d.mts",
+          "default": "./dist/map/index.mjs"
+        },
+        "require": {
+          "types": "./dist/map/index.d.ts",
+          "default": "./dist/map/index.js"
+        }
+      },
+      "./map/*": {
+        "import": {
+          "types": "./dist/map/*.d.mts",
+          "default": "./dist/map/*.mjs"
+        },
+        "require": {
+          "types": "./dist/map/*.d.ts",
+          "default": "./dist/map/*.js"
+        }
+      },
+      "./math": {
+        "import": {
+          "types": "./dist/math/index.d.mts",
+          "default": "./dist/math/index.mjs"
+        },
+        "require": {
+          "types": "./dist/math/index.d.ts",
+          "default": "./dist/math/index.js"
+        }
+      },
+      "./math/*": {
+        "import": {
+          "types": "./dist/math/*.d.mts",
+          "default": "./dist/math/*.mjs"
+        },
+        "require": {
+          "types": "./dist/math/*.d.ts",
+          "default": "./dist/math/*.js"
+        }
+      },
+      "./object": {
+        "import": {
+          "types": "./dist/object/index.d.mts",
+          "default": "./dist/object/index.mjs"
+        },
+        "require": {
+          "types": "./dist/object/index.d.ts",
+          "default": "./dist/object/index.js"
+        }
+      },
+      "./object/*": {
+        "import": {
+          "types": "./dist/object/*.d.mts",
+          "default": "./dist/object/*.mjs"
+        },
+        "require": {
+          "types": "./dist/object/*.d.ts",
+          "default": "./dist/object/*.js"
+        }
+      },
+      "./predicate": {
+        "import": {
+          "types": "./dist/predicate/index.d.mts",
+          "default": "./dist/predicate/index.mjs"
+        },
+        "require": {
+          "types": "./dist/predicate/index.d.ts",
+          "default": "./dist/predicate/index.js"
+        }
+      },
+      "./predicate/*": {
+        "import": {
+          "types": "./dist/predicate/*.d.mts",
+          "default": "./dist/predicate/*.mjs"
+        },
+        "require": {
+          "types": "./dist/predicate/*.d.ts",
+          "default": "./dist/predicate/*.js"
+        }
+      },
+      "./promise": {
+        "import": {
+          "types": "./dist/promise/index.d.mts",
+          "default": "./dist/promise/index.mjs"
+        },
+        "require": {
+          "types": "./dist/promise/index.d.ts",
+          "default": "./dist/promise/index.js"
+        }
+      },
+      "./promise/*": {
+        "import": {
+          "types": "./dist/promise/*.d.mts",
+          "default": "./dist/promise/*.mjs"
+        },
+        "require": {
+          "types": "./dist/promise/*.d.ts",
+          "default": "./dist/promise/*.js"
+        }
+      },
+      "./query-string": {
+        "import": {
+          "types": "./dist/query-string/index.d.mts",
+          "default": "./dist/query-string/index.mjs"
+        },
+        "require": {
+          "types": "./dist/query-string/index.d.ts",
+          "default": "./dist/query-string/index.js"
+        }
+      },
+      "./set": {
+        "import": {
+          "types": "./dist/set/index.d.mts",
+          "default": "./dist/set/index.mjs"
+        },
+        "require": {
+          "types": "./dist/set/index.d.ts",
+          "default": "./dist/set/index.js"
+        }
+      },
+      "./set/*": {
+        "import": {
+          "types": "./dist/set/*.d.mts",
+          "default": "./dist/set/*.mjs"
+        },
+        "require": {
+          "types": "./dist/set/*.d.ts",
+          "default": "./dist/set/*.js"
+        }
+      },
+      "./string": {
+        "import": {
+          "types": "./dist/string/index.d.mts",
+          "default": "./dist/string/index.mjs"
+        },
+        "require": {
+          "types": "./dist/string/index.d.ts",
+          "default": "./dist/string/index.js"
+        }
+      },
+      "./string/*": {
+        "import": {
+          "types": "./dist/string/*.d.mts",
+          "default": "./dist/string/*.mjs"
+        },
+        "require": {
+          "types": "./dist/string/*.d.ts",
+          "default": "./dist/string/*.js"
+        }
+      },
+      "./types": {
+        "import": {
+          "types": "./dist/types/index.d.mts"
+        },
+        "require": {
+          "types": "./dist/types/index.d.ts"
+        }
+      },
+      "./types/*": {
+        "import": {
+          "types": "./dist/types/*.d.mts"
+        },
+        "require": {
+          "types": "./dist/types/*.d.ts"
+        }
+      },
+      "./util": {
+        "import": {
+          "types": "./dist/util/index.d.mts",
+          "default": "./dist/util/index.mjs"
+        },
+        "require": {
+          "types": "./dist/util/index.d.ts",
+          "default": "./dist/util/index.js"
+        }
+      },
+      "./util/*": {
+        "import": {
+          "types": "./dist/util/*.d.mts",
+          "default": "./dist/util/*.mjs"
+        },
+        "require": {
+          "types": "./dist/util/*.d.ts",
+          "default": "./dist/util/*.js"
+        }
+      },
+      "./util/hash/*": null,
+      "./util/hash": {
+        "node": {
+          "import": {
+            "types": "./dist/util/hash/node.d.mts",
+            "default": "./dist/util/hash/node.mjs"
+          },
+          "require": {
+            "types": "./dist/util/hash/node.d.ts",
+            "default": "./dist/util/hash/node.js"
+          }
+        },
+        "default": {
+          "import": {
+            "types": "./dist/util/hash/browser.d.mts",
+            "default": "./dist/util/hash/browser.mjs"
+          },
+          "require": {
+            "types": "./dist/util/hash/browser.d.ts",
+            "default": "./dist/util/hash/browser.js"
+          }
+        }
+      },
+      "./package.json": "./package.json"
+    },
+    "types": "./dist/index.d.ts"
+  },
+  "react-native": "./dist/index.js"
+}

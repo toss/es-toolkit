@@ -60,7 +60,7 @@ Stable setup facts:
 
 ### 4. Use repository documentation only when it exists
 
-If the current project is the es-toolkit source repository, local files under `docs/` and `src/` are authoritative and can be searched. Otherwise, use the installed package metadata and declarations. Never expect a `docs` directory next to this skill.
+If the current project is the es-toolkit source repository, local files under `docs/` and `packages/es-toolkit/src/` are authoritative and can be searched. Otherwise, use the installed package metadata and declarations. Never expect a `docs` directory next to this skill.
 
 ### 5. Always include doc links
 

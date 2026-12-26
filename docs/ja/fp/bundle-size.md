@@ -26,4 +26,4 @@ import { filter } from 'remeda';
 console.log(filter);
 ```
 
-正確な測定スクリプトは `benchmarks/bundle-size/fp/` を参照してください。
+正確な測定スクリプトは `packages/es-toolkit/benchmarks/bundle-size/fp/` を参照してください。
