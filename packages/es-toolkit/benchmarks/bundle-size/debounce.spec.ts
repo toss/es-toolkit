@@ -9,7 +9,7 @@ describe('debounce bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'debounce');
-    expect(bundleSize).toMatchInlineSnapshot(`531`);
+    expect(bundleSize).toMatchInlineSnapshot(`544`);
   });
 
   it('es-toolkit/compat', async () => {

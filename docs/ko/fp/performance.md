@@ -18,4 +18,4 @@
 yarn bench fp/pipe
 ```
 
-정확한 벤치마크 코드는 `benchmarks/performance/fp/pipe.bench.ts`에서 확인할 수 있어요.
+정확한 벤치마크 코드는 `packages/es-toolkit/benchmarks/performance/fp/pipe.bench.ts`에서 확인할 수 있어요.

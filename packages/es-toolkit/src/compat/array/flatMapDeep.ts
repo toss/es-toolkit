@@ -92,7 +92,7 @@ export function flatMapDeep(collection: object | null | undefined, iteratee: str
  *   { user: 'fred', active: [false] }
  * ];
  * flatMapDeep(users, { active: [false] });
- * // => [false]
+ * // => [true, true]
  */
 export function flatMapDeep(collection: object | null | undefined, iteratee: object): boolean[];
 

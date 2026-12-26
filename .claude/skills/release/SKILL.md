@@ -34,7 +34,7 @@ Stop and inform the user if any check fails.
 
 ### 2. Determine new version
 
-Read the current version from `package.json`.
+Read the current version from `packages/es-toolkit/package.json`.
 
 - `patch`: bump patch (e.g. 1.44.0 → 1.44.1)
 - `minor`: bump minor (e.g. 1.44.0 → 1.45.0)
@@ -109,20 +109,20 @@ Show the user:
 
 - Version change: `v{OLD}` → `v{NEW}`
 - Full changelog entry
-- Files to modify: `package.json`, `jsr.json`, `CHANGELOG.md`
+- Files to modify: `packages/es-toolkit/package.json`, `packages/es-toolkit/jsr.json`, `CHANGELOG.md`
 
 Use AskUserQuestion to get approval before proceeding.
 
 ### 7. Apply changes
 
-1. **package.json**: `"version": "{OLD}"` → `"version": "{NEW}"`
-2. **jsr.json**: `"version": "{OLD}"` → `"version": "{NEW}"`
+1. **packages/es-toolkit/package.json**: `"version": "{OLD}"` → `"version": "{NEW}"`
+2. **packages/es-toolkit/jsr.json**: `"version": "{OLD}"` → `"version": "{NEW}"`
 3. **CHANGELOG.md**: Insert new entry after `# es-toolkit Changelog\n`
 
 ### 8. Commit and tag
 
 ```bash
-git add package.json jsr.json CHANGELOG.md
+git add packages/es-toolkit/package.json packages/es-toolkit/jsr.json CHANGELOG.md
 git commit -m "v{NEW_VERSION}"
 git tag "v{NEW_VERSION}"
 ```

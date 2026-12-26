@@ -23,7 +23,7 @@ console.log(total); // 15
 // 소수점 숫자들의 합계
 const prices = [19.99, 25.5, 3.75];
 const totalPrice = sum(prices);
-console.log(totalPrice); // 49.24
+console.log(totalPrice); // 49.239999999999995
 
 // 음수와 양수 섞인 합계
 const values = [-10, 5, -3, 8];
