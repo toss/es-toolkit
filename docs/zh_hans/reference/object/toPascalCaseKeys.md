@@ -57,8 +57,8 @@ const nestedResult = toPascalCaseKeys(nested);
 //   }
 // }
 
-// PascalCase 和 uppercase keys 的键也会被转换
-const raw = { UserId: 1, FIRST_NAME: 'JinHo', LAST: 'Yeom' };
+// camelCase 和 uppercase keys 的键也会被转换
+const raw = { userId: 1, FIRST_NAME: 'JinHo', LAST: 'Yeom' };
 const converted = toPascalCaseKeys(raw);
 // converted 是 { UserId: 1, FirstName: 'JinHo', Last: 'Yeom' }
 ```

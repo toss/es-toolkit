@@ -22,6 +22,8 @@ AI가 대신 써준 코드까지 포함해서, 본인 이름으로 보낸 모든
 2. Corepack을 활성화하세요: `corepack enable`
 3. 의존성을 설치하세요: `yarn install`
 
+이 저장소는 모노리포예요. `es-toolkit`의 소스, 테스트, 벤치마크는 [`packages/es-toolkit`](../packages/es-toolkit)에, 문서는 [`docs`](../docs)에 있어요. `yarn vitest run`과 `yarn tsc --noEmit`은 `packages/es-toolkit`에서 실행하세요.
+
 ## 1. 설계 원칙
 
 es-toolkit 프로젝트는 성능, 구현의 단순함, 그리고 꼼꼼한 문서화가 중요해요. 다양한 기능과 옵션을 지원하기보다, 성능이 뛰어나고 안정적으로 작동하는 핵심 유틸리티들만 제공하려고 해요.
@@ -55,7 +57,7 @@ TC39 제안에 포함된 함수의 경우, Stage 3에 도달하면 구현하지 
 
 es-toolkit에서 제공하는 모든 함수는 다른 유틸리티 라이브러리보다 성능이 더 좋거나 최소한 비슷한 수준이어야 해요.
 
-함수가 수정될 때마다 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)으로 성능을 측정해 주세요. 벤치마크 코드는 [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/benchmarks)에 모여 있으니, 참고해 주세요.
+함수가 수정될 때마다 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)으로 성능을 측정해 주세요. 벤치마크 코드는 [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks)에 모여 있으니, 참고해 주세요.
 
 새로운 함수가 추가될 때는 벤치마크 코드도 함께 추가해 주세요. Pull Request를 열 때 무엇을 첨부해야 하는지는 [4.1 어떤 기여를 받나요](#41-어떤-기여를-받나요)를 참고해 주세요.
 
@@ -65,7 +67,10 @@ es-toolkit에서 제공하는 모든 함수는 다른 유틸리티 라이브러�
 
 모든 요구사항이나 엣지 케이스를 만족하기 위한 복잡한 옵션을 제공하기보다, 85%에 해당하는 일반적인 사용 사례를 위한 가장 간단한 인터페이스와 구현을 제공하려고 해요.
 
-같은 기능을 구현하기 위해서 여러 가지 코딩 스타일이 있어요. 성능 차이가 10% 미만이라면 다음 코딩 스타일 가이드라인을 따라 주세요.
+같은 기능을 구현하기 위해서 여러 가지 코딩 스타일이 있어요. 그중 무엇을 고를지는 다음 기준으로 정해요.
+
+- 성능 차이가 10% 미만이라면 아래 코딩 스타일 가이드라인을 항상 우선해요.
+- 성능 차이가 10% 이상이어도 빠르다는 이유만으로 받지는 않아요. 성능 향상과 구현이 얼마나 현대적이고 읽기 쉬운지를 함께 보고 종합적으로 판단해요.
 
 <details>
 <summary>
@@ -99,6 +104,33 @@ export function keyBy<T, K extends PropertyKey>(arr: readonly T[], getKeyFromIte
 `Array.isArray()`, `typeof value === 'string'`, `Number.isNaN()`과 같은 내장 JavaScript 함수, 메서드, 연산자를 사용하세요. `es-toolkit/compat`이나 다른 라이브러리의 `isArray()`, `isString()`, `isNaN()`과 같은 커스텀 함수는 사용하지 마세요.
 
 이렇게 하면 코드를 더 간결하게 유지하고, 불필요한 함수 호출을 제거하며, 함수 간의 결합도를 줄일 수 있어요.
+
+</details>
+
+<details>
+<summary>
+3. 반복 사이에 가변 상태를 재사용하지 마세요.
+</summary>
+
+값을 한 번 만들어 두고 반복문 안에서 덮어쓰지 말고, 쓰는 곳에서 새로 만드세요. 코드를 읽는 사람이 변수가 시간에 따라 어떻게 바뀌는지 따라가지 않아도 되도록 하기 위해서예요.
+
+```typescript
+// 피해야 할 코드
+const args = Array(arrs.length + 1);
+for (let i = 0; i < maxIndex; i++) {
+  for (let j = 0; j < arrs.length; j++) {
+    args[j] = arrs[j][i];
+  }
+  args[arrs.length] = i;
+  result[i] = combine(...args);
+}
+
+// 권장하는 코드
+for (let i = 0; i < maxIndex; i++) {
+  const elements = arrs.map(arr => arr[i]);
+  result[i] = combine(...elements, i);
+}
+```
 
 </details>
 
@@ -164,6 +196,12 @@ Pull Request의 제목은 다음 형식을 따라 주세요.
 
 `CHANGELOG.md`는 메인테이너가 릴리스할 때마다 수정해요. Pull Request에서는 수정하지 말아 주세요.
 
+`es-toolkit`이 `packages/es-toolkit`으로 옮겨지기 전에 만든 브랜치라면 다음 명령어로 업데이트해 주세요. 새로 추가한 파일도 옮겨진 폴더로 함께 이동해요.
+
+```bash
+git -c merge.directoryRenames=true merge main
+```
+
 ### 4.1 어떤 기여를 받나요
 
 머지된 코드는 라이브러리가 있는 동안 계속 관리해야 하고, 리뷰를 기다리는 Pull Request도 이미 많이 쌓여 있어요. 그래서 어떤 변경을 받을지 좁게 정해 두었어요. 작업을 다 끝낸 다음에 알게 되는 것보다 미리 알려드리는 게 낫다고 생각해요.
@@ -186,7 +224,9 @@ Pull Request의 제목은 다음 형식을 따라 주세요.
 
 코드만 읽어서는 실제로 빨라진 건지, 빨라 보이기만 하는 건지 알 수 없기 때문이에요. 요즘 JavaScript 엔진은 예측하기 어려운 방식으로 최적화를 해서, 더 간결해 보이는 코드가 오히려 같거나 더 느리게 측정되는 일이 흔해요. 숫자 없이 빨라졌다고만 하면 확인할 방법이 없어서 닫게 돼요.
 
-벤치마크는 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)을 쓰고, [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/benchmarks)에 모여 있어요.
+벤치마크 결과는 꼭 필요하지만, 그것만으로 충분하지는 않아요. [1.3 구현의 단순함](#13-구현의-단순함)에서 설명한 것처럼, 성능 향상과 구현이 얼마나 현대적이고 읽기 쉬운지를 함께 따져 봐요.
+
+벤치마크는 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)을 쓰고, [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks)에 모여 있어요.
 
 #### Lodash와 다른 동작 고치기
 
@@ -304,3 +344,9 @@ import { {함수 이름} } from 'es-toolkit/{category}';
 - 쉬운 단어를 써요. (예: "균등한 배열" → "같은 길이의 배열")
 - JavaScript에서 익숙한 단어를 써요. (예: "컬렉션" → "배열이나 객체")
 - 영어 용어는 한국어로 풀어 써요. (예: "truthy" → "참으로 평가되는")
+
+### 5.4 번역
+
+영어 문서가 기준이에요. 번역 문서는 헤딩, 주석과 문자열을 뺀 코드, 파라미터·반환 값·에러 항목의 이름과 타입을 영어 문서와 똑같이 유지해요. 헤딩, 제목 접미사, `optional`(`선택`, `オプション`, `可选`)은 [`docs/.markdownlint/terms.mjs`](../docs/.markdownlint/terms.mjs)의 용어를 써요.
+
+`yarn lint:docs`로 번역을 검사해요. `yarn lint:docs:fix`는 용어, 제목, 파라미터 타입을 고쳐 주고, 나머지는 직접 고쳐요. VS Code에서는 [markdownlint 확장](https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint)이 같은 에러를 보여 줘요.

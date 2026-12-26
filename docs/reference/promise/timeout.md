@@ -24,18 +24,19 @@ try {
 }
 ```
 
-You can use it with `Promise.race()` to set time limits on tasks:
+Pass your task and `timeout` together to `Promise.race()` to put a time limit on the task. In the example below, if `fetch` finishes within 5 seconds, its response is returned; if 5 seconds pass first, the Promise rejects with a `TimeoutError`. Use `instanceof TimeoutError` to check whether the rejection was caused by the timeout.
 
 ```typescript
+import { TimeoutError } from 'es-toolkit/error';
+import { timeout } from 'es-toolkit/promise';
+
 async function fetchWithTimeout(url: string) {
   try {
-    const result = await Promise.race([
-      fetch(url),
-      timeout(5000), // 5 second limit
-    ]);
+    // Rejects with a TimeoutError if it doesn't finish within 5 seconds
+    const result = await Promise.race([fetch(url), timeout(5000)]);
     return result;
   } catch (error) {
-    if (error.name === 'TimeoutError') {
+    if (error instanceof TimeoutError) {
       console.log('Request is taking too long');
     }
     throw error;
@@ -83,6 +84,6 @@ const result = await Promise.race([
 
 (`Promise<never>`): Returns a Promise that rejects with a `TimeoutError` after the specified time. If the `AbortSignal` is aborted first, the Promise never settles.
 
-#### Errors
+#### Throws
 
 Throws `TimeoutError` after the specified time has passed. Aborting the `AbortSignal` does not throw; it cancels the timeout so the Promise stays pending.

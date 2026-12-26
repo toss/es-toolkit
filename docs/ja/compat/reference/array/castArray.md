@@ -1,4 +1,4 @@
-# castArray(Lodash 互換性)
+# castArray (Lodash 互換性)
 
 ::: warning `Array.from()` または配列リテラル（`[value]`）を使用してください
 
@@ -71,7 +71,7 @@ castArray();
 
 #### パラメータ
 
-- `value` (`T | readonly T[]`、オプション): 配列に変換する値。引数が提供されない場合は、空の配列を返します。
+- `value` (`T | readonly T[]`, オプション): 配列に変換する値。引数が提供されない場合は、空の配列を返します。
 
 #### 戻り値
 

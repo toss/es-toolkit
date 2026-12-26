@@ -33,9 +33,11 @@ const complexArray = [42, 'text', true, null, { key: 'value' }, [1, 2, 3]];
 console.log(isJSONArray(complexArray)); // true
 ```
 
-与无效的 JSON 数组区分：
+只要数组中包含任何一个无法序列化为 JSON 的值，就返回 `false`。函数、`undefined`、`Symbol`、`Date` 对象就是这样的值。对于不是数组的值也返回 `false`，带有 `length` 的类数组对象也是如此。
 
 ```typescript
+import { isJSONArray } from 'es-toolkit/predicate';
+
 // 包含函数的数组 - 无效
 console.log(isJSONArray([1, 2, () => {}])); // false
 console.log(isJSONArray([function () {}])); // false

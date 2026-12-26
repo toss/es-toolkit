@@ -1,4 +1,4 @@
-# sample(Lodash 兼容性)
+# sample (Lodash 兼容性)
 
 ::: warning 使用 `es-toolkit` 的 [sample](../../../reference/array/sample.md)
 
@@ -47,8 +47,8 @@ sample(undefined); // undefined
 
 #### 参数
 
-- `collection` (`ArrayLike<T> | Record<string, T> | null | undefined`)：要采样的数组或对象。
+- `collection` (`ArrayLike<T> | Record<string, T> | null | undefined`): 要采样的数组或对象。
 
 #### 返回值
 
-(`T | string | undefined`)：返回从数组或对象中随机选择的元素。如果集合为空或为 `null`、`undefined`，则返回 `undefined`。
+(`T | string | undefined`): 返回从数组或对象中随机选择的元素。如果集合为空或为 `null`、`undefined`，则返回 `undefined`。

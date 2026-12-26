@@ -76,6 +76,6 @@ const config = reduce(settings, (acc, value, key) => ({ ...acc, [key]: value }),
 
 (`A`): 最終的に蓄積された値を返します。
 
-#### 例外
+#### エラー
 
 (`TypeError`): Mapが空で初期値が提供されない場合にスローされます。

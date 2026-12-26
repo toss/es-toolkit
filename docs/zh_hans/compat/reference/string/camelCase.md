@@ -41,7 +41,7 @@ camelCase(undefined); // ''
 
 #### 参数
 
-- `str` (`string | object`,可选): 要转换为驼峰命名法的值。
+- `str` (`string | object`, 可选): 要转换为驼峰命名法的值。
 
 #### 返回值
 

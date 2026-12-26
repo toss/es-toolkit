@@ -59,3 +59,17 @@ const byParity = groupBy(numbers, num => (num % 2 === 0 ? 'even' : 'odd'));
 #### 返回值
 
 (`Record<K, T[]>`): 返回按键分组元素的对象。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const items = ['a', 'b', 'c', 'd'];
+const result = groupBy(items, (item, index) => (index % 2 === 0 ? 'even' : 'odd'));
+// 结果: { even: ['a', 'c'], odd: ['b', 'd'] }
+
+// 使用数组参数。
+const numbers = [1, 2, 3, 4];
+const result2 = groupBy(numbers, (item, index, arr) => (item < arr.length / 2 ? 'small' : 'large'));
+// 结果: { small: [1], large: [2, 3, 4] }
+```

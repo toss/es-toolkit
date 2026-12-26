@@ -33,9 +33,11 @@ const complexArray = [42, 'text', true, null, { key: 'value' }, [1, 2, 3]];
 console.log(isJSONArray(complexArray)); // true
 ```
 
-無効な JSON 配列と区別します。
+配列の中に JSON としてシリアライズできない値が 1 つでもあれば `false` を返します。関数、`undefined`、`Symbol`、`Date` オブジェクトがそのような値です。配列でない値にも `false` を返し、`length` を持つ配列風オブジェクトも同様です。
 
 ```typescript
+import { isJSONArray } from 'es-toolkit/predicate';
+
 // 関数が含まれる配列 - 無効
 console.log(isJSONArray([1, 2, () => {}])); // false
 console.log(isJSONArray([function () {}])); // false

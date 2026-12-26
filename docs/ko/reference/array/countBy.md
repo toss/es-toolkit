@@ -44,3 +44,17 @@ countBy(users, user => user.age);
 #### 반환 값
 
 (`Record<K, number>`): 각 분류 기준별로 요소가 몇 개 있는지를 나타내는 객체예요.
+
+## 예시
+
+```typescript
+// 인덱스 파라미터를 사용해요.
+const arr = ['a', 'b', 'c', 'd'];
+const result = countBy(arr, (item, index) => (index < 2 ? 'first' : 'rest'));
+// Returns: { first: 2, rest: 2 }
+
+// 배열 파라미터를 사용해요.
+const numbers = [1, 2, 3, 4];
+const result2 = countBy(numbers, (item, index, arr) => (item < arr.length / 2 ? 'small' : 'large'));
+// Returns: { small: 1, large: 3 }
+```

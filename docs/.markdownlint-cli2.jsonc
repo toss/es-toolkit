@@ -1,0 +1,7 @@
+{
+  "config": {
+    "default": false,
+    "translation": true,
+  },
+  "customRules": ["./.markdownlint/rules/index.mjs"],
+}

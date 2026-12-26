@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="308" viewBox="0 0 640 308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">
+  <text x="12" y="22" fill="#3c3c43">fn()</text>
+  <line x1="24.0" y1="34" x2="24.0" y2="62" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="106.2" y1="34" x2="106.2" y2="62" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="188.4" y1="34" x2="188.4" y2="62" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <line x1="270.6" y1="34" x2="270.6" y2="62" stroke="#8e8e93" stroke-width="3" stroke-linecap="round"/>
+  <text x="12" y="104" fill="#3c3c43">debounce</text>
+  <line x1="24.0" y1="150" x2="572.0" y2="150" stroke="#8e8e93" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="407.6" y="134" fill="#3c3c43" text-anchor="middle">280</text>
+  <circle cx="407.6" cy="150" r="7" fill="#18794e"/>
+  <text x="12" y="197" fill="#3c3c43">maxWait: 150</text>
+  <line x1="24.0" y1="243" x2="572.0" y2="243" stroke="#8e8e93" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="229.5" y="227" fill="#3c3c43" text-anchor="middle">150</text>
+  <circle cx="229.5" cy="243" r="7" fill="#18794e"/>
+  <text x="407.6" y="227" fill="#3c3c43" text-anchor="middle">280</text>
+  <circle cx="407.6" cy="243" r="7" fill="#18794e"/>
+  <line x1="24.0" y1="272" x2="572.0" y2="272" stroke="#67676c" stroke-width="1"/>
+  <line x1="24.0" y1="272" x2="24.0" y2="278" stroke="#67676c" stroke-width="1"/>
+  <text x="24.0" y="300" fill="#67676c" text-anchor="middle">0</text>
+  <line x1="161.0" y1="272" x2="161.0" y2="278" stroke="#67676c" stroke-width="1"/>
+  <text x="161.0" y="300" fill="#67676c" text-anchor="middle">100</text>
+  <line x1="298.0" y1="272" x2="298.0" y2="278" stroke="#67676c" stroke-width="1"/>
+  <text x="298.0" y="300" fill="#67676c" text-anchor="middle">200</text>
+  <line x1="435.0" y1="272" x2="435.0" y2="278" stroke="#67676c" stroke-width="1"/>
+  <text x="435.0" y="300" fill="#67676c" text-anchor="middle">300</text>
+  <line x1="572.0" y1="272" x2="572.0" y2="278" stroke="#67676c" stroke-width="1"/>
+  <text x="572.0" y="300" fill="#67676c" text-anchor="middle">400</text>
+  <text x="598.0" y="300" fill="#67676c">ms</text>
+</svg>

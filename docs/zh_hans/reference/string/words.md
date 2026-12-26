@@ -28,28 +28,21 @@ words('Lunedì 18 Set');
 // 返回值: ['Lunedì', '18', 'Set']
 ```
 
-在各种情况下将字符串拆分为单词时都很有用:
+`_`、`-`、`.` 等分隔符会被视为单词边界,并从结果中去除。字母和数字之间也被视为单词边界,因此如下面的示例所示,不仅可以拆分 snake_case 和 kebab-case 名称,还可以拆分包含版本号的字符串。
 
 ```typescript
-// 将变量名拆分为单词以转换为其他命名约定
-const variableName = 'getUserProfile';
-const wordList = words(variableName);
-console.log(wordList); // ['get', 'User', 'Profile']
+import { words } from 'es-toolkit/string';
 
-// 将 snake_case 拆分为单词
-const snakeCase = 'user_profile_data';
-const snakeWords = words(snakeCase);
-console.log(snakeWords); // ['user', 'profile', 'data']
+// 将 snake_case 和 kebab-case 拆分为单词
+words('user_profile_data');
+// 返回值: ['user', 'profile', 'data']
 
-// 将 kebab-case 拆分为单词
-const kebabCase = 'user-profile-data';
-const kebabWords = words(kebabCase);
-console.log(kebabWords); // ['user', 'profile', 'data']
+words('user-profile-data');
+// 返回值: ['user', 'profile', 'data']
 
-// 处理复杂字符串
-const complex = 'XMLHttpRequest2.0_parser-v1.2';
-const complexWords = words(complex);
-console.log(complexWords); // ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
+// 在字母和数字之间、点号前后也会拆分
+words('XMLHttpRequest2.0_parser-v1.2');
+// 返回值: ['XML', 'Http', 'Request', '2', '0', 'parser', 'v', '1', '2']
 ```
 
 #### 参数

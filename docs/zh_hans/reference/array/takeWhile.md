@@ -49,3 +49,15 @@ takeWhile(users, user => user.age < 30);
 #### 返回值
 
 (`T[]`): 返回包含从开头开始获取的、条件函数返回真的元素的新数组。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+takeWhile([10, 20, 30, 40], (x, index) => index < 2);
+// Returns: [10, 20]
+
+// 使用数组参数。
+takeWhile([1, 2, 3, 4], (x, index, arr) => x < arr.length);
+// Returns: [1, 2, 3]
+```

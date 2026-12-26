@@ -23,7 +23,7 @@ console.log(total); // 15
 // Sum of decimal numbers
 const prices = [19.99, 25.5, 3.75];
 const totalPrice = sum(prices);
-console.log(totalPrice); // 49.24
+console.log(totalPrice); // 49.239999999999995
 
 // Sum with negative and positive numbers mixed
 const values = [-10, 5, -3, 8];

@@ -20,24 +20,25 @@ const curriedFunction = curryRight(func, arity);
 
 함수를 오른쪽부터 커링해서 마지막 인수부터 부분 적용하고 싶을 때 `curryRight`를 사용하세요. 일반적인 `curry`와 달리 마지막 인수부터 먼저 받아서 처리해요.
 
+커링한 함수에 나중에 넘긴 인수는 앞서 넘긴 인수의 왼쪽에 붙어요. 한 번에 여러 인수를 넘기면 그 인수들은 넘긴 순서 그대로 들어가요. 그래서 아래 예시에서 `curriedSubtract(1)(2)(5)`는 `subtract(5, 2, 1)`을, `curriedSubtract(1)(2, 5)`는 `subtract(2, 5, 1)`을 호출해요.
+
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// 기본 사용법
 function subtract(a, b, c) {
   return a - b - c;
 }
 
 const curriedSubtract = curryRight(subtract);
 
-// 오른쪽부터(마지막 인수부터) 커링
+// 마지막 인수부터 채워요
 console.log(curriedSubtract(1)(2)(5)); // 5 - 2 - 1 = 2
-console.log(curriedSubtract(1, 2)(5)); // 5 - 2 - 1 = 2
+console.log(curriedSubtract(1, 2)(5)); // 5 - 1 - 2 = 2
 console.log(curriedSubtract(1)(2, 5)); // 2 - 5 - 1 = -4
 console.log(curriedSubtract(1, 2, 5)); // 1 - 2 - 5 = -6
 ```
 
-`curry`와 `curryRight` 차이점:
+`curry`는 첫 번째 인수부터, `curryRight`는 마지막 인수부터 채워요. 아래 예시에서 두 함수는 같은 `divide(12, 3, 2)`를 호출하지만, 인수를 넘기는 순서가 반대예요.
 
 ```typescript
 import { curry, curryRight } from 'es-toolkit/compat';
@@ -46,189 +47,96 @@ function divide(a, b, c) {
   return a / b / c;
 }
 
-// 일반 curry (왼쪽부터)
+// 첫 번째 인수부터 채워요
 const leftCurried = curry(divide);
-console.log(leftCurried(12)(3)(2)); // ((12 / 3) / 2) = 2
+console.log(leftCurried(12)(3)(2)); // 12 / 3 / 2 = 2
 
-// curryRight (오른쪽부터)
+// 마지막 인수부터 채워요
 const rightCurried = curryRight(divide);
-console.log(rightCurried(2)(3)(12)); // ((12 / 3) / 2) = 2
-// 마지막에 전달한 12가 첫 번째 인수(a)가 됨
+console.log(rightCurried(2)(3)(12)); // 12 / 3 / 2 = 2
 ```
 
-메인 라이브러리와 비교:
+메인 라이브러리의 `curryRight`와 비교하면, 이 함수는 한 번에 여러 인수를 받을 수 있고 `curryRight.placeholder`도 지원해요. 메인 라이브러리의 `curryRight`는 한 번에 인수 하나만 받아서, `curriedMain(1, 2)`처럼 호출하면 `2`는 무시돼요.
 
 ```typescript
-// compat 버전 (유연함, 하지만 느림)
+// compat 버전 (유연하지만 느림)
 import { curryRight } from 'es-toolkit/compat';
 const curriedCompat = curryRight(subtract);
-curriedCompat(1, 2)(3); // 지원됨
-curriedCompat(1)(curryRight.placeholder, 3)(2); // placeholder 지원
+curriedCompat(1, 2)(5); // 5 - 1 - 2 = 2
+curriedCompat(1)(curryRight.placeholder, 3)(2); // 2 - 3 - 1 = -2
 
-// 메인 라이브러리 버전 (더 빠름, 하지만 한 번에 하나씩만)
+// 메인 라이브러리 버전 (더 빠름, 인수를 하나씩만 받음)
 import { curryRight } from 'es-toolkit';
 const curriedMain = curryRight(subtract);
-curriedMain(1)(2)(3); // 지원됨
-curriedMain(1, 2)(3); // 지원되지 않음
+curriedMain(1)(2)(5); // 5 - 2 - 1 = 2
+curriedMain(1, 2)(5); // 2가 무시돼서 결과가 아니라 함수를 반환해요
 ```
 
-placeholder 기능 사용:
+`curryRight.placeholder`를 넘기면 그 자리를 비워 두고 다른 인수를 먼저 정할 수 있어요. 비워 둔 자리는 다음 호출에서 넘긴 인수로 채워져요. 아래 예시에서는 첫 번째 인수인 이름과 세 번째 인수인 시간을 먼저 정하고, 가운데 있는 행동은 나중에 넘겨요.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
 function formatMessage(name, action, time) {
-  return `${name}님이 ${action}을 ${time}에 했습니다`;
+  return `${name}님이 ${time}에 ${action}했어요`;
 }
 
 const curriedFormat = curryRight(formatMessage);
 
-// placeholder로 특정 위치 건너뛰기
-const todayAction = curriedFormat('오늘');
-const todayLoginAction = todayAction(curryRight.placeholder, '로그인');
+// 가운데 자리를 비워 두고 이름과 시간을 정해요
+const formatMorningAction = curriedFormat('김철수', curryRight.placeholder, '오전 9시');
 
-console.log(todayLoginAction('김철수'));
-// "김철수님이 로그인을 오늘에 했습니다"
-
-// 시간을 먼저 고정
-const morningFormat = curriedFormat('아침 9시');
-console.log(morningFormat('이영희', '댓글 작성'));
-// "이영희님이 댓글 작성을 아침 9시에 했습니다"
+// 비워 둔 자리를 채워요
+console.log(formatMorningAction('로그인')); // '김철수님이 오전 9시에 로그인했어요'
 ```
 
-배열 처리에서 활용:
+`arity`로 몇 개의 인수가 모여야 원래 함수를 호출할지 정할 수 있어요. 생략하면 `func.length`를 써요. 나머지 매개변수(`...words`)만 있는 함수는 `func.length`가 `0`이라 첫 호출에서 바로 실행되는데, `arity`를 `3`으로 정하면 인수 3개가 모일 때까지 기다려요.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// 배열에서 특정 개수만큼 뒤에서 자르기
-function takeFromEnd(array, count, separator = ', ') {
-  return array.slice(-count).join(separator);
+function joinWords(...words) {
+  return words.join(' ');
 }
 
-const curriedTake = curryRight(takeFromEnd);
-
-// 쉼표로 구분하는 함수 생성
-const takeWithComma = curriedTake(', ');
-
-const fruits = ['사과', '바나나', '오렌지', '포도', '키위'];
-
-// 마지막 3개 가져오기
-console.log(takeWithComma(fruits, 3)); // "오렌지, 포도, 키위"
-
-// 다른 구분자 사용
-const takeWithDash = curriedTake(' - ');
-console.log(takeWithDash(fruits, 2)); // "포도 - 키위"
+// 인수 3개가 모일 때까지 기다려요
+const curriedJoin = curryRight(joinWords, 3);
+console.log(curriedJoin('배워요')('커링을')('나는')); // '나는 커링을 배워요'
 ```
 
-함수 합성에서 활용:
+`curryRight.placeholder`가 필요 없다면 클로저로 직접 커링해도 돼요. 아래 두 함수는 같은 결과를 내지만, 클로저가 더 빨라요.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-// 로그 출력 함수
-function logWithPrefix(message, level, timestamp) {
-  return `[${timestamp}] ${level}: ${message}`;
-}
-
-const curriedLog = curryRight(logWithPrefix);
-
-// 현재 시간으로 고정
-const currentTimeLog = curriedLog(new Date().toISOString());
-
-// 레벨별 로거 생성
-const errorLog = currentTimeLog('ERROR');
-const infoLog = currentTimeLog('INFO');
-const debugLog = currentTimeLog('DEBUG');
-
-// 사용
-console.log(errorLog('데이터베이스 연결 실패'));
-console.log(infoLog('서버 시작됨'));
-console.log(debugLog('사용자 요청 처리 중'));
-```
-
-함수형 프로그래밍 파이프라인:
-
-```typescript
-import { curryRight } from 'es-toolkit/compat';
-
-// 데이터 변환 함수들
-const mapWith = curryRight((array, fn) => array.map(fn));
-const filterWith = curryRight((array, predicate) => array.filter(predicate));
-const reduceWith = curryRight((array, reducer, initial) => array.reduce(reducer, initial));
-
-const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-// 변환 함수들 정의
-const double = x => x * 2;
-const isEven = x => x % 2 === 0;
-const sum = (acc, val) => acc + val;
-
-// 파이프라인 구성 (오른쪽 먼저)
-const processNumbers = nums => {
-  return reduceWith(filterWith(mapWith(nums, double), isEven), sum, 0);
-};
-
-console.log(processNumbers(numbers)); // 모든 수를 2배 후 짝수만 필터링해서 합계
-```
-
-API 요청 빌더:
-
-```typescript
-import { curryRight } from 'es-toolkit/compat';
-
-function makeRequest(url, method, headers, body) {
-  return fetch(url, { method, headers, body });
-}
-
-const curriedRequest = curryRight(makeRequest);
-
-// body부터 설정
-const withJsonBody = curriedRequest(JSON.stringify({ data: 'test' }));
-
-// headers 추가
-const withHeaders = withJsonBody({
-  'Content-Type': 'application/json',
-  Authorization: 'Bearer token123',
-});
-
-// POST 메서드 설정
-const postRequest = withHeaders('POST');
-
-// 최종 사용
-postRequest('/api/data')
-  .then(response => response.json())
-  .then(data => console.log(data));
-```
-
-수동 커링 대안:
-
-```typescript
-// curryRight 사용
+// curryRight로 커링해요
 const curriedSubtract = curryRight((a, b, c) => a - b - c);
 
-// 수동 클로저 (더 빠름, 오른쪽부터)
+// 클로저로 직접 마지막 인수부터 받아요
 const manualCurryRight = c => b => a => a - b - c;
 
-// 둘 다 같은 결과
 console.log(curriedSubtract(1)(2)(5)); // 2
 console.log(manualCurryRight(1)(2)(5)); // 2
 ```
 
-Arity 지정:
+뒤쪽 인수를 미리 정해 두고 재사용할 함수를 만들 때 유용해요. 아래 예시는 로그 함수의 시간과 레벨을 미리 정해서, 메시지만 넘기면 되는 `errorLog`와 `infoLog`를 만들어요.
 
 ```typescript
 import { curryRight } from 'es-toolkit/compat';
 
-function variableArgsFunction(a, b, c, ...rest) {
-  return { a, b, c, rest };
+function formatLog(message, level, timestamp) {
+  return `[${timestamp}] ${level}: ${message}`;
 }
 
-// arity를 3으로 제한 (뒤의 rest는 무시)
-const curriedFixed = curryRight(variableArgsFunction, 3);
+const curriedLog = curryRight(formatLog);
 
-// 오른쪽부터 c, b, a 순서로 받음
-console.log(curriedFixed(3)(2)(1)); // { a: 1, b: 2, c: 3, rest: [] }
+// 시간과 레벨을 미리 정해 둬요
+const todayLog = curriedLog('2025-01-01');
+const errorLog = todayLog('ERROR');
+const infoLog = todayLog('INFO');
+
+console.log(errorLog('데이터베이스 연결 실패')); // '[2025-01-01] ERROR: 데이터베이스 연결 실패'
+console.log(infoLog('서버 시작됨')); // '[2025-01-01] INFO: 서버 시작됨'
 ```
 
 #### 파라미터
