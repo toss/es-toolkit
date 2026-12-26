@@ -60,6 +60,27 @@ describe('cartesianProduct', () => {
     ]);
   });
 
+  it('does not read ahead when take stops at the last combination for a value', () => {
+    const first = [1, 2].values();
+
+    expect(cartesianProduct(first, ['a', 'b'].values()).take(2).toArray()).toEqual([
+      [1, 'a'],
+      [1, 'b'],
+    ]);
+    expect(first.next().value).toBe(2);
+  });
+
+  it('yields the current tuple before a subsequent read of the first source throws', () => {
+    function* source() {
+      yield 1;
+      throw new Error('second read');
+    }
+
+    const product = cartesianProduct(source(), ['a'].values());
+    expect(product.next()).toEqual({ value: [1, 'a'], done: false });
+    expect(() => product.next()).toThrow('second read');
+  });
+
   it('does not touch any source until the first element is requested', () => {
     let pulled = false;
     function* source() {
