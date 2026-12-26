@@ -8,7 +8,7 @@
     "./.scripts/oxlint/eslint-plugin-perfectionist.mjs",
     "./.scripts/oxlint/local-plugin.mjs"
   ],
-  // Type-aware rules run through oxlint-tsgolint using the root tsconfig.json.
+  // Type-aware rules run through oxlint-tsgolint using the tsconfig.json next to this file.
   "options": { "typeAware": true },
   "categories": { "correctness": "error" },
   // `builtin` keeps the ES globals declared so that es-x can track `Object.groupBy`-style calls.
@@ -23,7 +23,6 @@
     "tests/browser-compat/dist-fixtures/**",
     "**/*.d.ts",
     "**/*.tgz",
-    "es-toolkit-plugin/skills/*/docs",
     "**/*.vue"
   ],
   "settings": {

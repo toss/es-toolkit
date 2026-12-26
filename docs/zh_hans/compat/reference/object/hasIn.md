@@ -50,7 +50,7 @@ hasIn(array, 5);
 它也会检查继承的属性。
 
 ```typescript
-import { hasIn } from 'es-toolkit/compat';
+import { has, hasIn } from 'es-toolkit/compat';
 
 // 检查原型链中的属性
 function Rectangle() {}

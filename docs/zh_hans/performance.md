@@ -22,4 +22,4 @@ es-toolkit 设计时考虑了性能，与类似 lodash 的替代库相比，平�
 yarn bench omit.bench.ts
 ```
 
-基准测试代码见 [`benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/benchmarks/performance)。
+基准测试代码见 [`packages/es-toolkit/benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/performance)。
