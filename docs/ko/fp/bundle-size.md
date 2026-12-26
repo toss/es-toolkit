@@ -26,4 +26,4 @@ import { filter } from 'remeda';
 console.log(filter);
 ```
 
-정확한 측정 스크립트는 `benchmarks/bundle-size/fp/`에서 확인할 수 있어요.
+정확한 측정 스크립트는 `packages/es-toolkit/benchmarks/bundle-size/fp/`에서 확인할 수 있어요.

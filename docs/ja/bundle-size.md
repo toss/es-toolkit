@@ -26,4 +26,4 @@ import { chunk } from 'es-toolkit';
 console.log(chunk);
 ```
 
-[バンドルサイズ測定ベンチマークコード](https://github.com/toss/es-toolkit/tree/main/benchmarks/bundle-size)を参照してください。
+[バンドルサイズ測定ベンチマークコード](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/bundle-size)を参照してください。
