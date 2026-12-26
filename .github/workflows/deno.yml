@@ -16,3 +16,4 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno publish --dry-run
+        working-directory: packages/es-toolkit

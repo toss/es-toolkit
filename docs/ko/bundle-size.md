@@ -26,4 +26,4 @@ import { chunk } from 'es-toolkit';
 console.log(chunk);
 ```
 
-[번들 사이즈 측정 벤치마크 코드](https://github.com/toss/es-toolkit/tree/main/benchmarks/bundle-size)를 참고하세요.
+[번들 사이즈 측정 벤치마크 코드](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/bundle-size)를 참고하세요.

@@ -22,4 +22,4 @@ Each benchmark runs in its own Node.js process with [mitata](https://github.com/
 yarn bench omit.bench.ts
 ```
 
-See [`benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/benchmarks/performance) for the benchmark code.
+See [`packages/es-toolkit/benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/performance) for the benchmark code.
