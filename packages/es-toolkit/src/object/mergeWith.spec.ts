@@ -150,4 +150,14 @@ describe('mergeWith', () => {
     expect(nestedArray.x[0]).toBe('1');
     expect((nestedArray.x as any).a).toBe(2);
   });
+
+  it('should keep circular references in the source instead of overflowing the stack', () => {
+    const source: any = { x: 1 };
+    source.self = source;
+
+    const result = mergeWith({}, source, () => undefined);
+
+    expect(result.x).toBe(1);
+    expect(result.self).toBe(result);
+  });
 });
