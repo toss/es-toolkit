@@ -50,7 +50,7 @@ hasIn(array, 5);
 상속된 속성도 확인해요.
 
 ```typescript
-import { hasIn } from 'es-toolkit/compat';
+import { has, hasIn } from 'es-toolkit/compat';
 
 // 프로토타입 체인의 속성 확인
 function Rectangle() {}

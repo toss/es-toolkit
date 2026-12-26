@@ -78,7 +78,7 @@ export function transform<T extends object, R>(
  * @example
  * const array = [1, 2, 3];
  * transform(array);
- * // => [1, 2, 3]
+ * // => []
  */
 export function transform(object: any[]): any[];
 
@@ -91,7 +91,7 @@ export function transform(object: any[]): any[];
  * @example
  * const obj = { a: 1, b: 2 };
  * transform(obj);
- * // => { a: 1, b: 2 }
+ * // => {}
  */
 export function transform(object: object): Record<string, any>;
 

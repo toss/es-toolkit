@@ -33,32 +33,39 @@ yarn install
 Common commands:
 
 ```bash
+# In packages/es-toolkit
 yarn vitest run                   # Run all tests
 yarn vitest run src/array/chunk   # Run tests for a specific function
-yarn lint                         # oxlint (type-aware, see .oxlintrc.json)
+yarn tsc --noEmit                 # Typecheck
+
+# In the repository root
+yarn lint                         # oxlint on es-toolkit and docs (type-aware, see packages/es-toolkit/.oxlintrc.json)
+yarn format                       # oxfmt on the whole repository
 yarn lint:docs                    # Compare reference doc translations with the English pages
-tsc --noEmit                      # Typecheck
 ```
 
 ## Repository structure
 
 ```
-src/
-  {category}/{fn}.ts          Implementation for the main `es-toolkit` library
-  {category}/{fn}.spec.ts     Unit tests (vitest)
-  compat/{category}/{fn}.ts   Lodash-compatible variant under `es-toolkit/compat`
-  index.ts                    Top-level barrel re-exports
-  {category}/index.ts         Per-category barrel re-exports
+packages/es-toolkit/            The `es-toolkit` package
+  src/
+    {category}/{fn}.ts          Implementation for the main `es-toolkit` library
+    {category}/{fn}.spec.ts     Unit tests (vitest)
+    compat/{category}/{fn}.ts   Lodash-compatible variant under `es-toolkit/compat`
+    index.ts                    Top-level barrel re-exports
+    {category}/index.ts         Per-category barrel re-exports
+  benchmarks/                   Vitest benchmark suite
+  tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
 docs/
   reference/{category}/{fn}.md          English reference docs
   ko/reference/{category}/{fn}.md       Korean reference docs
   ja/reference/{category}/{fn}.md       Japanese reference docs
   zh_hans/reference/{category}/{fn}.md  Simplified Chinese reference docs
-benchmarks/                   Vitest benchmark suite
-tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
 .github/CONTRIBUTING.md       Contribution guide (English / Korean / Simplified Chinese)
 CHANGELOG.md                  User-facing changelog (updated by maintainers at release time)
 ```
+
+Paths that start with `src/`, `benchmarks/`, or `tests/` in this file are relative to `packages/es-toolkit`.
 
 Categories include `array`, `bigint`, `function`, `math`, `object`, `predicate`, `promise`, `set`, `string`, `util`, `error`, and `map`.
 
@@ -92,11 +99,11 @@ When adding or changing a function, follow this order:
 
 1. **Add the implementation** under `src/{category}/{fn}.ts` (or `src/compat/{category}/{fn}.ts` for compat-only fixes). Re-export it from `src/{category}/index.ts` and `src/index.ts`.
 2. **Add unit tests** with vitest in `src/{category}/{fn}.spec.ts`. Cover the happy path, edge cases (empty input, `null`/`undefined`, large input), and any Lodash-specific behavior in compat.
-3. **Run the unit tests**:
+3. **Run the unit tests** in `packages/es-toolkit`:
    ```bash
    yarn vitest run src/{category}/{fn}
    ```
-   Then run the full suite (`yarn vitest run`), `yarn lint`, and `tsc --noEmit` before opening the PR.
+   Then run the full suite (`yarn vitest run`), `yarn lint`, and `yarn tsc --noEmit` before opening the PR.
 4. **Add documentation in all four languages** under `docs/`:
 
    - `docs/reference/{category}/{fn}.md` (English)

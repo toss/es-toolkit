@@ -4,17 +4,17 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
-      - 'benchmarks/**'
-      - 'package.json'
+      - 'packages/es-toolkit/src/**'
+      - 'packages/es-toolkit/benchmarks/**'
+      - 'packages/es-toolkit/package.json'
       - 'yarn.lock'
       - '.github/workflows/bundle-size.yml'
   pull_request:
     branches: [main]
     paths:
-      - 'src/**'
-      - 'benchmarks/**'
-      - 'package.json'
+      - 'packages/es-toolkit/src/**'
+      - 'packages/es-toolkit/benchmarks/**'
+      - 'packages/es-toolkit/package.json'
       - 'yarn.lock'
       - '.github/workflows/bundle-size.yml'
 
@@ -53,7 +53,7 @@ jobs:
         if: steps.check.outcome == 'failure'
         run: |
           yarn workspace benchmarks vitest run --update bundle-size
-          yarn oxfmt 'benchmarks/bundle-size/**/*.spec.ts'
+          yarn oxfmt 'packages/es-toolkit/benchmarks/bundle-size/**/*.spec.ts'
       - name: Verify updated snapshots
         if: steps.check.outcome == 'failure'
         run: yarn workspace benchmarks vitest run bundle-size
@@ -62,7 +62,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add benchmarks/bundle-size
+          git add packages/es-toolkit/benchmarks/bundle-size
           git commit -m 'test: update bundle size snapshots'
           git push origin HEAD:'${{ github.event.pull_request.head.ref }}'
           echo "::notice::Bundle size snapshots were stale. An update commit was pushed to this branch."
@@ -74,7 +74,7 @@ jobs:
           branch=ci/update-bundle-size
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add benchmarks/bundle-size
+          git add packages/es-toolkit/benchmarks/bundle-size
           git commit -m 'test: update bundle size snapshots'
           git push --force origin HEAD:refs/heads/"$branch"
           if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
@@ -93,7 +93,7 @@ jobs:
             echo 'Run `yarn workspace benchmarks check-bundle-size` locally and commit the result:'
             echo ''
             echo '```diff'
-            git diff benchmarks/bundle-size
+            git diff packages/es-toolkit/benchmarks/bundle-size
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::error::Bundle size snapshots are stale. Run 'yarn workspace benchmarks check-bundle-size' locally and commit the result."

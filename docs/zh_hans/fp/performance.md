@@ -18,4 +18,4 @@
 yarn bench fp/pipe
 ```
 
-准确的基准测试代码见 `benchmarks/performance/fp/pipe.bench.ts`。
+准确的基准测试代码见 `packages/es-toolkit/benchmarks/performance/fp/pipe.bench.ts`。

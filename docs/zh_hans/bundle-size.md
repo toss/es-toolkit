@@ -26,4 +26,4 @@ import { chunk } from 'es-toolkit';
 console.log(chunk);
 ```
 
-有关详细信息，请参见我们的[包体积基准代码](https://github.com/toss/es-toolkit/tree/main/benchmarks/bundle-size)。
+有关详细信息，请参见我们的[包体积基准代码](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/bundle-size)。
