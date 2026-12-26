@@ -20,12 +20,21 @@ export function round(value: number, precision = 0): number {
   if (!Number.isInteger(precision)) {
     throw new Error('Precision must be an integer.');
   }
+  if (!Number.isFinite(value) || value === 0) {
+    return value;
+  }
+
   const multiplier = Math.pow(10, precision);
-  const scaled = value * multiplier;
 
   if (precision <= 0) {
-    return Math.round(scaled) / multiplier;
+    if (multiplier === 0) {
+      return value < 0 ? -0 : 0;
+    }
+
+    return Math.round(value * multiplier) / multiplier;
   }
+
+  const scaled = value * multiplier;
 
   // Doubles at or above 2^52 have no fractional part left to round.
   if (Math.abs(scaled) >= 2 ** 52) {
