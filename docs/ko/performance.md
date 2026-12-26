@@ -23,4 +23,4 @@ es-toolkit은 설계할 때 성능을 우선적으로 고려하고 있어요. lo
 yarn bench omit.bench.ts
 ```
 
-벤치마크 코드는 [`benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/benchmarks/performance)에서 확인할 수 있어요.
+벤치마크 코드는 [`packages/es-toolkit/benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/performance)에서 확인할 수 있어요.
