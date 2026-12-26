@@ -18,4 +18,4 @@ Each benchmark runs in its own Node.js process with [mitata](https://github.com/
 yarn bench fp/pipe
 ```
 
-See `benchmarks/performance/fp/pipe.bench.ts` for the exact benchmark code.
+See `packages/es-toolkit/benchmarks/performance/fp/pipe.bench.ts` for the exact benchmark code.
