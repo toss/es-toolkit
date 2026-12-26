@@ -22,4 +22,4 @@ description: es-toolkitと他のライブラリのパフォーマンスの違い
 yarn bench omit.bench.ts
 ```
 
-ベンチマークコードは [`benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/benchmarks/performance) を参照してください。
+ベンチマークコードは [`packages/es-toolkit/benchmarks/performance`](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks/performance) を参照してください。

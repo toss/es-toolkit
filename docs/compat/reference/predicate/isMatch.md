@@ -49,18 +49,18 @@ isMatch({ a: 1 }, {}); // true
 isMatch([1, 2, 3], []); // true
 ```
 
-More direct and faster alternatives:
+If you don't really need partial matching, more direct approaches are faster and clearer. Use `isEqual` from `es-toolkit` to check whether two whole objects are equal, and compare with `===` directly when you only need to check a few properties. Comparing with `Object.keys` as in the last line only compares top-level properties with `===`, so nested objects match only when they point to the same object.
 
 ```typescript
-// Complete equality check (faster)
 import { isEqual } from 'es-toolkit';
 
+// Checks whether the two whole objects are equal
 isEqual(obj1, obj2);
 
-// Specific property checks (clearer)
+// Compares only specific properties directly
 target.a === source.a && target.b === source.b;
 
-// Object structure check
+// Compares source's properties only at the top level
 Object.keys(source).every(key => target[key] === source[key]);
 ```
 

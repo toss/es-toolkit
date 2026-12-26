@@ -49,7 +49,7 @@ zipObjectDeep(undefined, [1, 2]); // {}
 #### パラメータ
 
 - `keys` (`ArrayLike<PropertyPath> | null | undefined`): プロパティパスの配列。ドット表記文字列またはプロパティ名の配列を使用できます。
-- `values` (`ArrayLike<any>`, 選択): 対応する値の配列。提供しない場合、空配列として扱われます。
+- `values` (`ArrayLike<any>`, オプション): 対応する値の配列。提供しない場合、空配列として扱われます。
 
 #### 戻り値
 

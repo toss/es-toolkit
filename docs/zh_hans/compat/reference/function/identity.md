@@ -45,7 +45,7 @@ console.log(processData('hello')); // 'hello'
 console.log(processData('hello', x => x.toUpperCase())); // 'HELLO'
 ```
 
-在大多数情况下,可以用更简单的箭头函数 `x => x` 替代:
+在大多数情况下，可以用箭头函数 `x => x` 替代。`x => x` 同样会原样返回接收到的值，所以把它代替 `identity` 传给 `map` 或 `filter`，效果完全相同。
 
 ```typescript
 // 使用箭头函数而不是 identity（推荐）

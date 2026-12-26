@@ -50,7 +50,7 @@ hasIn(array, 5);
 It also checks inherited properties.
 
 ```typescript
-import { hasIn } from 'es-toolkit/compat';
+import { has, hasIn } from 'es-toolkit/compat';
 
 // Check properties in the prototype chain
 function Rectangle() {}

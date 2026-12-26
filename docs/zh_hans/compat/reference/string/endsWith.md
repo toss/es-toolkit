@@ -49,9 +49,9 @@ endsWith('test', null);
 
 #### 参数
 
-- `str` (`string`,可选): 要搜索的字符串。
-- `target` (`string`,可选): 要在末尾查找的字符串。
-- `position` (`number`,可选): 结束搜索的位置。默认为字符串的完整长度。
+- `str` (`string`, 可选): 要搜索的字符串。
+- `target` (`string`, 可选): 要在末尾查找的字符串。
+- `position` (`number`, 可选): 结束搜索的位置。默认为字符串的完整长度。
 
 #### 返回值
 

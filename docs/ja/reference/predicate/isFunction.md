@@ -34,29 +34,12 @@ console.log(isFunction(RegExp)); // true
 console.log(isFunction(Promise)); // true
 ```
 
-組み込み JavaScript 関数とクラスも検出します。
+関数でない値には `false` を返します。`call` メソッドを持つオブジェクトのように関数に似た値でも、`typeof` で確認したときに `'function'` でなければ関数とは見なしません。
 
 ```typescript
-// 組み込みコンストラクタ
-console.log(isFunction(Object)); // true
-console.log(isFunction(String)); // true
-console.log(isFunction(Number)); // true
-console.log(isFunction(Boolean)); // true
+import { isFunction } from 'es-toolkit/predicate';
 
-// 型付き配列コンストラクタ
-console.log(isFunction(Int8Array)); // true
-console.log(isFunction(Uint8Array)); // true
-console.log(isFunction(Float32Array)); // true
-
-// Proxy と Reflect
-console.log(isFunction(Proxy)); // true
-console.log(isFunction(Reflect.get)); // true
-```
-
-関数でない値と区別します。
-
-```typescript
-// 関数でないもの
+// 関数でない値は false を返します
 console.log(isFunction({})); // false
 console.log(isFunction([])); // false
 console.log(isFunction('text')); // false
@@ -64,45 +47,29 @@ console.log(isFunction(42)); // false
 console.log(isFunction(null)); // false
 console.log(isFunction(undefined)); // false
 
-// 関数のように見えても関数でないもの
+// 関数のように見えるオブジェクトも false を返します
 console.log(isFunction({ call: function () {} })); // false
 ```
 
-コールバック関数の検証や動的な関数呼び出しで便利です。
+`isFunction` は型ガードなので、`true` を返した分岐の中では値を関数として呼び出せます。次の例では、省略可能なコールバックが関数の場合にだけ、計算結果を渡して呼び出します。
 
 ```typescript
-// コールバック関数の検証
-function processData(data: any[], callback?: unknown) {
-  const result = data.map(item => item * 2);
+import { isFunction } from 'es-toolkit/predicate';
 
-  if (isFunction(callback)) {
-    // callback が関数であることが確実なので、安全に呼び出せます
-    callback(result);
+function doubleAll(numbers: number[], onDone?: unknown) {
+  const result = numbers.map(n => n * 2);
+
+  if (isFunction(onDone)) {
+    // onDone が関数型に絞り込まれるので、そのまま呼び出せます
+    onDone(result);
   }
 
   return result;
 }
 
-// 動的な関数実行
-function executeIfFunction(fn: unknown, ...args: any[]) {
-  if (isFunction(fn)) {
-    return fn(...args);
-  }
-
-  console.log('与えられた値は関数ではありません');
-  return null;
-}
-
-// メソッドチェーンでの関数確認
-const utils = {
-  data: [1, 2, 3],
-  process(fn: unknown) {
-    if (isFunction(fn)) {
-      this.data = this.data.map(fn);
-    }
-    return this;
-  },
-};
+// コールバックが関数の場合にだけ呼び出します
+doubleAll([1, 2, 3], result => console.log(result)); // [2, 4, 6] を出力します
+doubleAll([1, 2, 3], 'not a function'); // コールバックを呼び出しません
 ```
 
 #### パラメータ

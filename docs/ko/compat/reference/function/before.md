@@ -20,26 +20,62 @@ const limitedFunction = before(n, func);
 
 함수가 특정 횟수까지만 실행되도록 제한하고 싶을 때 `before`를 사용하세요. 함수 호출 횟수를 제한하거나, 초기 설정 단계에서만 함수를 실행하고 싶을 때 유용해요.
 
+`before`에 횟수 `n`과 함수를 넘기면, 원래 함수를 `n - 1`번까지만 실행하는 새 함수를 만들어요. 아래 예시에서는 `n`이 3이라서 처음 두 번만 `count`를 늘리고, 세 번째 호출부터는 마지막 결과인 `2`를 그대로 반환해요.
+
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-// 기본 사용법
 let count = 0;
 const beforeThree = before(3, () => ++count);
 
-console.log(beforeThree()); // 1 (첫 번째 호출)
-console.log(beforeThree()); // 2 (두 번째 호출)
-console.log(beforeThree()); // 2 (세 번째 호출부터는 마지막 결과 반환)
-console.log(beforeThree()); // 2 (계속 마지막 결과만 반환)
+// 처음 두 번은 원래 함수를 실행해요
+console.log(beforeThree()); // 1
+console.log(beforeThree()); // 2
+
+// 세 번째 호출부터는 마지막 결과를 반환해요
+console.log(beforeThree()); // 2
+console.log(beforeThree()); // 2
 ```
 
-클로저를 사용한 대안:
+새 함수에 넘긴 인수는 원래 함수에 그대로 전달돼요. 실행 횟수를 다 쓴 뒤에는 다른 인수로 호출해도 원래 함수를 실행하지 않아요. 아래 예시에서 세 번째 호출은 `'multiply'`를 넘겼지만 계산하지 않고, 두 번째 호출의 결과인 `6`을 반환해요.
 
 ```typescript
-// before 사용
+import { before } from 'es-toolkit/compat';
+
+const limitedCalculator = before(3, (operation, a, b) => {
+  return operation === 'add' ? a + b : a - b;
+});
+
+// 인수를 원래 함수에 그대로 전달해요
+console.log(limitedCalculator('add', 5, 3)); // 8
+console.log(limitedCalculator('subtract', 10, 4)); // 6
+
+// 실행 횟수를 다 써서 마지막 결과를 반환해요
+console.log(limitedCalculator('multiply', 7, 2)); // 6
+```
+
+`n`이 0이나 1이면 원래 함수는 한 번도 실행되지 않아요. 이때 새 함수는 항상 `undefined`를 반환해요.
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
+const neverCalled = before(0, () => '결과');
+const alsoNeverCalled = before(1, () => '결과');
+
+// 원래 함수가 실행되지 않아서 undefined를 반환해요
+console.log(neverCalled()); // undefined
+console.log(alsoNeverCalled()); // undefined
+```
+
+`before` 없이 클로저로 직접 만들 수도 있어요. 호출 횟수와 마지막 결과를 변수에 저장해 두고, 횟수가 `limit - 1`보다 작을 때만 원래 함수를 실행하면 돼요.
+
+```typescript
+import { before } from 'es-toolkit/compat';
+
+// before를 사용해요
 const beforeThree = before(3, myFunction);
 
-// 클로저 사용 (더 간단하고 빠름)
+// 클로저로 직접 만들어요
 function createBefore(limit, callback) {
   let callCount = 0;
   let lastResult;
@@ -56,124 +92,24 @@ function createBefore(limit, callback) {
 const beforeThreeAlternative = createBefore(3, myFunction);
 ```
 
-초기화 함수로 활용:
+초기화처럼 처음 한 번만 실행해야 하는 작업에 유용해요. `n`을 2로 넘기면 원래 함수는 첫 호출에서만 실행되고, 이후 호출은 첫 결과를 그대로 반환해요.
 
 ```typescript
 import { before } from 'es-toolkit/compat';
 
-class Database {
-  constructor() {
-    this.isInitialized = false;
+const initialize = before(2, () => {
+  console.log('데이터베이스 초기화 중...');
+  return '초기화 완료';
+});
 
-    // 초기화는 한 번만 실행
-    this.initialize = before(2, () => {
-      console.log('데이터베이스 초기화 중...');
-      this.setupConnection();
-      this.isInitialized = true;
-      return '초기화 완료';
-    });
-  }
-
-  setupConnection() {
-    // 실제 연결 설정 로직
-  }
-
-  query(sql) {
-    const initResult = this.initialize();
-    console.log(initResult); // 첫 번째 호출: "초기화 완료", 이후: 동일 결과
-
-    // 쿼리 실행 로직
-    return `쿼리 실행: ${sql}`;
-  }
+function query(sql) {
+  initialize();
+  return `쿼리 실행: ${sql}`;
 }
 
-const db = new Database();
-db.query('SELECT * FROM users'); // 초기화 실행됨
-db.query('SELECT * FROM products'); // 초기화는 실행되지 않음
-```
-
-API 호출 제한:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// API 호출을 최대 5번까지만 허용
-const limitedApiCall = before(6, endpoint => {
-  console.log(`API 호출: ${endpoint}`);
-  return fetch(endpoint).then(res => res.json());
-});
-
-// 처음 5번은 실제 API 호출
-limitedApiCall('/api/data1'); // 실제 호출
-limitedApiCall('/api/data2'); // 실제 호출
-limitedApiCall('/api/data3'); // 실제 호출
-limitedApiCall('/api/data4'); // 실제 호출
-limitedApiCall('/api/data5'); // 실제 호출
-limitedApiCall('/api/data6'); // 마지막 결과 반환 (API 호출 안 함)
-```
-
-이벤트 리스너 제한:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// 클릭 이벤트를 3번까지만 처리
-const limitedClickHandler = before(4, event => {
-  console.log('클릭 처리됨:', event.target.id);
-  return `처리 완료: ${Date.now()}`;
-});
-
-document.getElementById('button').addEventListener('click', limitedClickHandler);
-// 처음 3번 클릭만 처리되고, 그 이후엔 마지막 결과만 반환
-```
-
-파라미터와 반환값 처리:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const limitedCalculator = before(3, (operation, a, b) => {
-  const result = operation === 'add' ? a + b : a - b;
-  console.log(`계산: ${a} ${operation} ${b} = ${result}`);
-  return result;
-});
-
-console.log(limitedCalculator('add', 5, 3)); // "계산: 5 add 3 = 8", 반환: 8
-console.log(limitedCalculator('subtract', 10, 4)); // "계산: 10 subtract 4 = 6", 반환: 6
-console.log(limitedCalculator('multiply', 7, 2)); // 계산 안 함, 반환: 6 (마지막 결과)
-```
-
-0 또는 1을 전달하면 함수가 실행되지 않아요:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-const neverCalled = before(0, () => {
-  console.log('이 함수는 실행되지 않아요');
-  return '결과';
-});
-
-const onceOnly = before(1, () => {
-  console.log('이 함수도 실행되지 않아요');
-  return '결과';
-});
-
-console.log(neverCalled()); // undefined
-console.log(onceOnly()); // undefined
-```
-
-리소스 정리 최적화:
-
-```typescript
-import { before } from 'es-toolkit/compat';
-
-// 함수 참조가 자동으로 정리되어 메모리 누수 방지
-const limitedProcessor = before(2, data => {
-  // 복잡한 데이터 처리
-  return processComplexData(data);
-});
-
-// 2번째 호출 이후에는 원본 함수 참조가 제거됨 (가비지 컬렉션)
+// 첫 쿼리에서만 초기화를 실행해요
+query('SELECT * FROM users'); // '데이터베이스 초기화 중...'을 출력해요
+query('SELECT * FROM products'); // 초기화를 다시 실행하지 않아요
 ```
 
 #### 파라미터

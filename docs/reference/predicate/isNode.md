@@ -27,9 +27,11 @@ if (isNode()) {
 }
 ```
 
-It's also useful when conditionally using Node.js modules:
+It's also useful for reading global objects that differ between environments. The example below reads the operating system and Node.js version from `process` in Node.js, and reads browser information from `navigator` in other environments.
 
 ```typescript
+import { isNode } from 'es-toolkit/predicate';
+
 function getEnvironmentInfo() {
   if (isNode()) {
     return {

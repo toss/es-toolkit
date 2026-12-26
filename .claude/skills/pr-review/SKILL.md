@@ -59,11 +59,13 @@ Read the diff to understand what's changing:
 
 #### d. Label-specific checks
 
+Run `yarn vitest` and `yarn tsc` in `packages/es-toolkit`.
+
 - **compat-fix**: Run `/compat-review {number}`
 - **new-function**: Check completeness (impl + spec + re-export + 4 lang docs)
 - **core-change**: `yarn vitest run src/{category}/{fn}.spec.ts` + review breaking impact
 - **docs**: Check all 4 language files updated consistently
-- **types**: `tsc --noEmit`
+- **types**: `yarn tsc --noEmit`
 
 ### 4. Detect duplicates
 

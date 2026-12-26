@@ -41,11 +41,11 @@ const products = await flatMapAsync(categories, async category => await fetchPro
 
 #### 参数
 
-- `array` (`readonly T[]`)：要转换的数组。
-- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<R[]>`)：将每个元素转换为数组的异步函数。
-- `options` (`FlatMapAsyncOptions`, 可选)：控制并发的选项。
-  - `concurrency` (`number`, 可选)：最大并发操作数。如果未指定，所有操作将并发执行。
+- `array` (`readonly T[]`): 要转换的数组。
+- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<R[]>`): 将每个元素转换为数组的异步函数。
+- `options` (`FlatMapAsyncOptions`, 可选): 控制并发的选项。
+  - `concurrency` (`number`, 可选): 最大并发操作数。如果未指定，所有操作将并发执行。
 
 #### 返回值
 
-(`Promise<R[]>`)：一个 Promise，解析为展平一层的转换值数组。
+(`Promise<R[]>`): 一个 Promise，解析为展平一层的转换值数组。

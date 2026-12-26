@@ -49,18 +49,18 @@ isMatch({ a: 1 }, {}); // true
 isMatch([1, 2, 3], []); // true
 ```
 
-더 직접적이고 빠른 방법들:
+부분 일치가 꼭 필요하지 않다면 더 직접적인 방법이 빠르고 명확해요. 두 객체 전체가 같은지 확인할 때는 `es-toolkit`의 `isEqual`을 쓰고, 몇 개의 프로퍼티만 확인할 때는 `===`로 직접 비교하세요. 마지막 줄처럼 `Object.keys`로 비교하면 첫 번째 단계의 프로퍼티만 `===`로 비교하기 때문에, 중첩된 객체는 같은 객체를 가리킬 때만 일치해요.
 
 ```typescript
-// 완전 동등성 확인 (더 빠름)
 import { isEqual } from 'es-toolkit';
 
+// 두 객체 전체가 같은지 확인해요
 isEqual(obj1, obj2);
 
-// 특정 프로퍼티 확인 (더 명확함)
+// 특정 프로퍼티만 직접 비교해요
 target.a === source.a && target.b === source.b;
 
-// 객체 구조 확인
+// source의 프로퍼티를 첫 번째 단계까지만 비교해요
 Object.keys(source).every(key => target[key] === source[key]);
 ```
 

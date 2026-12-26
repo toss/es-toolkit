@@ -33,7 +33,7 @@ From the PR description and diff, extract:
 
 ### 2. Build comparison test
 
-Create a temporary vitest spec at `src/compat/{category}/_compat-review-{fn}.spec.ts`.
+Create a temporary vitest spec at `packages/es-toolkit/src/compat/{category}/_compat-review-{fn}.spec.ts`.
 
 ```typescript
 import { describe, expect, it } from 'vitest';
@@ -80,6 +80,8 @@ it('description', () => {
 ```
 
 ### 3. Run comparison BEFORE the PR change
+
+Run in `packages/es-toolkit`:
 
 ```bash
 yarn vitest run src/compat/{category}/_compat-review-{fn}.spec.ts

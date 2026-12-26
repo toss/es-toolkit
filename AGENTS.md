@@ -33,31 +33,39 @@ yarn install
 Common commands:
 
 ```bash
+# In packages/es-toolkit
 yarn vitest run                   # Run all tests
 yarn vitest run src/array/chunk   # Run tests for a specific function
-yarn lint                         # oxlint (type-aware, see .oxlintrc.json)
-tsc --noEmit                      # Typecheck
+yarn tsc --noEmit                 # Typecheck
+
+# In the repository root
+yarn lint                         # oxlint on es-toolkit and docs (type-aware, see packages/es-toolkit/.oxlintrc.json)
+yarn format                       # oxfmt on the whole repository
+yarn lint:docs                    # Compare reference doc translations with the English pages
 ```
 
 ## Repository structure
 
 ```
-src/
-  {category}/{fn}.ts          Implementation for the main `es-toolkit` library
-  {category}/{fn}.spec.ts     Unit tests (vitest)
-  compat/{category}/{fn}.ts   Lodash-compatible variant under `es-toolkit/compat`
-  index.ts                    Top-level barrel re-exports
-  {category}/index.ts         Per-category barrel re-exports
+packages/es-toolkit/            The `es-toolkit` package
+  src/
+    {category}/{fn}.ts          Implementation for the main `es-toolkit` library
+    {category}/{fn}.spec.ts     Unit tests (vitest)
+    compat/{category}/{fn}.ts   Lodash-compatible variant under `es-toolkit/compat`
+    index.ts                    Top-level barrel re-exports
+    {category}/index.ts         Per-category barrel re-exports
+  benchmarks/                   Vitest benchmark suite
+  tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
 docs/
   reference/{category}/{fn}.md          English reference docs
   ko/reference/{category}/{fn}.md       Korean reference docs
   ja/reference/{category}/{fn}.md       Japanese reference docs
   zh_hans/reference/{category}/{fn}.md  Simplified Chinese reference docs
-benchmarks/                   Vitest benchmark suite
-tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
 .github/CONTRIBUTING.md       Contribution guide (English / Korean / Simplified Chinese)
 CHANGELOG.md                  User-facing changelog (updated by maintainers at release time)
 ```
+
+Paths that start with `src/`, `benchmarks/`, or `tests/` in this file are relative to `packages/es-toolkit`.
 
 Categories include `array`, `bigint`, `function`, `math`, `object`, `predicate`, `promise`, `set`, `string`, `util`, `error`, and `map`.
 
@@ -65,7 +73,7 @@ Categories include `array`, `bigint`, `function`, `math`, `object`, `predicate`,
 
 es-toolkit values **performance**, **simplicity**, and **detailed documentation** over a wide surface area of features and options.
 
-- **Performance**: every function should match or beat alternative libraries. New features must come with benchmarks.
+- **Performance**: every function should match or beat alternative libraries. New features must come with benchmarks. Above 10% we still weigh the gain against how modern and readable the code is; below 10% style always wins.
 - **Simplicity**: provide the simplest interface for the 85% use case; do not add complex options for every edge case.
 - **Don't reimplement modern JS**: skip functions that are already covered by built-ins (`Array.isArray`, `Number.isNaN`, `Math.min`, `typeof value === 'number'`, etc.) or by TC39 proposals at Stage 3 or above.
 - **Accurate types**: match the inference behavior of TypeScript's `strict` mode.
@@ -76,7 +84,7 @@ For the full text, see [Section 1 of CONTRIBUTING.md](./.github/CONTRIBUTING.md#
 
 ## Coding conventions
 
-- Prefer `for` loops over `reduce`. Local mutability is fine.
+- Prefer `for` loops over `reduce`. Local mutability is fine, but don't reuse mutable state, such as a buffer, across iterations.
 - Prefer built-in JavaScript over custom helpers (`Array.isArray()` over `isArray()`, `typeof value === 'string'` over `isString()`).
 - Use short type parameter names: `T` for elements, `K` for keys, `E` for errors.
 - Use `readonly T[]` for array parameters that are not mutated.
@@ -91,11 +99,11 @@ When adding or changing a function, follow this order:
 
 1. **Add the implementation** under `src/{category}/{fn}.ts` (or `src/compat/{category}/{fn}.ts` for compat-only fixes). Re-export it from `src/{category}/index.ts` and `src/index.ts`.
 2. **Add unit tests** with vitest in `src/{category}/{fn}.spec.ts`. Cover the happy path, edge cases (empty input, `null`/`undefined`, large input), and any Lodash-specific behavior in compat.
-3. **Run the unit tests**:
+3. **Run the unit tests** in `packages/es-toolkit`:
    ```bash
    yarn vitest run src/{category}/{fn}
    ```
-   Then run the full suite (`yarn vitest run`), `yarn lint`, and `tsc --noEmit` before opening the PR.
+   Then run the full suite (`yarn vitest run`), `yarn lint`, and `yarn tsc --noEmit` before opening the PR.
 4. **Add documentation in all four languages** under `docs/`:
 
    - `docs/reference/{category}/{fn}.md` (English)

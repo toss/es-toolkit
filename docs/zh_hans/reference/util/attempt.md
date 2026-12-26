@@ -54,8 +54,8 @@ const [error, data] = await attemptAsync(async () => {
 
 #### 参数
 
-- `func` (`() => T`):要执行的函数。
+- `func` (`() => T`): 要执行的函数。
 
 #### 返回值
 
-(`[null, T] | [E, null]`):成功时返回 `[null, 结果值]` 元组,发生错误时返回 `[错误, null]` 元组。
+(`[null, T] | [E, null]`): 成功时返回 `[null, 结果值]` 元组,发生错误时返回 `[错误, null]` 元组。

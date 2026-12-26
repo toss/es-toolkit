@@ -68,3 +68,17 @@ keyBy(orders, order => `${order.date}-${order.customerId}`);
 #### 返回值
 
 (`Record<K, T>`): 返回一个对象,以生成的键作为属性名,对应元素作为值。如果有多个元素生成相同的键,则最后一个元素将作为值使用。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const items = ['a', 'b', 'c'];
+const result = keyBy(items, (item, index) => index);
+// Returns: { 0: 'a', 1: 'b', 2: 'c' }
+
+// 使用数组参数。
+const numbers = [10, 20, 30];
+const result2 = keyBy(numbers, (item, index, arr) => (item > arr[0] ? 'large' : 'small'));
+// Returns: { small: 10, large: 30 }
+```

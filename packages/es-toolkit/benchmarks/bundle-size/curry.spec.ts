@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { getBundleSize } from './utils/getBundleSize';
+
+describe('curry bundle size', () => {
+  it('lodash-es', async () => {
+    const bundleSize = await getBundleSize('lodash-es', 'curry');
+    expect(bundleSize).toMatchInlineSnapshot(`11055`);
+  });
+
+  it('es-toolkit', async () => {
+    const bundleSize = await getBundleSize('es-toolkit', 'curry');
+    expect(bundleSize).toMatchInlineSnapshot(`209`);
+  });
+
+  it('es-toolkit/compat', async () => {
+    const bundleSize = await getBundleSize('es-toolkit/compat', 'curry');
+    expect(bundleSize).toMatchInlineSnapshot(`735`);
+  });
+});

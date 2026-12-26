@@ -61,6 +61,6 @@ const nameList = reduce(uniqueNames, (acc, name) => [...acc, name.toUpperCase()]
 
 (`A`): 최종 누적된 값을 반환해요.
 
-#### 예외
+#### 에러
 
 (`TypeError`): Set이 비어있고 초기값이 제공되지 않으면 발생해요.
