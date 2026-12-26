@@ -1,0 +1,33 @@
+{
+  "name": "unplugin-integration-tests",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@farmfe/core": "2.0.2",
+    "@jridgewell/trace-mapping": "0.3.31",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@rsbuild/core": "2.3.10",
+    "@rspack/core": "2.3.7",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@vitejs/plugin-vue": "6.1.2",
+    "bun": "1.3.14",
+    "esbuild": "0.28.2",
+    "lodash": "4.18.1",
+    "lodash-es": "4.18.1",
+    "lodash.clonedeep": "4.5.0",
+    "lodash.isequal": "4.5.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rolldown": "1.6.0",
+    "rollup": "5.2.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vite-7": "npm:vite@7.3.8",
+    "vitest": "5.1.2",
+    "vue": "3.5.48",
+    "webpack": "5.114.4"
+  }
+}

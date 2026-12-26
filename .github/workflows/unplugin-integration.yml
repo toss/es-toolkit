@@ -1,0 +1,38 @@
+name: Unplugin Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/unplugin/**'
+      - 'packages/es-toolkit/package.json'
+      - 'packages/es-toolkit/tsdown.config.ts'
+      - 'packages/es-toolkit/.scripts/postbuild.sh'
+      - '.github/workflows/unplugin-integration.yml'
+  schedule:
+    # Finds changes in new versions of the bundlers.
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: read-all
+
+jobs:
+  integration:
+    if: github.event_name != 'schedule' || github.repository == 'toss/es-toolkit'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: corepack enable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: 'yarn'
+      - run: yarn install
+      - name: Integration tests
+        run: yarn workspace @es-toolkit/unplugin test:integration ${{ github.event_name == 'schedule' && '--latest' || '' }}

@@ -1,0 +1,109 @@
+{
+  "name": "@es-toolkit/unplugin",
+  "version": "1.54.0",
+  "private": true,
+  "description": "Bundler plugin that replaces Lodash with es-toolkit/compat and rewrites es-toolkit imports to per-function subpaths.",
+  "homepage": "https://es-toolkit.dev",
+  "bugs": "https://github.com/toss/es-toolkit/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/toss/es-toolkit.git",
+    "directory": "packages/unplugin"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.mts",
+      "default": "./dist/vite.mjs"
+    },
+    "./rollup": {
+      "types": "./dist/rollup.d.mts",
+      "default": "./dist/rollup.mjs"
+    },
+    "./rolldown": {
+      "types": "./dist/rolldown.d.mts",
+      "default": "./dist/rolldown.mjs"
+    },
+    "./webpack": {
+      "types": "./dist/webpack.d.mts",
+      "default": "./dist/webpack.mjs"
+    },
+    "./rspack": {
+      "types": "./dist/rspack.d.mts",
+      "default": "./dist/rspack.mjs"
+    },
+    "./rsbuild": {
+      "types": "./dist/rsbuild.d.mts",
+      "default": "./dist/rsbuild.mjs"
+    },
+    "./esbuild": {
+      "types": "./dist/esbuild.d.mts",
+      "default": "./dist/esbuild.mjs"
+    },
+    "./bun": {
+      "types": "./dist/bun.d.mts",
+      "default": "./dist/bun.mjs"
+    },
+    "./farm": {
+      "types": "./dist/farm.d.mts",
+      "default": "./dist/farm.mjs"
+    },
+    "./next": {
+      "types": "./dist/next.d.mts",
+      "default": "./dist/next.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "prepack": "yarn build",
+    "test": "vitest run",
+    "test:integration": "node integration/run.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "magic-string": "^1.5.3",
+    "oxc-parser": "^0.164.0",
+    "picomatch": "^4.0.3",
+    "unplugin": "^3.8.0"
+  },
+  "peerDependencies": {
+    "es-toolkit": "^1.54.0",
+    "next": ">=15"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.9",
+    "@types/picomatch": "^4.0.2",
+    "es-toolkit": "workspace:^",
+    "esbuild": "^0.28.2",
+    "lodash": "4.18.1",
+    "next": "^16.5.3",
+    "oxlint": "^1.91.0",
+    "oxlint-tsgolint": "^7.0.2005",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.1",
+    "typescript": "^5.8.2",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.10"
+  }
+}
