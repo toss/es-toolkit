@@ -368,6 +368,26 @@ describe('cloneDeep', () => {
     expect(cloned).toEqual(buffer);
   });
 
+  it('should not share memory between a buffer and its clone', () => {
+    const buffer = Buffer.from([1, 2, 3]);
+
+    const cloned = cloneDeep(buffer);
+    cloned[0] = 99;
+
+    expect(Buffer.isBuffer(cloned)).toBe(true);
+    expect(cloned).toEqual(Buffer.from([99, 2, 3]));
+    expect(buffer).toEqual(Buffer.from([1, 2, 3]));
+  });
+
+  it('should keep references to the same buffer shared within the clone', () => {
+    const buffer = Buffer.from([1, 2, 3]);
+
+    const cloned = cloneDeep({ a: buffer, b: buffer });
+
+    expect(cloned.a).not.toBe(buffer);
+    expect(cloned.a).toBe(cloned.b);
+  });
+
   it('should clone read-only properties', () => {
     const object: any = {};
 
