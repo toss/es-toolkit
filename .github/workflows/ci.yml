@@ -40,6 +40,7 @@ jobs:
           cache: 'yarn'
       - run: yarn install
       - name: Typecheck
+        working-directory: packages/es-toolkit
         run: yarn tsc --noEmit
 
   pre-pack:
@@ -53,10 +54,13 @@ jobs:
           cache: 'yarn'
       - run: yarn install
       - name: Build
+        working-directory: packages/es-toolkit
         run: yarn pack --out package.tgz
       - name: Check Dist
+        working-directory: packages/es-toolkit
         run: node --test .scripts/check-dist.mjs
       - name: Check Package Types
+        working-directory: packages/es-toolkit
         run: yarn attw package.tgz
 
   check-peer:
@@ -70,6 +74,7 @@ jobs:
           cache: 'yarn'
       - run: yarn install
       - name: Check Peer Dependency
+        working-directory: packages/es-toolkit
         run: ./.scripts/check-peer.sh || (echo "Peer Dependency 오류가 발생했습니다."; exit 1)
 
   compat-node6:
@@ -110,7 +115,7 @@ jobs:
           tar -xJf node6.tar.xz -C node6 --strip-components=1
           rm node6.tar.xz
       - name: Run es-toolkit/compat on Node.js 6
-        run: ./node6/bin/node tests/browser-compat/dist-fixtures/node6/run.cjs
+        run: ./node6/bin/node packages/es-toolkit/tests/browser-compat/dist-fixtures/node6/run.cjs
 
   test:
     runs-on: ubuntu-latest
@@ -125,6 +130,15 @@ jobs:
           cache: 'yarn'
       - run: yarn install
       - name: vitest
+        working-directory: packages/es-toolkit
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            yarn vitest --changed ${{ github.event.pull_request.base.sha }} --reporter=github-actions
+          else
+            yarn vitest --reporter=github-actions
+          fi
+      - name: vitest (docs)
+        working-directory: docs
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             yarn vitest --changed ${{ github.event.pull_request.base.sha }} --reporter=github-actions

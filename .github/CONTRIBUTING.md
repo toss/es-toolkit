@@ -22,6 +22,8 @@ To get started:
 2. Enable Corepack: `corepack enable`
 3. Install dependencies: `yarn install`
 
+This repository is a monorepo. The source, tests, and benchmarks of `es-toolkit` live in [`packages/es-toolkit`](../packages/es-toolkit), and the documentation lives in [`docs`](../docs). Run `yarn vitest run` and `yarn tsc --noEmit` in `packages/es-toolkit`.
+
 ## 1. Our Design Principles
 
 Note that we value performance, simplicity of implementation, and detailed documentation. We do not aim for supporting a variety of features and options. Our goal is to provide a small set of performant and well-functioning utilities.
@@ -56,7 +58,7 @@ To help projects using [`Lodash`](https://lodash.com/docs/4.17.15) migrate easil
 
 All functions es-toolkit provides should be more performant than or similar with that of alternative libraries provide.
 
-We measure the performance of our library every time our code is edited. We are using [Vitest's benchmark feature](https://vitest.dev/api/#bench). For our benchmark code, please refer to our [benchmark directory](https://github.com/toss/es-toolkit/tree/main/benchmarks).
+We measure the performance of our library every time our code is edited. We are using [Vitest's benchmark feature](https://vitest.dev/api/#bench). For our benchmark code, please refer to our [benchmark directory](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks).
 
 When a new function is added, benchmark code should be added along with it. See [4.1 What we accept](#41-what-we-accept) for what to attach when you open a pull request.
 
@@ -190,6 +192,12 @@ You can raise your own pull request. The title of your pull request should match
 
 Please do not edit `CHANGELOG.md` in your pull request. Maintainers update it at every release.
 
+If your branch was created before `es-toolkit` moved into `packages/es-toolkit`, update it with this command. It also moves the files you added to the new folder.
+
+```bash
+git -c merge.directoryRenames=true merge main
+```
+
 ### 4.1 What we accept
 
 Anything we merge has to be maintained for as long as the library exists, and we already have a long queue of open pull requests waiting for review. So we accept a narrow set of changes, and we would rather tell you which ones up front than let you find out after the work is done.
@@ -214,7 +222,7 @@ We ask for this because we cannot tell an actual improvement from a change that 
 
 Benchmark results are necessary but not sufficient. We also weigh the gain against how modern and readable the implementation is, as described in [1.3 Simplicity](#13-simplicity).
 
-Our benchmarks use [Vitest's benchmark feature](https://vitest.dev/api/#bench) and live in the [benchmark directory](https://github.com/toss/es-toolkit/tree/main/benchmarks).
+Our benchmarks use [Vitest's benchmark feature](https://vitest.dev/api/#bench) and live in the [benchmark directory](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks).
 
 #### Fixing behavior that differs from Lodash
 
