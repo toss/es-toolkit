@@ -67,7 +67,7 @@ The output is authoritative for the installed version. A function can exist in m
 
 If es-toolkit is not resolvable, say that the installed version cannot be verified. Do not invent a function name.
 
-When the current project is the es-toolkit source repository itself, search `src/` and its specs directly instead of requiring a built package.
+When the current project is the es-toolkit source repository itself, search `packages/es-toolkit/src/` and its specs directly instead of requiring a built package.
 
 ### 3. Read the real declaration
 
