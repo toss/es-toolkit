@@ -9,7 +9,7 @@ describe('isEqual bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'isEqual');
-    expect(bundleSize).toMatchInlineSnapshot(`3408`);
+    expect(bundleSize).toMatchInlineSnapshot(`3492`);
   });
 
   it('es-toolkit/compat', async () => {
