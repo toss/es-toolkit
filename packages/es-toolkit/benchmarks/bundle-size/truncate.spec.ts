@@ -9,6 +9,6 @@ describe('truncate bundle size', () => {
 
   it('es-toolkit/compat', async () => {
     const bundleSize = await getBundleSize('es-toolkit/compat', 'truncate');
-    expect(bundleSize).toMatchInlineSnapshot(`1019`);
+    expect(bundleSize).toMatchInlineSnapshot(`1659`);
   });
 });
