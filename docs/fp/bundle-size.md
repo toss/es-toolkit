@@ -26,4 +26,4 @@ import { filter } from 'remeda';
 console.log(filter);
 ```
 
-See the benchmark files in `benchmarks/bundle-size/fp/` for the exact scripts.
+See the benchmark files in `packages/es-toolkit/benchmarks/bundle-size/fp/` for the exact scripts.

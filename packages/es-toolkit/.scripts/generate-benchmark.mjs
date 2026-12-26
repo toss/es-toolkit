@@ -25,8 +25,8 @@ const RUNS = 5;
 const filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(filename), '..');
 const PERFORMANCE_DIR = path.join(ROOT, 'benchmarks', 'performance');
-const OUT_JSON = path.join(ROOT, 'docs', 'data', 'benchmark-results.json');
-const FP_OUT_JSON = path.join(ROOT, 'docs', 'data', 'fp-benchmark-results.json');
+const OUT_JSON = path.join(ROOT, '..', '..', 'docs', 'data', 'benchmark-results.json');
+const FP_OUT_JSON = path.join(ROOT, '..', '..', 'docs', 'data', 'fp-benchmark-results.json');
 
 async function main() {
   const packageJson = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8'));

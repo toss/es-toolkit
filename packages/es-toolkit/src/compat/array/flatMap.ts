@@ -95,7 +95,7 @@ export function flatMap(collection: object | null | undefined, iteratee: string)
  *   { user: 'fred', age: 40, active: false }
  * ];
  * flatMap(users, { active: false });
- * // => [false]
+ * // => [false, true]
  */
 export function flatMap(collection: object | null | undefined, iteratee: object): boolean[];
 

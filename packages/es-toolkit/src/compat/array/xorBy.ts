@@ -61,7 +61,7 @@ export function xorBy<T>(
  *
  * @example
  * xorBy([1.2, 2.3], [3.4, 4.5], [5.6, 6.7], Math.floor);
- * // => [1.2, 3.4, 5.6]
+ * // => [1.2, 2.3, 3.4, 4.5, 5.6, 6.7]
  */
 export function xorBy<T>(
   arrays: ArrayLike<T> | null | undefined,

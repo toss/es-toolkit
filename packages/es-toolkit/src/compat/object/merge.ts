@@ -115,7 +115,7 @@ export function merge(object: any, ...otherArgs: any[]): any;
  *
  * const result = merge(target, source);
  * console.log(result);
- * // Output: { a: [3], b: { x: 1, y: 2 } }
+ * // Output: { a: [3, 2], b: { x: 1, y: 2 } }
  *
  * @example
  * const target = { a: null };
