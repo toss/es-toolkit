@@ -6,6 +6,6 @@ import { DOMException } from '../_internal/DOMException.ts';
  */
 export class AbortError extends DOMException {
   constructor(message = 'The operation was aborted') {
-    super(message);
+    super(message, 'AbortError');
   }
 }
