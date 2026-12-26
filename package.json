@@ -19,13 +19,13 @@
     "build": "yarn workspace es-toolkit build",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "yarn workspace es-toolkit lint && yarn workspace docs lint",
+    "lint": "yarn workspace es-toolkit lint && yarn workspace @es-toolkit/unplugin lint && yarn workspace docs lint",
     "lint:docs": "markdownlint-cli2 \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
     "lint:docs:fix": "markdownlint-cli2 --fix \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
-    "lint:fix": "yarn workspace es-toolkit lint:fix && yarn workspace docs lint:fix",
+    "lint:fix": "yarn workspace es-toolkit lint:fix && yarn workspace @es-toolkit/unplugin lint:fix && yarn workspace docs lint:fix",
     "packlint": "packlint sort -R",
     "test": "yarn workspace es-toolkit test && yarn workspace docs test",
-    "typecheck": "yarn workspace es-toolkit typecheck"
+    "typecheck": "yarn workspace es-toolkit typecheck && yarn workspace @es-toolkit/unplugin typecheck"
   },
   "devDependencies": {
     "@types/broken-link-checker": "0.7.3",

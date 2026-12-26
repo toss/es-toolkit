@@ -145,3 +145,43 @@ jobs:
           else
             yarn vitest --reporter=github-actions
           fi
+
+  unplugin:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20.19', '22.12', '24']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: corepack enable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: 'yarn'
+      - run: yarn install
+      # The plugin reads the functions of es-toolkit from its built files.
+      - name: Build es-toolkit
+        run: yarn build
+      - name: Typecheck
+        run: yarn workspace @es-toolkit/unplugin typecheck
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: vitest
+        run: yarn workspace @es-toolkit/unplugin test --reporter=github-actions
+
+  unplugin-smoke:
+    # Runs on every change, because the plugin depends on how the files of es-toolkit are laid out. The other bundlers
+    # run in unplugin-integration.yml.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: corepack enable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: 'yarn'
+      - run: yarn install
+      - name: Integration tests with esbuild and Rolldown
+        run: yarn workspace @es-toolkit/unplugin test:integration tests/manifest.spec.ts tests/bundlers.spec.ts -t 'manifest|esbuild|Rolldown'

@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import type { NextConfig } from 'next';
+import { withEsToolkit } from '../src/next.ts';
+
+const SCRIPTS = '*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}';
+const rule = {
+  loaders: [{ loader: expect.stringMatching(/next-loader\.mjs$/), options: {} }],
+  condition: { content: expect.any(RegExp) },
+};
+
+describe('withEsToolkit', () => {
+  it('keeps the config, and adds a rule for Turbopack', () => {
+    const config = withEsToolkit({ reactStrictMode: true, turbopack: { root: '/app', rules: { '*.svg': ['svg'] } } });
+
+    expect(config.reactStrictMode).toBe(true);
+    expect(config.turbopack).toEqual({ root: '/app', rules: { '*.svg': ['svg'], [SCRIPTS]: rule } });
+  });
+
+  it('adds the rule after the rules of the user for the same files', () => {
+    const existing = { loaders: ['a'] };
+
+    expect(withEsToolkit({ turbopack: { rules: { [SCRIPTS]: existing } } }).turbopack?.rules?.[SCRIPTS]).toEqual([
+      existing,
+      rule,
+    ]);
+    expect(withEsToolkit({ turbopack: { rules: { [SCRIPTS]: ['a', existing] } } }).turbopack?.rules?.[SCRIPTS]).toEqual(
+      ['a', existing, rule]
+    );
+  });
+
+  it('adds the webpack plugin to the result of the `webpack` function', () => {
+    const { webpack } = withEsToolkit({ webpack: config => ({ ...config, name: 'user' }) });
+    const result = webpack!({ plugins: ['a'] }, {} as never);
+
+    expect(result.name).toBe('user');
+    expect(result.plugins).toEqual(['a', { apply: expect.any(Function) }]);
+    expect(withEsToolkit().webpack!({ plugins: [] }, {} as never).plugins).toHaveLength(1);
+  });
+
+  it('wraps a function', async () => {
+    const wrapped = withEsToolkit(async (phase: string): Promise<NextConfig> => ({ basePath: `/${phase}` }));
+    const config = await wrapped('build', { defaultConfig: {} });
+
+    expect(config.basePath).toBe('/build');
+    expect(config.turbopack?.rules).toEqual({ [SCRIPTS]: rule });
+  });
+});
