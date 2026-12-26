@@ -133,4 +133,12 @@ describe('assign', () => {
     expect(booleanTarget.valueOf()).toBe(true);
     expect(booleanTarget.a).toBe(1);
   });
+
+  it(`\`assign\` should not pollute the prototype through a \`__proto__\` key`, () => {
+    const actual: any = func({}, JSON.parse('{"__proto__":{"isAdmin":true}}'));
+
+    expect(actual.isAdmin).toBeUndefined();
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+    expect(({} as any).isAdmin).toBeUndefined();
+  });
 });

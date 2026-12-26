@@ -1,4 +1,5 @@
 import { keysIn } from './keysIn.ts';
+import { assignValue } from '../../_internal/assignValue.ts';
 import { eq } from '../util/eq.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -205,7 +206,7 @@ function assignInWithImpl(
     const newValue = customized === undefined ? srcValue : customized;
 
     if (!(key in object) || !eq(objValue, newValue)) {
-      object[key] = newValue;
+      assignValue(object, key, newValue);
     }
   }
 }
