@@ -31,3 +31,17 @@ group('pullAllWith/largeArray', () => {
     do_not_optimize(lodash.pullAllWith([...largeArray], valuesToRemove, comparator));
   });
 });
+
+group('pullAllWith/sparseArray', () => {
+  const array = new Array<number>(10000);
+  array[5000] = 100;
+  const valuesToRemove = Array.from({ length: 100 }, (_, i) => i);
+
+  bench('es-toolkit/pullAllWith', () => {
+    do_not_optimize(pullAllWithToolkit(array.slice(), valuesToRemove));
+  });
+
+  bench('lodash/pullAllWith', () => {
+    do_not_optimize(lodash.pullAllWith(array.slice(), valuesToRemove));
+  });
+});
