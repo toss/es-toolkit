@@ -20,10 +20,11 @@ const boundFunction = bind(func, thisObj, ...partialArgs);
 
 関数の `this` コンテキストを固定したり、一部の引数を事前に提供したい場合は `bind` を使用してください。特に、プレースホルダーを使用して特定の位置の引数を後で提供したい場合に便利です。
 
+`bind` に関数と `this` として使うオブジェクト、事前に渡す引数を渡すと、新しい関数を返します。返された関数を呼び出すと、事前に渡した引数の後ろに新しく渡した引数が付いて、元の関数が呼び出されます。下の例では、`this` が `object` に、最初の引数が `'こんにちは'` に固定されます。
+
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-// 基本的な使用法
 function greet(greeting, punctuation) {
   return greeting + ' ' + this.user + punctuation;
 }
@@ -31,25 +32,27 @@ function greet(greeting, punctuation) {
 const object = { user: '田中' };
 const boundGreet = bind(greet, object, 'こんにちは');
 
-console.log(boundGreet('!')); // "こんにちは 田中!"
-console.log(boundGreet('~')); // "こんにちは 田中~"
+// 最後の引数だけを渡します
+console.log(boundGreet('!')); // 'こんにちは 田中!'
+console.log(boundGreet('~')); // 'こんにちは 田中~'
 ```
 
-ネイティブ bind との比較:
+`bind.placeholder` を使わないなら、ネイティブの `Function.prototype.bind()` と結果は同じです。ネイティブの `bind` の方が高速なので、その場合はネイティブの `bind` を使ってください。
 
 ```typescript
-// bind を使用
 import { bind } from 'es-toolkit/compat';
 
-const boundFn1 = bind(func, thisObj, 'arg1');
+// compat の bind を使います
+const boundGreet1 = bind(greet, object, 'こんにちは');
 
-// ネイティブ bind を使用（より高速）
-const boundFn2 = func.bind(thisObj, 'arg1');
+// ネイティブの bind を使います(より高速)
+const boundGreet2 = greet.bind(object, 'こんにちは');
 
-// 結果は同じだがネイティブの方が高速
+console.log(boundGreet1('!')); // 'こんにちは 田中!'
+console.log(boundGreet2('!')); // 'こんにちは 田中!'
 ```
 
-プレースホルダー機能の使用:
+`bind.placeholder` を渡すと、その位置を空けたまま、後ろの引数を先に決められます。空けた位置は、返された関数を呼び出すときに渡した引数で前から順に埋められます。下の例では、最後の引数である `'点'` だけを事前に決め、前の 3 つの引数は呼び出すときに渡します。
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -58,110 +61,14 @@ function calculate(operation, a, b, suffix) {
   return `${a} ${operation} ${b} = ${operation === '+' ? a + b : a - b}${suffix}`;
 }
 
-// プレースホルダーで特定の位置の引数を後で提供
-const calcWithSuffix = bind(
-  calculate,
-  null,
-  bind.placeholder, // operation は後で提供
-  bind.placeholder, // a は後で提供
-  bind.placeholder, // b は後で提供
-  '点' // suffix は事前に提供
-);
+// 前の 3 つの位置を空けて、最後の引数だけを決めます
+const calcWithSuffix = bind(calculate, null, bind.placeholder, bind.placeholder, bind.placeholder, '点');
 
-console.log(calcWithSuffix('+', 5, 3)); // "5 + 3 = 8点"
-console.log(calcWithSuffix('-', 10, 4)); // "10 - 4 = 6点"
+console.log(calcWithSuffix('+', 5, 3)); // '5 + 3 = 8点'
+console.log(calcWithSuffix('-', 10, 4)); // '10 - 4 = 6点'
 ```
 
-より実用的なプレースホルダーの例:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-function apiRequest(method, url, options, callback) {
-  // API リクエストロジック
-  console.log(`${method} ${url}`, options);
-  callback(`${method} リクエスト完了`);
-}
-
-// POST リクエスト用の部分適用関数を作成
-const postRequest = bind(
-  apiRequest,
-  null,
-  'POST', // method を固定
-  bind.placeholder, // url は後で提供
-  { 'Content-Type': 'application/json' }, // options を固定
-  bind.placeholder // callback は後で提供
-);
-
-postRequest('/api/users', result => {
-  console.log(result); // "POST リクエスト完了"
-});
-
-postRequest('/api/products', result => {
-  console.log(result); // "POST リクエスト完了"
-});
-```
-
-メソッドのバインディング:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class Logger {
-  constructor(prefix) {
-    this.prefix = prefix;
-  }
-
-  log(level, message) {
-    console.log(`[${this.prefix}] ${level}: ${message}`);
-  }
-}
-
-const logger = new Logger('MyApp');
-
-// 別のコンテキストで使用するためにメソッドをバインド
-const logError = bind(logger.log, logger, 'ERROR');
-const logInfo = bind(logger.log, logger, 'INFO');
-
-// 独立して使用可能
-setTimeout(() => logError('サーバー接続失敗'), 1000);
-setTimeout(() => logInfo('アプリケーション起動'), 2000);
-```
-
-イベントハンドラーでの活用:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class ButtonHandler {
-  constructor(name) {
-    this.name = name;
-    this.clickCount = 0;
-  }
-
-  handleClick(event, customData) {
-    this.clickCount++;
-    console.log(`${this.name} ボタンクリック #${this.clickCount}`);
-    console.log('カスタムデータ:', customData);
-    console.log('イベントタイプ:', event.type);
-  }
-}
-
-const handler = new ButtonHandler('メニュー');
-
-// カスタムデータは事前に提供し、イベントは後で渡す
-const boundHandler = bind(
-  handler.handleClick,
-  handler,
-  bind.placeholder, // event は後で
-  'メニュー選択済み' // customData は事前に提供
-);
-
-// DOM イベントに接続（event が自動的に最初の引数として渡される）
-document.getElementById('menu-btn')?.addEventListener('click', boundHandler);
-```
-
-コンストラクタ関数もサポート:
+返された関数を `new` で呼び出すと、`this` として渡した値は無視され、元の関数をコンストラクタとして呼び出します。下の例では、`city` を `'ソウル'` に決めておいたコンストラクタを作り、`new` で呼び出して `Person` インスタンスを作成します。
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -169,35 +76,28 @@ import { bind } from 'es-toolkit/compat';
 function Person(name, age, city) {
   this.name = name;
   this.age = age;
-  this.city = city || 'ソウル';
+  this.city = city;
 }
 
-// ソウル居住者を作成するコンストラクタ
 const SeoulPerson = bind(Person, null, bind.placeholder, bind.placeholder, 'ソウル');
 
-const person1 = new SeoulPerson('田中', 30);
-const person2 = new SeoulPerson('鈴木', 25);
-
-console.log(person1); // Person { name: '田中', age: 30, city: 'ソウル' }
-console.log(person2); // Person { name: '鈴木', age: 25, city: 'ソウル' }
+// new で呼び出すと Person インスタンスが作成されます
+const person = new SeoulPerson('田中', 30);
+console.log(person); // Person { name: '田中', age: 30, city: 'ソウル' }
 ```
 
-関数型プログラミングでの活用:
+コールバックとして渡す関数の引数を一部固定したいときに便利です。下の例では、`parseInt` の 2 番目の引数である基数を `10` に固定します。そのため、`map` が渡すインデックスが基数として使われず、すべての文字列を 10 進数に変換します。
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-const numbers = [1, 2, 3, 4, 5];
-
-// parseInt の基数を 10 に固定
+// 最初の位置は空けて、基数を 10 に固定します
 const parseDecimal = bind(parseInt, null, bind.placeholder, 10);
 
-// map で安全に使用
-const parsed = ['1', '2', '3'].map(parseDecimal);
-console.log(parsed); // [1, 2, 3]
+console.log(['1', '2', '3'].map(parseDecimal)); // [1, 2, 3]
 
-// 通常の parseInt 使用時の問題
-const problematic = ['1', '2', '3'].map(parseInt); // [1, NaN, NaN]
+// parseInt をそのまま渡すと、インデックスが基数として使われます
+console.log(['1', '2', '3'].map(parseInt)); // [1, NaN, NaN]
 ```
 
 #### パラメータ

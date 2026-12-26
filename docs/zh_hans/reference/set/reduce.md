@@ -55,12 +55,12 @@ const nameList = reduce(uniqueNames, (acc, name) => [...acc, name.toUpperCase()]
 
 - `set` (`Set<T>`): 要归约的Set。
 - `callback` (`(accumulator: A, value: T, value2: T, set: Set<T>) => A`): 处理每个元素并更新累加器的函数。
-- `initialValue` (`A`,可选): 累加器的初始值。如果未提供,则使用Set中的第一个元素。
+- `initialValue` (`A`, 可选): 累加器的初始值。如果未提供,则使用Set中的第一个元素。
 
 #### 返回值
 
 (`A`): 最终累积的值。
 
-#### 抛出
+#### 错误
 
 (`TypeError`): 如果Set为空且未提供初始值。

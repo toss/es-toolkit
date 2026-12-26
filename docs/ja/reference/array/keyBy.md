@@ -68,3 +68,17 @@ keyBy(orders, order => `${order.date}-${order.customerId}`);
 #### 戻り値
 
 (`Record<K, T>`): 生成されたキーをプロパティ名とし、対応する要素を値とするオブジェクトを返します。同じキーを生成する要素が複数ある場合、最後の要素が値として使用されます。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+const items = ['a', 'b', 'c'];
+const result = keyBy(items, (item, index) => index);
+// Returns: { 0: 'a', 1: 'b', 2: 'c' }
+
+// 配列パラメータを使用します。
+const numbers = [10, 20, 30];
+const result2 = keyBy(numbers, (item, index, arr) => (item > arr[0] ? 'large' : 'small'));
+// Returns: { small: 10, large: 30 }
+```

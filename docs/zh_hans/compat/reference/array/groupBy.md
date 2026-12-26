@@ -72,7 +72,7 @@ const byName = groupBy(products, ['name', 'apple']);
 #### 参数
 
 - `collection` (`ArrayLike<T> | Record<any, T> | null | undefined`): 要分组的数组或对象。
-- `iteratee` (`Function | PropertyKey | Array | Object`, 选择): 分组条件。可以是函数、属性名、属性-值对或部分对象。默认值是 `identity` 函数。
+- `iteratee` (`Function | PropertyKey | Array | Object`, 可选): 分组条件。可以是函数、属性名、属性-值对或部分对象。默认值是 `identity` 函数。
 
 #### 返回值
 

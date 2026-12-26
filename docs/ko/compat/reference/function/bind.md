@@ -20,10 +20,11 @@ const boundFunction = bind(func, thisObj, ...partialArgs);
 
 함수의 `this` 컨텍스트를 고정하거나 일부 인수를 미리 제공하고 싶을 때 `bind`를 사용하세요. 특히 placeholder를 사용해서 특정 위치의 인수를 나중에 제공하고 싶을 때 유용해요.
 
+`bind`에 함수와 `this`로 쓸 객체, 미리 넘길 인수를 넘기면 새 함수를 반환해요. 반환된 함수를 호출하면 미리 넘긴 인수 뒤에 새로 넘긴 인수가 붙어서 원래 함수가 호출돼요. 아래 예시에서는 `this`가 `object`로, 첫 번째 인수가 `'안녕하세요'`로 고정돼요.
+
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-// 기본 사용법
 function greet(greeting, punctuation) {
   return greeting + ' ' + this.user + punctuation;
 }
@@ -31,25 +32,27 @@ function greet(greeting, punctuation) {
 const object = { user: '김철수' };
 const boundGreet = bind(greet, object, '안녕하세요');
 
-console.log(boundGreet('!')); // "안녕하세요 김철수!"
-console.log(boundGreet('~')); // "안녕하세요 김철수~"
+// 마지막 인수만 넘겨요
+console.log(boundGreet('!')); // '안녕하세요 김철수!'
+console.log(boundGreet('~')); // '안녕하세요 김철수~'
 ```
 
-네이티브 bind와 비교:
+`bind.placeholder`를 쓰지 않는다면 네이티브 `Function.prototype.bind()`와 결과가 같아요. 네이티브 `bind`가 더 빠르니, 이럴 때는 네이티브 `bind`를 쓰세요.
 
 ```typescript
-// bind 사용
 import { bind } from 'es-toolkit/compat';
 
-const boundFn1 = bind(func, thisObj, 'arg1');
+// compat의 bind를 써요
+const boundGreet1 = bind(greet, object, '안녕하세요');
 
-// 네이티브 bind 사용 (더 빠름)
-const boundFn2 = func.bind(thisObj, 'arg1');
+// 네이티브 bind를 써요 (더 빠름)
+const boundGreet2 = greet.bind(object, '안녕하세요');
 
-// 결과는 동일하지만 네이티브가 더 빠름
+console.log(boundGreet1('!')); // '안녕하세요 김철수!'
+console.log(boundGreet2('!')); // '안녕하세요 김철수!'
 ```
 
-placeholder 기능 사용:
+`bind.placeholder`를 넘기면 그 자리를 비워 두고 뒤에 있는 인수를 먼저 정할 수 있어요. 비워 둔 자리는 반환된 함수를 호출할 때 넘긴 인수로 앞에서부터 채워져요. 아래 예시에서는 마지막 인수인 `'점'`만 미리 정하고, 앞의 세 인수는 호출할 때 넘겨요.
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -58,110 +61,14 @@ function calculate(operation, a, b, suffix) {
   return `${a} ${operation} ${b} = ${operation === '+' ? a + b : a - b}${suffix}`;
 }
 
-// placeholder로 특정 위치의 인수를 나중에 제공
-const calcWithSuffix = bind(
-  calculate,
-  null,
-  bind.placeholder, // operation은 나중에 제공
-  bind.placeholder, // a는 나중에 제공
-  bind.placeholder, // b는 나중에 제공
-  '점' // suffix는 미리 제공
-);
+// 앞의 세 자리를 비워 두고 마지막 인수만 정해요
+const calcWithSuffix = bind(calculate, null, bind.placeholder, bind.placeholder, bind.placeholder, '점');
 
-console.log(calcWithSuffix('+', 5, 3)); // "5 + 3 = 8점"
-console.log(calcWithSuffix('-', 10, 4)); // "10 - 4 = 6점"
+console.log(calcWithSuffix('+', 5, 3)); // '5 + 3 = 8점'
+console.log(calcWithSuffix('-', 10, 4)); // '10 - 4 = 6점'
 ```
 
-더 실용적인 placeholder 예제:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-function apiRequest(method, url, options, callback) {
-  // API 요청 로직
-  console.log(`${method} ${url}`, options);
-  callback(`${method} 요청 완료`);
-}
-
-// POST 요청을 위한 부분 적용 함수 생성
-const postRequest = bind(
-  apiRequest,
-  null,
-  'POST', // method 고정
-  bind.placeholder, // url은 나중에 제공
-  { 'Content-Type': 'application/json' }, // options 고정
-  bind.placeholder // callback은 나중에 제공
-);
-
-postRequest('/api/users', result => {
-  console.log(result); // "POST 요청 완료"
-});
-
-postRequest('/api/products', result => {
-  console.log(result); // "POST 요청 완료"
-});
-```
-
-메서드 바인딩:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class Logger {
-  constructor(prefix) {
-    this.prefix = prefix;
-  }
-
-  log(level, message) {
-    console.log(`[${this.prefix}] ${level}: ${message}`);
-  }
-}
-
-const logger = new Logger('MyApp');
-
-// 메서드를 다른 컨텍스트에서 사용하기 위해 바인딩
-const logError = bind(logger.log, logger, 'ERROR');
-const logInfo = bind(logger.log, logger, 'INFO');
-
-// 이제 독립적으로 사용 가능
-setTimeout(() => logError('서버 연결 실패'), 1000);
-setTimeout(() => logInfo('애플리케이션 시작됨'), 2000);
-```
-
-이벤트 핸들러에서 활용:
-
-```typescript
-import { bind } from 'es-toolkit/compat';
-
-class ButtonHandler {
-  constructor(name) {
-    this.name = name;
-    this.clickCount = 0;
-  }
-
-  handleClick(event, customData) {
-    this.clickCount++;
-    console.log(`${this.name} 버튼 클릭 #${this.clickCount}`);
-    console.log('커스텀 데이터:', customData);
-    console.log('이벤트 타입:', event.type);
-  }
-}
-
-const handler = new ButtonHandler('메뉴');
-
-// 커스텀 데이터는 미리 제공하고, 이벤트는 나중에 전달
-const boundHandler = bind(
-  handler.handleClick,
-  handler,
-  bind.placeholder, // event는 나중에
-  '메뉴 선택됨' // customData는 미리 제공
-);
-
-// DOM 이벤트에 연결 (event가 자동으로 첫 번째 인수로 전달됨)
-document.getElementById('menu-btn')?.addEventListener('click', boundHandler);
-```
-
-생성자 함수도 지원:
+반환된 함수를 `new`로 호출하면 `this`로 넘긴 값은 무시되고 원래 함수를 생성자로 호출해요. 아래 예시에서는 `city`를 `'서울'`로 정해 둔 생성자를 만들고, `new`로 호출해서 `Person` 인스턴스를 만들어요.
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
@@ -169,35 +76,28 @@ import { bind } from 'es-toolkit/compat';
 function Person(name, age, city) {
   this.name = name;
   this.age = age;
-  this.city = city || '서울';
+  this.city = city;
 }
 
-// 서울 거주자를 만드는 생성자
 const SeoulPerson = bind(Person, null, bind.placeholder, bind.placeholder, '서울');
 
-const person1 = new SeoulPerson('김철수', 30);
-const person2 = new SeoulPerson('이영희', 25);
-
-console.log(person1); // Person { name: '김철수', age: 30, city: '서울' }
-console.log(person2); // Person { name: '이영희', age: 25, city: '서울' }
+// new로 호출하면 Person 인스턴스가 만들어져요
+const person = new SeoulPerson('김철수', 30);
+console.log(person); // Person { name: '김철수', age: 30, city: '서울' }
 ```
 
-함수형 프로그래밍에서 활용:
+콜백으로 넘길 함수의 인수를 일부 고정할 때 유용해요. 아래 예시는 `parseInt`의 두 번째 인수인 기수를 `10`으로 고정해요. 그래서 `map`이 넘기는 인덱스가 기수로 쓰이지 않고, 모든 문자열을 10진수로 바꿔요.
 
 ```typescript
 import { bind } from 'es-toolkit/compat';
 
-const numbers = [1, 2, 3, 4, 5];
-
-// parseInt의 기수를 10으로 고정
+// 첫 번째 자리는 비워 두고 기수를 10으로 고정해요
 const parseDecimal = bind(parseInt, null, bind.placeholder, 10);
 
-// map에서 안전하게 사용
-const parsed = ['1', '2', '3'].map(parseDecimal);
-console.log(parsed); // [1, 2, 3]
+console.log(['1', '2', '3'].map(parseDecimal)); // [1, 2, 3]
 
-// 일반 parseInt 사용 시 문제
-const problematic = ['1', '2', '3'].map(parseInt); // [1, NaN, NaN]
+// parseInt를 그대로 넘기면 인덱스가 기수로 쓰여요
+console.log(['1', '2', '3'].map(parseInt)); // [1, NaN, NaN]
 ```
 
 #### 파라미터

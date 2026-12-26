@@ -1,367 +1,44 @@
 {
-  "name": "es-toolkit",
-  "version": "1.52.0",
-  "description": "A state-of-the-art, high-performance JavaScript utility library with a small bundle size and strong type annotations.",
-  "homepage": "https://es-toolkit.dev",
-  "bugs": "https://github.com/toss/es-toolkit/issues",
+  "name": "es-toolkit-monorepo",
+  "private": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/toss/es-toolkit.git"
   },
   "license": "MIT",
-  "sideEffects": false,
-  "jsdelivr": "./dist/browser.global.js",
-  "unpkg": "./dist/browser.global.js",
   "packageManager": "yarn@4.12.0",
-  "exports": {
-    ".": "./src/index.ts",
-    "./array": "./src/array/index.ts",
-    "./bigint": "./src/bigint/index.ts",
-    "./compat": "./src/compat/index.ts",
-    "./error": "./src/error/index.ts",
-    "./fp": "./src/fp/index.ts",
-    "./fp/iterator": "./src/fp/iterator/index.ts",
-    "./function": "./src/function/index.ts",
-    "./iterator": "./src/iterator/index.ts",
-    "./map": "./src/map/index.ts",
-    "./math": "./src/math/index.ts",
-    "./object": "./src/object/index.ts",
-    "./predicate": "./src/predicate/index.ts",
-    "./promise": "./src/promise/index.ts",
-    "./set": "./src/set/index.ts",
-    "./string": "./src/string/index.ts",
-    "./server": "./src/server/index.ts",
-    "./types": "./src/types/index.ts",
-    "./util": "./src/util/index.ts",
-    "./util/hash": {
-      "node": "./src/util/hash/node.ts",
-      "default": "./src/util/hash/browser.ts"
-    },
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "NOTICE",
-    "dist",
-    "compat",
-    "*.d.ts",
-    "array.js",
-    "bigint.js",
-    "compat.js",
-    "error.js",
-    "fp.js",
-    "fp/iterator.js",
-    "fp/iterator.d.ts",
-    "util/hash.js",
-    "util/hash.d.ts",
-    "function.js",
-    "iterator.js",
-    "map.js",
-    "math.js",
-    "object.js",
-    "predicate.js",
-    "promise.js",
-    "set.js",
-    "string.js",
-    "server.js",
-    "util.js"
-  ],
   "workspaces": [
-    "docs",
-    "benchmarks",
-    "tests/types",
-    "tests/browser-compat"
+    "packages/*",
+    "packages/es-toolkit/benchmarks",
+    "packages/es-toolkit/tests/types",
+    "packages/es-toolkit/tests/browser-compat",
+    "docs"
   ],
   "scripts": {
     "bench": "yarn workspace benchmarks bench",
-    "build": "tsdown && ./.scripts/postbuild.sh",
-    "format": "prettier --write .",
-    "gen:benchmark": "node ./.scripts/generate-benchmark.mjs",
-    "gen:bundle-size": "node ./.scripts/generate-bundle-size.mjs",
-    "lint": "eslint --config eslint.config.mjs --concurrency=auto",
+    "build": "yarn workspace es-toolkit build",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "yarn workspace es-toolkit lint && yarn workspace docs lint",
+    "lint:docs": "markdownlint-cli2 \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
+    "lint:docs:fix": "markdownlint-cli2 --fix \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
+    "lint:fix": "yarn workspace es-toolkit lint:fix && yarn workspace docs lint:fix",
     "packlint": "packlint sort -R",
-    "prepack": "yarn build",
-    "test": "vitest --coverage",
-    "transform": "jscodeshift -t ./.scripts/tests/transform-lodash-test.ts $0 && prettier --write $0",
-    "typecheck": "tsc --noEmit"
+    "test": "yarn workspace es-toolkit test && yarn workspace docs test",
+    "typecheck": "yarn workspace es-toolkit typecheck"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.15.3",
-    "@changesets/changelog-github": "^0.5.0",
-    "@changesets/cli": "^2.27.1",
-    "@eslint/js": "^9.39.2",
-    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
     "@types/broken-link-checker": "0.7.3",
-    "@types/jscodeshift": "^0.12.0",
-    "@types/node": "^24.10.9",
-    "@types/tar": "^6.1.13",
-    "@typescript-eslint/parser": "^8.26.1",
-    "@vitest/coverage-istanbul": "^4.1.10",
-    "@vitest/eslint-plugin": "^1.6.6",
-    "@vue/compiler-sfc": "^3.5.10",
     "broken-link-checker": "0.7.8",
-    "eslint": "^9.39.2",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-compat": "^7.0.2",
-    "eslint-plugin-es-x": "^10.0.0",
-    "eslint-plugin-no-for-of-array": "^0.0.1",
-    "eslint-plugin-prettier": "^5.2.1",
-    "eslint-plugin-vue": "^9.28.0",
-    "execa": "^9.3.0",
-    "fast-check": "4.8.0",
-    "globals": "^15.9.0",
-    "happy-dom": "20.9.0",
-    "jscodeshift": "^17.0.0",
+    "markdownlint-cli2": "^0.24.2",
+    "oxfmt": "^0.76.0",
     "packlint": "^0.2.4",
-    "prettier": "^3.2.5",
-    "prettier-plugin-sort-re-exports": "^0.1.0",
-    "tar": "^6",
-    "tsdown": "^0.22.0",
-    "tslib": "^2.6.3",
-    "tsx": "^4.19.0",
     "typescript": "^5.8.2",
-    "typescript-eslint": "^8.6.0",
-    "vercel": "^54.4.1",
-    "vitest": "^4.1.10"
-  },
-  "publishConfig": {
-    "access": "public",
-    "main": "./dist/index.js",
-    "module": "./dist/index.mjs",
-    "exports": {
-      ".": {
-        "import": {
-          "types": "./dist/index.d.mts",
-          "default": "./dist/index.mjs"
-        },
-        "require": {
-          "types": "./dist/index.d.ts",
-          "default": "./dist/index.js"
-        }
-      },
-      "./array": {
-        "import": {
-          "types": "./dist/array/index.d.mts",
-          "default": "./dist/array/index.mjs"
-        },
-        "require": {
-          "types": "./dist/array/index.d.ts",
-          "default": "./dist/array/index.js"
-        }
-      },
-      "./bigint": {
-        "import": {
-          "types": "./dist/bigint/index.d.mts",
-          "default": "./dist/bigint/index.mjs"
-        },
-        "require": {
-          "types": "./dist/bigint/index.d.ts",
-          "default": "./dist/bigint/index.js"
-        }
-      },
-      "./compat": {
-        "import": {
-          "types": "./dist/compat/index.d.mts",
-          "default": "./dist/compat/index.mjs"
-        },
-        "require": {
-          "types": "./dist/compat/index.d.ts",
-          "default": "./dist/compat/index.js"
-        }
-      },
-      "./compat/*": {
-        "import": {
-          "types": "./compat/*.d.mts",
-          "default": "./compat/*.mjs"
-        },
-        "require": {
-          "types": "./compat/*.d.ts",
-          "default": "./compat/*.js"
-        }
-      },
-      "./server": {
-        "import": {
-          "types": "./dist/server/index.d.mts",
-          "default": "./dist/server/index.mjs"
-        },
-        "require": {
-          "types": "./dist/server/index.d.ts",
-          "default": "./dist/server/index.js"
-        }
-      },
-      "./error": {
-        "import": {
-          "types": "./dist/error/index.d.mts",
-          "default": "./dist/error/index.mjs"
-        },
-        "require": {
-          "types": "./dist/error/index.d.ts",
-          "default": "./dist/error/index.js"
-        }
-      },
-      "./fp": {
-        "import": {
-          "types": "./dist/fp/index.d.mts",
-          "default": "./dist/fp/index.mjs"
-        },
-        "require": {
-          "types": "./dist/fp/index.d.ts",
-          "default": "./dist/fp/index.js"
-        }
-      },
-      "./fp/iterator": {
-        "import": {
-          "types": "./dist/fp/iterator/index.d.mts",
-          "default": "./dist/fp/iterator/index.mjs"
-        },
-        "require": {
-          "types": "./dist/fp/iterator/index.d.ts",
-          "default": "./dist/fp/iterator/index.js"
-        }
-      },
-      "./function": {
-        "import": {
-          "types": "./dist/function/index.d.mts",
-          "default": "./dist/function/index.mjs"
-        },
-        "require": {
-          "types": "./dist/function/index.d.ts",
-          "default": "./dist/function/index.js"
-        }
-      },
-      "./iterator": {
-        "import": {
-          "types": "./dist/iterator/index.d.mts",
-          "default": "./dist/iterator/index.mjs"
-        },
-        "require": {
-          "types": "./dist/iterator/index.d.ts",
-          "default": "./dist/iterator/index.js"
-        }
-      },
-      "./map": {
-        "import": {
-          "types": "./dist/map/index.d.mts",
-          "default": "./dist/map/index.mjs"
-        },
-        "require": {
-          "types": "./dist/map/index.d.ts",
-          "default": "./dist/map/index.js"
-        }
-      },
-      "./math": {
-        "import": {
-          "types": "./dist/math/index.d.mts",
-          "default": "./dist/math/index.mjs"
-        },
-        "require": {
-          "types": "./dist/math/index.d.ts",
-          "default": "./dist/math/index.js"
-        }
-      },
-      "./object": {
-        "import": {
-          "types": "./dist/object/index.d.mts",
-          "default": "./dist/object/index.mjs"
-        },
-        "require": {
-          "types": "./dist/object/index.d.ts",
-          "default": "./dist/object/index.js"
-        }
-      },
-      "./predicate": {
-        "import": {
-          "types": "./dist/predicate/index.d.mts",
-          "default": "./dist/predicate/index.mjs"
-        },
-        "require": {
-          "types": "./dist/predicate/index.d.ts",
-          "default": "./dist/predicate/index.js"
-        }
-      },
-      "./promise": {
-        "import": {
-          "types": "./dist/promise/index.d.mts",
-          "default": "./dist/promise/index.mjs"
-        },
-        "require": {
-          "types": "./dist/promise/index.d.ts",
-          "default": "./dist/promise/index.js"
-        }
-      },
-      "./set": {
-        "import": {
-          "types": "./dist/set/index.d.mts",
-          "default": "./dist/set/index.mjs"
-        },
-        "require": {
-          "types": "./dist/set/index.d.ts",
-          "default": "./dist/set/index.js"
-        }
-      },
-      "./string": {
-        "import": {
-          "types": "./dist/string/index.d.mts",
-          "default": "./dist/string/index.mjs"
-        },
-        "require": {
-          "types": "./dist/string/index.d.ts",
-          "default": "./dist/string/index.js"
-        }
-      },
-      "./types": {
-        "import": {
-          "types": "./dist/types/index.d.mts"
-        },
-        "require": {
-          "types": "./dist/types/index.d.ts"
-        }
-      },
-      "./util": {
-        "import": {
-          "types": "./dist/util/index.d.mts",
-          "default": "./dist/util/index.mjs"
-        },
-        "require": {
-          "types": "./dist/util/index.d.ts",
-          "default": "./dist/util/index.js"
-        }
-      },
-      "./util/hash": {
-        "node": {
-          "import": {
-            "types": "./dist/util/hash/node.d.mts",
-            "default": "./dist/util/hash/node.mjs"
-          },
-          "require": {
-            "types": "./dist/util/hash/node.d.ts",
-            "default": "./dist/util/hash/node.js"
-          }
-        },
-        "default": {
-          "import": {
-            "types": "./dist/util/hash/browser.d.mts",
-            "default": "./dist/util/hash/browser.mjs"
-          },
-          "require": {
-            "types": "./dist/util/hash/browser.d.ts",
-            "default": "./dist/util/hash/browser.js"
-          }
-        }
-      },
-      "./package.json": "./package.json"
-    },
-    "types": "./dist/index.d.ts"
+    "vercel": "^54.4.1"
   },
   "dependenciesMeta": {
-    "@trivago/prettier-plugin-sort-imports@4.3.0": {
-      "unplugged": true
-    },
-    "prettier-plugin-sort-re-exports@0.0.1": {
-      "unplugged": true
-    },
     "vitepress-plugin-sandpack@1.1.4": {
       "unplugged": true
     }
-  },
-  "react-native": "./dist/index.js"
+  }
 }

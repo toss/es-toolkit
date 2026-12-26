@@ -82,7 +82,7 @@ const clonedWithFunc = cloneDeepWith(objWithFunc, value => {
 // }
 ```
 
-Combining circular references and customizer:
+You can also copy an object with a circular reference to itself while using a customizer. In the example below, the customizer adds 100 to each number, and `self` points to the cloned object, not the original.
 
 ```typescript
 import { cloneDeepWith } from 'es-toolkit/compat';

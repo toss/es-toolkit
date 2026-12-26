@@ -52,3 +52,16 @@ flatMap(arr, item => [[[item, item]]], 3);
 #### 戻り値
 
 (`Array<FlatArray<U[], D>>`): 各要素が変換され、指定された深さまで平坦化された新しい配列を返します。
+
+## 例
+
+```typescript
+// インデックスパラメータを使用します。
+const arr = [1, 2, 3];
+flatMap(arr, (item, index) => [item + index]);
+// Returns: [1, 3, 5]
+
+// 配列パラメータを使用します。
+flatMap(arr, (item, _index, array) => [item * array.length]);
+// Returns: [3, 6, 9]
+```

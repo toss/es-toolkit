@@ -46,3 +46,16 @@ maxBy([], x => x.value); // undefined
 #### 返回值
 
 (`T | undefined`): 转换函数返回的值中具有最大值的元素。如果数组为空,则返回 `undefined`。
+
+## 示例
+
+```typescript
+// 使用索引参数。
+const items = [{ value: 10 }, { value: 20 }, { value: 15 }];
+maxBy(items, (item, index) => item.value + index);
+// Returns: { value: 20 }
+
+// 使用数组参数。
+maxBy(items, (item, _index, array) => item.value * array.length);
+// Returns: { value: 20 }
+```

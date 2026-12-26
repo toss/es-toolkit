@@ -28,9 +28,30 @@ const result = percentile([50, 10, 30, 20, 40], 50); // result는 30이 돼요
 
 // 0번째 백분위수는 가장 작은 값을 반환해요
 const min = percentile([5, 1, 4, 2, 3], 0); // min은 1이 돼요
+```
 
-// 빈 배열의 경우 NaN을 반환해요
+빈 배열이 주어지거나 배열에 `NaN`이 있으면 `NaN`을 반환해요. `NaN`을 빼고 계산하려면 먼저 걸러 내세요.
+
+```typescript
+import { percentile } from 'es-toolkit/math';
+
 const empty = percentile([], 50); // empty는 NaN이 돼요
+const withNaN = percentile([1, NaN, 3], 50); // withNaN은 NaN이 돼요
+
+// NaN을 먼저 걸러 내고 계산해요
+const values = [1, NaN, 3, 5];
+const valuesWithoutNaN = values.filter(x => !Number.isNaN(x));
+const ignoringNaN = percentile(valuesWithoutNaN, 50); // ignoringNaN은 3이 돼요
+```
+
+`Infinity`와 `-Infinity`는 다른 숫자와 똑같이 정렬해요.
+
+```typescript
+import { percentile } from 'es-toolkit/math';
+
+const smallest = percentile([Infinity, 1, -Infinity], 0); // smallest는 -Infinity가 돼요
+const middle = percentile([Infinity, 1, -Infinity], 50); // middle은 1이 돼요
+const largest = percentile([Infinity, 1, -Infinity], 100); // largest는 Infinity가 돼요
 ```
 
 #### 파라미터
@@ -40,7 +61,7 @@ const empty = percentile([], 50); // empty는 NaN이 돼요
 
 #### 반환 값
 
-(`number`): 주어진 백분위수에 해당하는 값을 반환해요. 빈 배열이면 `NaN`을 반환해요.
+(`number`): 주어진 백분위수에 해당하는 값을 반환해요. 배열이 비어 있거나 `NaN`이 있으면 `NaN`을 반환해요.
 
 #### 에러
 
