@@ -22,6 +22,8 @@ AI가 대신 써준 코드까지 포함해서, 본인 이름으로 보낸 모든
 2. Corepack을 활성화하세요: `corepack enable`
 3. 의존성을 설치하세요: `yarn install`
 
+이 저장소는 모노리포예요. `es-toolkit`의 소스, 테스트, 벤치마크는 [`packages/es-toolkit`](../packages/es-toolkit)에, 문서는 [`docs`](../docs)에 있어요. `yarn vitest run`과 `yarn tsc --noEmit`은 `packages/es-toolkit`에서 실행하세요.
+
 ## 1. 설계 원칙
 
 es-toolkit 프로젝트는 성능, 구현의 단순함, 그리고 꼼꼼한 문서화가 중요해요. 다양한 기능과 옵션을 지원하기보다, 성능이 뛰어나고 안정적으로 작동하는 핵심 유틸리티들만 제공하려고 해요.
@@ -55,7 +57,7 @@ TC39 제안에 포함된 함수의 경우, Stage 3에 도달하면 구현하지 
 
 es-toolkit에서 제공하는 모든 함수는 다른 유틸리티 라이브러리보다 성능이 더 좋거나 최소한 비슷한 수준이어야 해요.
 
-함수가 수정될 때마다 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)으로 성능을 측정해 주세요. 벤치마크 코드는 [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/benchmarks)에 모여 있으니, 참고해 주세요.
+함수가 수정될 때마다 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)으로 성능을 측정해 주세요. 벤치마크 코드는 [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks)에 모여 있으니, 참고해 주세요.
 
 새로운 함수가 추가될 때는 벤치마크 코드도 함께 추가해 주세요. Pull Request를 열 때 무엇을 첨부해야 하는지는 [4.1 어떤 기여를 받나요](#41-어떤-기여를-받나요)를 참고해 주세요.
 
@@ -194,6 +196,12 @@ Pull Request의 제목은 다음 형식을 따라 주세요.
 
 `CHANGELOG.md`는 메인테이너가 릴리스할 때마다 수정해요. Pull Request에서는 수정하지 말아 주세요.
 
+`es-toolkit`이 `packages/es-toolkit`으로 옮겨지기 전에 만든 브랜치라면 다음 명령어로 업데이트해 주세요. 새로 추가한 파일도 옮겨진 폴더로 함께 이동해요.
+
+```bash
+git -c merge.directoryRenames=true merge main
+```
+
 ### 4.1 어떤 기여를 받나요
 
 머지된 코드는 라이브러리가 있는 동안 계속 관리해야 하고, 리뷰를 기다리는 Pull Request도 이미 많이 쌓여 있어요. 그래서 어떤 변경을 받을지 좁게 정해 두었어요. 작업을 다 끝낸 다음에 알게 되는 것보다 미리 알려드리는 게 낫다고 생각해요.
@@ -218,7 +226,7 @@ Pull Request의 제목은 다음 형식을 따라 주세요.
 
 벤치마크 결과는 꼭 필요하지만, 그것만으로 충분하지는 않아요. [1.3 구현의 단순함](#13-구현의-단순함)에서 설명한 것처럼, 성능 향상과 구현이 얼마나 현대적이고 읽기 쉬운지를 함께 따져 봐요.
 
-벤치마크는 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)을 쓰고, [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/benchmarks)에 모여 있어요.
+벤치마크는 [Vitest의 벤치마크 기능](https://vitest.dev/api/#bench)을 쓰고, [`benchmark` 디렉토리](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks)에 모여 있어요.
 
 #### Lodash와 다른 동작 고치기
 

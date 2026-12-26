@@ -67,7 +67,7 @@ Resolve the package metadata with the following command, then read declarations 
 node -e "console.log(require.resolve('es-toolkit/package.json'))"
 ```
 
-When the current project is the es-toolkit source repository itself, inspect `src/{category}/{fn}.ts`, `src/compat/{category}/{fn}.ts`, and their specs directly instead of requiring a built package.
+When the current project is the es-toolkit source repository itself, inspect `packages/es-toolkit/src/{category}/{fn}.ts`, `packages/es-toolkit/src/compat/{category}/{fn}.ts`, and their specs directly instead of requiring a built package.
 
 #### 3. Determine the right migration path
 
@@ -135,7 +135,7 @@ For each option, include a **trade-off matrix**:
 | Risk level            | Higher (behavior diffs) | Low (lodash-compatible)  | Medium            |
 | Maintenance effort    | Low (clean API)         | Medium (compat tracking) | Higher (two APIs) |
 
-**Compat-exclusive functions**: Search `src/compat/` for functions that don't exist in `src/` (strict). List representative examples so users know what can only come from compat (e.g., `get`, `set`, `has`).
+**Compat-exclusive functions**: Search `packages/es-toolkit/src/compat/` for functions that don't exist in `packages/es-toolkit/src/` (strict). List representative examples so users know what can only come from compat (e.g., `get`, `set`, `has`).
 
 For concrete behavioral differences, read a few representative function pairs from source (e.g., `chunk`, `debounce`) to give real examples rather than abstract descriptions.
 

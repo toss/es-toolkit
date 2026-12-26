@@ -58,7 +58,7 @@ import { deburr } from 'es-toolkit/string';
 // URLスラッグを生成
 const title = 'Caféの特別なメニュー';
 const slug = deburr(title).toLowerCase().replace(/\s+/g, '-');
-// returns 'cafeの-特別な-メニュー'
+// returns 'cafeの特別なメニュー'
 
 // ファイル名を整理
 const fileName = 'résumé-田中太郎.pdf';
