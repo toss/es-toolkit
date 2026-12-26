@@ -26,4 +26,4 @@ import { filter } from 'remeda';
 console.log(filter);
 ```
 
-准确的测量脚本见 `benchmarks/bundle-size/fp/`。
+准确的测量脚本见 `packages/es-toolkit/benchmarks/bundle-size/fp/`。

@@ -28,9 +28,30 @@ const result = percentile([50, 10, 30, 20, 40], 50); // result 为 30
 
 // 第 0 百分位返回最小值
 const min = percentile([5, 1, 4, 2, 3], 0); // min 为 1
+```
 
-// 空数组返回 NaN
+如果给定空数组或数组包含 `NaN`,则返回 `NaN`。如果想忽略 `NaN`,请先将其过滤掉。
+
+```typescript
+import { percentile } from 'es-toolkit/math';
+
 const empty = percentile([], 50); // empty 为 NaN
+const withNaN = percentile([1, NaN, 3], 50); // withNaN 为 NaN
+
+// 先过滤掉 NaN 再计算
+const values = [1, NaN, 3, 5];
+const valuesWithoutNaN = values.filter(x => !Number.isNaN(x));
+const ignoringNaN = percentile(valuesWithoutNaN, 50); // ignoringNaN 为 3
+```
+
+`Infinity` 和 `-Infinity` 会像其他数字一样排序。
+
+```typescript
+import { percentile } from 'es-toolkit/math';
+
+const smallest = percentile([Infinity, 1, -Infinity], 0); // smallest 为 -Infinity
+const middle = percentile([Infinity, 1, -Infinity], 50); // middle 为 1
+const largest = percentile([Infinity, 1, -Infinity], 100); // largest 为 Infinity
 ```
 
 #### 参数
@@ -40,7 +61,7 @@ const empty = percentile([], 50); // empty 为 NaN
 
 #### 返回值
 
-(`number`): 返回给定百分位数对应的值。如果数组为空,则返回 `NaN`。
+(`number`): 返回给定百分位数对应的值。如果数组为空或包含 `NaN`,则返回 `NaN`。
 
 #### 错误
 

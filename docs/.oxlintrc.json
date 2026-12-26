@@ -1,0 +1,7 @@
+{
+  // The rules are shared with es-toolkit. `plugins`, `options`, and `ignorePatterns` are not inherited through `extends`.
+  "extends": ["../packages/es-toolkit/.oxlintrc.json"],
+  "plugins": ["eslint", "typescript", "import"],
+  "options": { "typeAware": true },
+  "ignorePatterns": ["**/dist/**", "**/cache/**", "**/*.d.ts", "**/*.vue"]
+}
