@@ -2,7 +2,7 @@ import { isObject } from './isObject.ts';
 import { isPrimitive } from '../../predicate/isPrimitive.ts';
 import { getTag } from '../_internal/getTag.ts';
 import type { IsMatchWithCustomizer } from '../_internal/IsMatchWithCustomizer.ts';
-import { argumentsTag, errorTag, objectTag } from '../_internal/tags.ts';
+import { argumentsTag, dateTag, errorTag, objectTag, regexpTag } from '../_internal/tags.ts';
 import { eq } from '../util/eq.ts';
 
 /**
@@ -224,14 +224,24 @@ function isObjectMatch(
       target = Object(target);
     }
   } else {
-    if (getTag(source) === errorTag) {
-      return getTag(target) === errorTag && target.name === source.name && target.message === source.message;
+    const sourceTag = getTag(source);
+    const targetTag = getTag(target);
+
+    if (sourceTag === errorTag) {
+      return targetTag === errorTag && target.name === source.name && target.message === source.message;
+    }
+
+    // Dates and regular expressions have no enumerable keys to match, so compare their values.
+    if (sourceTag === dateTag) {
+      return targetTag === dateTag && eq(target.getTime(), source.getTime());
+    }
+
+    if (sourceTag === regexpTag) {
+      return targetTag === regexpTag && String(target) === String(source);
     }
 
     // Nested object patterns only match plain object-like targets, like lodash's tag comparison.
-    const tag = getTag(target);
-
-    if (tag !== objectTag && tag !== argumentsTag) {
+    if (targetTag !== objectTag && targetTag !== argumentsTag) {
       return false;
     }
   }
