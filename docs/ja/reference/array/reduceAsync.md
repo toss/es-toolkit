@@ -12,6 +12,8 @@ const result = await reduceAsync(array, reducer, initialValue);
 
 各要素を順次処理して配列を1つの値に縮約する場合は、`reduceAsync`を使用してください。リデューサー関数は左から右へ各要素に順次適用され、前の呼び出しの累積結果を次の呼び出しに渡します。
 
+初期値を渡さない場合は、配列の最初の要素が初期値として使用され、2番目の要素からリデューサー関数が適用されます。初期値として`null`や`undefined`も使用できます。
+
 ```typescript
 import { reduceAsync } from 'es-toolkit/array';
 
@@ -38,13 +40,13 @@ const userMap = await reduceAsync(
 
 #### パラメータ
 
-- `array` (`readonly T[]`)：縮約する配列です。
-- `reducer` (`(accumulator: U, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<U>`)：各要素を処理する非同期関数です。累積値と現在の値を受け取り、新しい累積値を返します。
-- `initialValue` (`U`)：アキュムレーターの初期値です。
+- `array` (`readonly T[]`): 縮約する配列です。
+- `reducer` (`(accumulator: U, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<U>`): 各要素を処理する非同期関数です。累積値と現在の値を受け取り、新しい累積値を返します。
+- `initialValue` (`U`): アキュムレーターの初期値です。
 
 #### 戻り値
 
-(`Promise<U>`)：最終的な累積値のPromiseを返します。
+(`Promise<U>`): 最終的な累積値のPromiseを返します。
 
 ---
 
@@ -70,9 +72,9 @@ const result = await reduceAsync(emptyArray, async (acc, n) => acc + n);
 
 #### パラメータ
 
-- `array` (`readonly T[]`)：縮約する配列です。
-- `reducer` (`(accumulator: T, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<T>`)：各要素を処理する非同期関数です。累積値と現在の値を受け取り、新しい累積値を返します。
+- `array` (`readonly T[]`): 縮約する配列です。
+- `reducer` (`(accumulator: T, currentValue: T, currentIndex: number, array: readonly T[]) => Promise<T>`): 各要素を処理する非同期関数です。累積値と現在の値を受け取り、新しい累積値を返します。
 
 #### 戻り値
 
-(`Promise<T | undefined>`)：最終的な累積値のPromiseを返します。配列が空の場合は`undefined`を返します。
+(`Promise<T | undefined>`): 最終的な累積値のPromiseを返します。配列が空の場合は`undefined`を返します。

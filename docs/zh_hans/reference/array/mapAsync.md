@@ -45,11 +45,11 @@ const processedImages = await mapAsync(
 
 #### 参数
 
-- `array` (`readonly T[]`)：要转换的数组。
-- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<R>`)：转换每个元素的异步函数。
-- `options` (`MapAsyncOptions`, 可选)：控制并发的选项。
-  - `concurrency` (`number`, 可选)：最大并发操作数。如果未指定，所有操作将并发执行。
+- `array` (`readonly T[]`): 要转换的数组。
+- `callback` (`(item: T, index: number, array: readonly T[]) => Promise<R>`): 转换每个元素的异步函数。
+- `options` (`MapAsyncOptions`, 可选): 控制并发的选项。
+  - `concurrency` (`number`, 可选): 最大并发操作数。如果未指定，所有操作将并发执行。
 
 #### 返回值
 
-(`Promise<R[]>`)：一个 Promise，解析为转换值的新数组。
+(`Promise<R[]>`): 一个 Promise，解析为转换值的新数组。

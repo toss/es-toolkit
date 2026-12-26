@@ -76,6 +76,6 @@ const config = reduce(settings, (acc, value, key) => ({ ...acc, [key]: value }),
 
 (`A`): 최종 누적된 값을 반환해요.
 
-#### 예외
+#### 에러
 
 (`TypeError`): Map이 비어있고 초기값이 제공되지 않으면 발생해요.

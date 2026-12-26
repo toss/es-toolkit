@@ -1,3 +1,8 @@
 export default {
-  files: ['./benchmarks/package.json', './docs/package.json', './package.json'],
+  files: [
+    './docs/package.json',
+    './package.json',
+    './packages/es-toolkit/benchmarks/package.json',
+    './packages/es-toolkit/package.json',
+  ],
 };

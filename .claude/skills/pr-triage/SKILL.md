@@ -25,24 +25,26 @@ gh pr view {number} --repo toss/es-toolkit --json title,body,author,files,labels
 
 Based on changed files, assign one or more labels:
 
-| Pattern                          | Label            | Review Focus                                                          |
-| -------------------------------- | ---------------- | --------------------------------------------------------------------- |
-| `src/compat/**/*.ts` (not spec)  | **compat-fix**   | Real lodash inconsistency? Use `/compat-review` to verify.            |
-| `src/{category}/*.ts` (new file) | **new-function** | Follows design principles? Checklist: impl + spec + re-export + docs. |
-| `src/{category}/*.ts` (modified) | **core-change**  | Intentional behavior change? Breaking changes?                        |
-| `src/**/*.spec.ts`               | **test**         | Edge cases covered?                                                   |
-| `docs/**/*.md`                   | **docs**         | All 4 languages updated? Translation quality?                         |
-| Type-only changes in `.ts`       | **types**        | Backward-compatible?                                                  |
-| `benchmarks/**`                  | **perf**         | Fair benchmark? Sound methodology?                                    |
-| `.github/**`, config files       | **infra**        | CI/build impact?                                                      |
+| Pattern                                              | Label            | Review Focus                                                          |
+| ---------------------------------------------------- | ---------------- | --------------------------------------------------------------------- |
+| `packages/es-toolkit/src/compat/**/*.ts` (not spec)  | **compat-fix**   | Real lodash inconsistency? Use `/compat-review` to verify.            |
+| `packages/es-toolkit/src/{category}/*.ts` (new file) | **new-function** | Follows design principles? Checklist: impl + spec + re-export + docs. |
+| `packages/es-toolkit/src/{category}/*.ts` (modified) | **core-change**  | Intentional behavior change? Breaking changes?                        |
+| `packages/es-toolkit/src/**/*.spec.ts`               | **test**         | Edge cases covered?                                                   |
+| `docs/**/*.md`                                       | **docs**         | All 4 languages updated? Translation quality?                         |
+| Type-only changes in `.ts`                           | **types**        | Backward-compatible?                                                  |
+| `packages/es-toolkit/benchmarks/**`                  | **perf**         | Fair benchmark? Sound methodology?                                    |
+| `.github/**`, config files                           | **infra**        | CI/build impact?                                                      |
 
 ### 3. Run quick checks per label
 
+Run `yarn vitest` and `yarn tsc` in `packages/es-toolkit`.
+
 - **compat-fix**: `yarn vitest run src/compat/{category}/{fn}.spec.ts`
 - **new-function**: Check all checklist items exist (impl, spec, re-export, 4 language docs)
-- **core-change**: `yarn vitest run src/{category}/{fn}.spec.ts` + `tsc --noEmit`
+- **core-change**: `yarn vitest run src/{category}/{fn}.spec.ts` + `yarn tsc --noEmit`
 - **docs**: Check all 4 language files present and consistent
-- **types**: `tsc --noEmit`
+- **types**: `yarn tsc --noEmit`
 
 ### 4. Report
 

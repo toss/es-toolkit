@@ -32,19 +32,16 @@ upperCase('HTTPSRequest');
 // 戻り値: 'HTTPS REQUEST'
 ```
 
-様々な命名規則を統一された大文字形式に変換する際に便利です:
+表記法が混在した名前のリストを同じ形式に揃えるときに便利です。以下の例では、snake_case、camelCase、kebab-caseで書かれたキーに`upperCase`を適用して、すべてスペース区切りの大文字形式に変換します。
 
 ```typescript
-// APIレスポンスの様々なキー名を統一
+import { upperCase } from 'es-toolkit/string';
+
+// 表記法が異なるキーを同じ形式に変換
 const apiKeys = ['user_name', 'firstName', 'email-address', 'phoneNumber'];
 const upperCaseKeys = apiKeys.map(key => upperCase(key));
 console.log(upperCaseKeys);
 // ['USER NAME', 'FIRST NAME', 'EMAIL ADDRESS', 'PHONE NUMBER']
-
-// ファイル名を表示する際に使用
-const fileName = 'profile_image_thumbnail.jpg';
-const displayName = upperCase(fileName.replace('.jpg', ''));
-console.log(displayName); // 'PROFILE IMAGE THUMBNAIL'
 ```
 
 #### パラメータ

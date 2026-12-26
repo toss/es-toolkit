@@ -1,4 +1,4 @@
-# size(Lodash 兼容性)
+# size (Lodash 兼容性)
 
 ::: warning 使用 `.length` 属性
 
@@ -62,8 +62,8 @@ size([]); // 0
 
 #### 参数
 
-- `collection` (`object | string | null | undefined`)：要检查大小的数组、字符串、对象、Map、Set。
+- `collection` (`object | string | null | undefined`): 要检查大小的数组、字符串、对象、Map、Set。
 
 #### 返回值
 
-(`number`)：返回集合的大小。如果是 `null` 或 `undefined`，则返回 0。
+(`number`): 返回集合的大小。如果是 `null` 或 `undefined`，则返回 0。

@@ -23,20 +23,22 @@ console.log(isJSON('42')); // true
 console.log(isJSON('true')); // true
 console.log(isJSON('false')); // true
 console.log(isJSON('null')); // true
+console.log(isJSON('{}')); // true (空对象有效)
+console.log(isJSON('[]')); // true (空数组有效)
 
 // 无效的 JSON 字符串
 console.log(isJSON('undefined')); // false
 console.log(isJSON('function() {}')); // false
 console.log(isJSON('{name: "John"}')); // false (键没有引号)
 console.log(isJSON("{'name': 'John'}")); // false (使用单引号)
-console.log(isJSON('{}')); // true (空对象有效)
-console.log(isJSON('[]')); // true (空数组有效)
 ```
 
-非字符串值都返回 `false`：
+对于不是字符串的值，始终返回 `false`。即使是对象或数组这样可以转换为 JSON 的值，也只有已经是 JSON 字符串的值才会被判定为 `true`。
 
 ```typescript
-// 非字符串值
+import { isJSON } from 'es-toolkit/predicate';
+
+// 不是字符串时返回 false
 console.log(isJSON({ name: 'John' })); // false
 console.log(isJSON([1, 2, 3])); // false
 console.log(isJSON(42)); // false
@@ -45,58 +47,30 @@ console.log(isJSON(null)); // false
 console.log(isJSON(undefined)); // false
 ```
 
-在 API 响应或用户输入验证中很有用：
+`isJSON` 是类型守卫，返回 `true` 时值会被缩小为 `string` 类型。如下例所示，通过检查的值可以直接传给 `JSON.parse`，无需另外处理解析错误。
 
 ```typescript
-// API 响应验证
-function processApiResponse(response: unknown) {
-  if (isJSON(response)) {
-    try {
-      const data = JSON.parse(response);
-      console.log('解析的数据:', data);
-      return data;
-    } catch (error) {
-      // isJSON 返回 true，这里不会执行
-      console.error('解析失败:', error);
-    }
+import { isJSON } from 'es-toolkit/predicate';
+
+function parseConfig(input: unknown) {
+  if (isJSON(input)) {
+    // input 被缩小为 string 类型
+    return JSON.parse(input);
   }
 
-  console.log('不是有效的 JSON 字符串');
   return null;
 }
 
-// 用户输入验证
-function validateJsonInput(input: unknown): string | null {
-  if (isJSON(input)) {
-    // TypeScript 将 input 推断为 string
-    return input;
-  }
-
-  throw new Error('输入值必须是有效的 JSON 字符串');
-}
-
-// 配置文件验证
-function loadConfig(configString: unknown) {
-  if (isJSON(configString)) {
-    const config = JSON.parse(configString);
-    return {
-      isValid: true,
-      config,
-      error: null,
-    };
-  }
-
-  return {
-    isValid: false,
-    config: null,
-    error: 'Invalid JSON format',
-  };
-}
+// 如果是 JSON 字符串则返回解析后的值，否则返回 null
+console.log(parseConfig('{"theme":"dark"}')); // { theme: 'dark' }
+console.log(parseConfig('{theme: dark}')); // null
 ```
 
-也能准确检测复杂的 JSON 结构：
+跨越多行的嵌套 JSON，只要能用 `JSON.parse` 解析，也会返回 `true`。反之，如果包含 JavaScript 对象中允许但 JSON 中不允许的语法，比如在最后一项后面加逗号，则返回 `false`。
 
 ```typescript
+import { isJSON } from 'es-toolkit/predicate';
+
 const complexJson = `{
   "users": [
     {
@@ -114,12 +88,11 @@ const complexJson = `{
   }
 }`;
 
+// 也能检查嵌套的 JSON
 console.log(isJSON(complexJson)); // true
 
-// 错误的格式
-console.log(isJSON('{ "name": "John", }')); // false (trailing comma)
-console.log(isJSON('{ name: "John" }')); // false (unquoted key)
-console.log(isJSON("{ 'name': 'John' }")); // false (single quotes)
+// 有尾随逗号时返回 false
+console.log(isJSON('{ "name": "John", }')); // false
 ```
 
 #### 参数

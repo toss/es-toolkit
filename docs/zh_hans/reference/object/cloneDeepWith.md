@@ -86,13 +86,13 @@ console.log(cloned.updated.getFullYear()); // 2024
 
 #### 参数
 
-- `obj` (`T`):要深拷贝的值。
-- `cloneValue` (`(value: any, key: PropertyKey | undefined, obj: T, stack: Map<any, any>) => any`):自定义拷贝函数。返回要拷贝的值,或返回 `undefined` 以使用默认方法。
-  - `value`:当前正在拷贝的值。
-  - `key`:当前值的属性名。
-  - `obj`:要拷贝的原始对象。
-  - `stack`:用于处理循环引用的内部栈。
+- `obj` (`T`): 要深拷贝的值。
+- `cloneValue` (`(value: any, key: PropertyKey | undefined, obj: T, stack: Map<any, any>) => any`): 自定义拷贝函数。返回要拷贝的值,或返回 `undefined` 以使用默认方法。
+  - `value`: 当前正在拷贝的值。
+  - `key`: 当前值的属性名。
+  - `obj`: 要拷贝的原始对象。
+  - `stack`: 用于处理循环引用的内部栈。
 
 #### 返回值
 
-(`T`):通过自定义函数处理的深拷贝。
+(`T`): 通过自定义函数处理的深拷贝。

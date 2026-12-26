@@ -32,18 +32,18 @@ unescape('This is a &amp; symbol');
 // 返回值: 'This is a & symbol'
 ```
 
-处理来自HTML表单或URL的数据时很有用:
+混合多个实体的字符串也会一次性转换。不过,它只转换上面的五种实体,`&copy;` 等其他实体会原样保留。
 
 ```typescript
-// 转换用户输入中的HTML实体
-const userInput = 'My favorite tag is &lt;button&gt;';
-const converted = unescape(userInput);
-console.log(converted); // 'My favorite tag is <button>'
+import { unescape } from 'es-toolkit/string';
 
-// 也可以转换混合多个实体的字符串
-const mixed = '&quot;Hello &amp; Welcome&quot; &lt;says the &gt; user';
-const result = unescape(mixed);
-console.log(result); // '"Hello & Welcome" <says the > user'
+// 一次性转换多个实体
+unescape('&quot;Hello &amp; Welcome&quot; &lt;says the &gt; user');
+// 返回值: '"Hello & Welcome" <says the > user'
+
+// 五种之外的实体保持原样
+unescape('&copy; es-toolkit');
+// 返回值: '&copy; es-toolkit'
 ```
 
 #### 参数

@@ -24,18 +24,19 @@ try {
 }
 ```
 
-`Promise.race()`와 함께 사용해서 작업에 시간 제한을 걸 수 있어요:
+`Promise.race()`에 작업과 `timeout`을 함께 넘기면 작업에 시간 제한을 걸 수 있어요. 아래 예시에서 `fetch`가 5초 안에 끝나면 그 응답을 반환하고, 5초가 먼저 지나면 `TimeoutError`로 거부돼요. 거부된 이유가 시간 초과인지는 `instanceof TimeoutError`로 확인할 수 있어요.
 
 ```typescript
+import { TimeoutError } from 'es-toolkit/error';
+import { timeout } from 'es-toolkit/promise';
+
 async function fetchWithTimeout(url: string) {
   try {
-    const result = await Promise.race([
-      fetch(url),
-      timeout(5000), // 5초 제한
-    ]);
+    // 5초 안에 끝나지 않으면 TimeoutError로 거부돼요
+    const result = await Promise.race([fetch(url), timeout(5000)]);
     return result;
   } catch (error) {
-    if (error.name === 'TimeoutError') {
+    if (error instanceof TimeoutError) {
       console.log('요청이 너무 오래 걸립니다');
     }
     throw error;

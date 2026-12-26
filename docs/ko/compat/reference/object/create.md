@@ -94,7 +94,7 @@ console.log(obj.inherited); // true (상속됨)
 #### 파라미터
 
 - `prototype` (`T extends object`): 상속할 프로토타입 객체예요.
-- `properties` (`U extends object`, 선택적): 새 객체에 추가할 속성들이에요.
+- `properties` (`U extends object`, 선택): 새 객체에 추가할 속성들이에요.
 
 #### 반환 값
 

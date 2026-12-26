@@ -27,9 +27,11 @@ if (isNode()) {
 }
 ```
 
-在有条件地使用 Node.js 模块时也很有用：
+在读取因环境而异的全局对象时也很有用。下面的示例在 Node.js 中从 `process` 读取操作系统和 Node.js 版本，在其他环境中从 `navigator` 读取浏览器信息。
 
 ```typescript
+import { isNode } from 'es-toolkit/predicate';
+
 function getEnvironmentInfo() {
   if (isNode()) {
     return {
