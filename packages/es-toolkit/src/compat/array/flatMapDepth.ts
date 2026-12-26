@@ -16,7 +16,7 @@ import { iteratee as createIteratee } from '../util/iteratee.ts';
  * @example
  * const obj = { a: [[1, 2]], b: [[[3]]] };
  * flatMapDepth(obj);
- * // => [1, 2, [3]]
+ * // => [[1, 2], [[3]]]
  */
 export function flatMapDepth<T>(
   collection:
@@ -101,7 +101,7 @@ export function flatMapDepth(collection: object | null | undefined, iteratee: st
  *   { user: 'fred', active: [[false]] }
  * ];
  * flatMapDepth(users, { active: [[false]] });
- * // => [false]
+ * // => [true, true]
  */
 export function flatMapDepth(collection: object | null | undefined, iteratee: object, depth?: number): boolean[];
 

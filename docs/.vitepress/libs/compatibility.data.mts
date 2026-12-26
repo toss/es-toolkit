@@ -11,7 +11,7 @@ export default {
         .map((fn: string) => [fn, '❌'])
     );
 
-    const srcDirname = resolve(import.meta.dirname, '../../../src');
+    const srcDirname = resolve(import.meta.dirname, '../../../packages/es-toolkit/src');
     const excludeDirnames = ['_internal'];
     const noSupports = ['sortedUniq', 'sortedUniqBy', 'mixin', 'noConflict', 'runInContext'];
 

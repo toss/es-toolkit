@@ -18,4 +18,4 @@
 yarn bench fp/pipe
 ```
 
-正確なベンチマークコードは `benchmarks/performance/fp/pipe.bench.ts` を参照してください。
+正確なベンチマークコードは `packages/es-toolkit/benchmarks/performance/fp/pipe.bench.ts` を参照してください。
