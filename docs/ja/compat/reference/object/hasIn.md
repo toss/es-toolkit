@@ -50,7 +50,7 @@ hasIn(array, 5);
 継承されたプロパティも確認します。
 
 ```typescript
-import { hasIn } from 'es-toolkit/compat';
+import { has, hasIn } from 'es-toolkit/compat';
 
 // プロトタイプチェーンのプロパティを確認
 function Rectangle() {}

@@ -22,6 +22,8 @@
 2. 启用 Corepack：`corepack enable`
 3. 安装依赖：`yarn install`
 
+本仓库是一个 monorepo。`es-toolkit` 的源代码、测试和基准测试位于 [`packages/es-toolkit`](../packages/es-toolkit)，文档位于 [`docs`](../docs)。请在 `packages/es-toolkit` 中运行 `yarn vitest run` 和 `yarn tsc --noEmit`。
+
 ## 1. 我们的设计原则
 
 请注意，我们重视性能、实现的简单性以及详细的文档。我们的目标不是支持各种各样的功能和选项。我们的目标是提供一小套高性能且功能良好的实用工具。
@@ -55,7 +57,7 @@ es-toolkit 是一个高质量的实用函数库，包含现代 JavaScript 项目
 
 es-toolkit 提供的所有函数应比替代库提供的函数性能更高或相似。
 
-我们每次编辑代码时都会测量库的性能。我们使用 [Vitest 的基准测试功能](https://vitest.dev/api/#bench)。关于我们的基准测试代码，请参考我们的[基准测试目录](https://github.com/toss/es-toolkit/tree/main/benchmarks)。
+我们每次编辑代码时都会测量库的性能。我们使用 [Vitest 的基准测试功能](https://vitest.dev/api/#bench)。关于我们的基准测试代码，请参考我们的[基准测试目录](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks)。
 
 当添加新函数时，应同时添加基准测试代码。关于提交拉取请求时需要附上哪些内容，请参见 [4.1 我们接受哪些改动](#41-我们接受哪些改动)。
 
@@ -189,6 +191,12 @@ const result2 = sample(arr); // 同样应推断为 `number`
 
 请不要在拉取请求中修改 `CHANGELOG.md`。维护者会在每次发布时更新它。
 
+如果你的分支是在 `es-toolkit` 移动到 `packages/es-toolkit` 之前创建的，请用以下命令更新。你新增的文件也会一并移动到新的文件夹。
+
+```bash
+git -c merge.directoryRenames=true merge main
+```
+
 ### 4.1 我们接受哪些改动
 
 合并进来的代码，在这个库存续期间都要持续维护，而等待审查的拉取请求也已经排了很长的队。因此我们把接受的改动范围划得比较窄，也希望提前告诉你，而不是等你做完之后才发现。
@@ -213,7 +221,7 @@ discussion 被接受之后，请在拉取请求中一并提供实现、测试、
 
 基准测试结果是必要的，但并不充分。正如 [1.3 简洁性](#13-简洁性) 中所述，我们还会权衡性能提升与实现的现代程度和可读性。
 
-我们的基准测试使用 [Vitest 的基准测试功能](https://vitest.dev/api/#bench)，代码集中在[基准测试目录](https://github.com/toss/es-toolkit/tree/main/benchmarks)。
+我们的基准测试使用 [Vitest 的基准测试功能](https://vitest.dev/api/#bench)，代码集中在[基准测试目录](https://github.com/toss/es-toolkit/tree/main/packages/es-toolkit/benchmarks)。
 
 #### 修复与 Lodash 不一致的行为
 

@@ -7212,9 +7212,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"benchmarks@workspace:benchmarks":
+"benchmarks@workspace:packages/es-toolkit/benchmarks":
   version: 0.0.0-use.local
-  resolution: "benchmarks@workspace:benchmarks"
+  resolution: "benchmarks@workspace:packages/es-toolkit/benchmarks"
   dependencies:
     "@types/lodash": "npm:4.17.20"
     "@types/lodash-es": "npm:4.17.12"
@@ -7358,9 +7358,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"browser-compat-tests@workspace:tests/browser-compat":
+"browser-compat-tests@workspace:packages/es-toolkit/tests/browser-compat":
   version: 0.0.0-use.local
-  resolution: "browser-compat-tests@workspace:tests/browser-compat"
+  resolution: "browser-compat-tests@workspace:packages/es-toolkit/tests/browser-compat"
   dependencies:
     "@babel/core": "npm:^7.26.0"
     "@babel/preset-env": "npm:^7.26.0"
@@ -8246,9 +8246,13 @@ __metadata:
     chart.js: "npm:^4.5.1"
     fast-glob: "npm:^3.3.2"
     markdown-it-container: "npm:^4.0.0"
+    markdownlint-cli2: "npm:^0.24.2"
+    oxlint: "npm:^1.91.0"
+    oxlint-tsgolint: "npm:^7.0.2005"
     vitepress: "npm:^1.6.4"
     vitepress-plugin-llms: "npm:^1.10.0"
     vitepress-plugin-sandpack: "npm:^1.1.4"
+    vitest: "npm:^4.1.10"
     vue: "npm:^3.5.13"
     vue-chartjs: "npm:^5.3.3"
   languageName: unknown
@@ -8587,20 +8591,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"es-toolkit@workspace:., es-toolkit@workspace:^":
+"es-toolkit-monorepo@workspace:.":
   version: 0.0.0-use.local
-  resolution: "es-toolkit@workspace:."
+  resolution: "es-toolkit-monorepo@workspace:."
+  dependencies:
+    "@types/broken-link-checker": "npm:0.7.3"
+    broken-link-checker: "npm:0.7.8"
+    markdownlint-cli2: "npm:^0.24.2"
+    oxfmt: "npm:^0.76.0"
+    packlint: "npm:^0.2.4"
+    typescript: "npm:^5.8.2"
+    vercel: "npm:^54.4.1"
+  dependenciesMeta:
+    vitepress-plugin-sandpack@1.1.4:
+      unplugged: true
+  languageName: unknown
+  linkType: soft
+
+"es-toolkit@workspace:^, es-toolkit@workspace:packages/es-toolkit":
+  version: 0.0.0-use.local
+  resolution: "es-toolkit@workspace:packages/es-toolkit"
   dependencies:
     "@arethetypeswrong/cli": "npm:^0.15.3"
     "@changesets/changelog-github": "npm:^0.5.0"
     "@changesets/cli": "npm:^2.27.1"
     "@fixture-kit/core": "npm:^1.1.0"
-    "@types/broken-link-checker": "npm:0.7.3"
     "@types/jscodeshift": "npm:^0.12.0"
     "@types/node": "npm:^24.10.9"
     "@vitest/coverage-istanbul": "npm:^4.1.10"
     "@vue/compiler-sfc": "npm:^3.5.10"
-    broken-link-checker: "npm:0.7.8"
     eslint-plugin-compat: "npm:^7.0.2"
     eslint-plugin-es-x: "npm:^10.0.0"
     eslint-plugin-perfectionist: "npm:^5.13.0"
@@ -8608,21 +8627,14 @@ __metadata:
     fast-check: "npm:4.8.0"
     happy-dom: "npm:20.9.0"
     jscodeshift: "npm:^17.0.0"
-    markdownlint-cli2: "npm:^0.24.2"
-    oxfmt: "npm:^0.76.0"
     oxlint: "npm:^1.91.0"
     oxlint-tsgolint: "npm:^7.0.2005"
-    packlint: "npm:^0.2.4"
     rolldown: "npm:^1.2.15"
     tsdown: "npm:^0.23.1"
     tslib: "npm:^2.6.3"
     tsx: "npm:^4.19.0"
     typescript: "npm:^5.8.2"
-    vercel: "npm:^54.4.1"
     vitest: "npm:^4.1.10"
-  dependenciesMeta:
-    vitepress-plugin-sandpack@1.1.4:
-      unplugged: true
   languageName: unknown
   linkType: soft
 
@@ -15648,9 +15660,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"type-tests@workspace:tests/types":
+"type-tests@workspace:packages/es-toolkit/tests/types":
   version: 0.0.0-use.local
-  resolution: "type-tests@workspace:tests/types"
+  resolution: "type-tests@workspace:packages/es-toolkit/tests/types"
   dependencies:
     "@types/lodash": "npm:4.17.20"
     es-toolkit: "workspace:^"

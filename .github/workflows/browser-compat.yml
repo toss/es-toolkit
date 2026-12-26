@@ -1,7 +1,8 @@
 name: Browser Compat
 
-# Runs every JSDoc @example (tests/browser-compat) against the built dist in
-# the oldest browsers of each support tier from docs/browser-support.md:
+# Runs every JSDoc @example (packages/es-toolkit/tests/browser-compat) against
+# the built dist in the oldest browsers of each support tier from
+# docs/browser-support.md:
 #
 #   - native lane:      Chrome 98 + WebKit 15.4 (Playwright 1.22.2) —
 #                       es-toolkit as published, no transpilation, no
@@ -27,7 +28,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'tests/browser-compat/**'
+      - 'packages/es-toolkit/tests/browser-compat/**'
       - '.github/workflows/browser-compat.yml'
   workflow_dispatch:
 
@@ -104,7 +105,7 @@ jobs:
         run: |
           yarn workspace browser-compat-tests build:${{ matrix.fixture }}
           if [ "${{ matrix.fixture }}" = "webpack" ]; then
-            cp tests/browser-compat/fixtures/webpack/index.html tests/browser-compat/dist-fixtures/webpack/index.html
+            cp packages/es-toolkit/tests/browser-compat/fixtures/webpack/index.html packages/es-toolkit/tests/browser-compat/dist-fixtures/webpack/index.html
           fi
 
       - name: Cache Chromium snapshot
