@@ -1,3 +1,4 @@
+import { setProperty } from '../_internal/setProperty.ts';
 import { isPrimitive } from '../predicate/isPrimitive.ts';
 import { isTypedArray } from '../predicate/isTypedArray.ts';
 
@@ -75,7 +76,7 @@ export function clone<T>(obj: T): T {
     }
 
     newError.stack = obj.stack;
-    Object.assign(newError, obj);
+    assignOwnProperties(newError, obj);
 
     return newError;
   }
@@ -87,8 +88,30 @@ export function clone<T>(obj: T): T {
 
   if (typeof obj === 'object') {
     const newObject = Object.create(prototype);
-    return Object.assign(newObject, obj);
+    return assignOwnProperties(newObject, obj);
   }
 
   return obj;
+}
+
+function assignOwnProperties<T extends object>(target: T, source: any): T {
+  if (!Object.hasOwn(source, '__proto__')) {
+    return Object.assign(target, source);
+  }
+
+  const keys = Object.keys(source);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    setProperty(target, key, source[key]);
+  }
+
+  const symbols = Object.getOwnPropertySymbols(source);
+  for (let i = 0; i < symbols.length; i++) {
+    const symbol = symbols[i];
+    if (Object.prototype.propertyIsEnumerable.call(source, symbol)) {
+      (target as any)[symbol] = source[symbol];
+    }
+  }
+
+  return target;
 }

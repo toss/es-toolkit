@@ -1,3 +1,5 @@
+import { setProperty } from '../_internal/setProperty.ts';
+
 /**
  * Creates a new object composed of the picked object properties.
  *
@@ -22,7 +24,7 @@ export function pick<T extends Record<string, any>, K extends keyof T>(obj: T, k
     const key = keys[i];
 
     if (Object.hasOwn(obj, key)) {
-      result[key] = obj[key];
+      setProperty(result, key, obj[key]);
     }
   }
 

@@ -1,3 +1,5 @@
+import { setProperty } from '../_internal/setProperty.ts';
+
 /**
  * Creates a new object with the same keys as the given object, but with values generated
  * by running each own enumerable property of the object through the iteratee function.
@@ -27,7 +29,7 @@ export function mapValues<T extends object, K extends keyof T, V>(
     const key = keys[i] as K;
     const value = object[key];
 
-    result[key] = getNewValue(value, key, object);
+    setProperty(result, key, getNewValue(value, key, object));
   }
 
   return result;

@@ -1,3 +1,4 @@
+import { setProperty } from '../_internal/setProperty.ts';
 import type { ObjectKeys } from '../types/ObjectKeys.ts';
 
 /**
@@ -33,7 +34,7 @@ export function omitBy<T extends Record<string, any>>(
     const value = obj[objectKey];
 
     if (!shouldOmit(value, key)) {
-      result[objectKey] = value;
+      setProperty(result, objectKey, value);
     }
   }
 

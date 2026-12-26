@@ -36,4 +36,13 @@ describe('mapKeys', () => {
   it('should pass the value corresponding to the current key into the iteratee', () => {
     expect(mapKeys({ a: 1, b: 2, c: 3 }, value => value)).toEqual({ 1: 1, 2: 2, 3: 3 });
   });
+
+  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+    const mapped = mapKeys({ a: { isAdmin: true } }, () => '__proto__');
+
+    expect(Object.keys(mapped)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(mapped)).toBe(Object.prototype);
+    expect((mapped as any).isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(mapped, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
 });

@@ -1,6 +1,7 @@
 import { get } from './get.ts';
 import { has } from './has.ts';
 import { set } from './set.ts';
+import { setProperty } from '../../_internal/setProperty.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
 import type { Many } from '../_internal/Many.ts';
 import { toKey } from '../_internal/toKey.ts';
@@ -111,7 +112,7 @@ export function pick<T extends object, U extends keyof T>(
       }
 
       if (typeof key === 'string' && hasOwn(object, key)) {
-        result[key] = object[key];
+        setProperty(result, key, object[key]);
       } else {
         set(result, key, value);
       }

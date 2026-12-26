@@ -52,4 +52,13 @@ describe('zipObject', () => {
     // @ts-expect-error - invalid argument
     expect(zipObject(['a', 'b'], null)).toEqual({ a: undefined, b: undefined });
   });
+
+  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+    const result: any = zipObject(['__proto__', 'x'], [{ isAdmin: true }, 1]);
+
+    expect(Object.keys(result)).toEqual(['__proto__', 'x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(result, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
 });
