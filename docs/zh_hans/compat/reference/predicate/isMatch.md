@@ -49,18 +49,18 @@ isMatch({ a: 1 }, {}); // true
 isMatch([1, 2, 3], []); // true
 ```
 
-更直接且快速的方法：
+如果并不真正需要部分匹配，更直接的方法会更快、更清晰。要检查两个对象整体是否相同时，请使用 `es-toolkit` 的 `isEqual`；只需检查少数几个属性时，请直接用 `===` 比较。像最后一行那样用 `Object.keys` 比较时，只会用 `===` 比较第一层的属性，因此嵌套对象只有在指向同一个对象时才会匹配。
 
 ```typescript
-// 完全相等性检查（更快）
 import { isEqual } from 'es-toolkit';
 
+// 检查两个对象整体是否相同
 isEqual(obj1, obj2);
 
-// 特定属性检查（更明确）
+// 只直接比较特定属性
 target.a === source.a && target.b === source.b;
 
-// 对象结构检查
+// 只在第一层比较 source 的属性
 Object.keys(source).every(key => target[key] === source[key]);
 ```
 

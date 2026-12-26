@@ -34,29 +34,12 @@ console.log(isFunction(RegExp)); // true
 console.log(isFunction(Promise)); // true
 ```
 
-也能检测内置 JavaScript 函数和类：
+对于不是函数的值，返回 `false`。即使是带有 `call` 方法的对象这样看起来像函数的值，只要用 `typeof` 检查的结果不是 `'function'`，就不会被视为函数。
 
 ```typescript
-// 内置构造函数
-console.log(isFunction(Object)); // true
-console.log(isFunction(String)); // true
-console.log(isFunction(Number)); // true
-console.log(isFunction(Boolean)); // true
+import { isFunction } from 'es-toolkit/predicate';
 
-// 类型数组构造函数
-console.log(isFunction(Int8Array)); // true
-console.log(isFunction(Uint8Array)); // true
-console.log(isFunction(Float32Array)); // true
-
-// Proxy 和 Reflect
-console.log(isFunction(Proxy)); // true
-console.log(isFunction(Reflect.get)); // true
-```
-
-与非函数值区分：
-
-```typescript
-// 不是函数的值
+// 不是函数的值返回 false
 console.log(isFunction({})); // false
 console.log(isFunction([])); // false
 console.log(isFunction('text')); // false
@@ -64,45 +47,29 @@ console.log(isFunction(42)); // false
 console.log(isFunction(null)); // false
 console.log(isFunction(undefined)); // false
 
-// 看起来像函数但不是函数的值
+// 看起来像函数的对象也返回 false
 console.log(isFunction({ call: function () {} })); // false
 ```
 
-在回调函数验证或动态函数调用中很有用：
+`isFunction` 是类型守卫，因此在返回 `true` 的分支中可以将值作为函数调用。下面的示例中，只有当可选的回调是函数时，才会将计算结果传给它并调用。
 
 ```typescript
-// 回调函数验证
-function processData(data: any[], callback?: unknown) {
-  const result = data.map(item => item * 2);
+import { isFunction } from 'es-toolkit/predicate';
 
-  if (isFunction(callback)) {
-    // 确定 callback 是函数，可以安全调用
-    callback(result);
+function doubleAll(numbers: number[], onDone?: unknown) {
+  const result = numbers.map(n => n * 2);
+
+  if (isFunction(onDone)) {
+    // onDone 被缩小为函数类型，可以直接调用
+    onDone(result);
   }
 
   return result;
 }
 
-// 动态函数执行
-function executeIfFunction(fn: unknown, ...args: any[]) {
-  if (isFunction(fn)) {
-    return fn(...args);
-  }
-
-  console.log('给定的值不是函数');
-  return null;
-}
-
-// 在方法链中检查函数
-const utils = {
-  data: [1, 2, 3],
-  process(fn: unknown) {
-    if (isFunction(fn)) {
-      this.data = this.data.map(fn);
-    }
-    return this;
-  },
-};
+// 只在回调是函数时调用
+doubleAll([1, 2, 3], result => console.log(result)); // 输出 [2, 4, 6]
+doubleAll([1, 2, 3], 'not a function'); // 不调用回调
 ```
 
 #### 参数

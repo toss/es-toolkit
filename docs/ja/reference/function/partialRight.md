@@ -63,14 +63,14 @@ console.log(logWithTime('INFO', 'Application started'));
 // 配列と一緒に使用
 const numbers = [1, 2, 3, 4, 5];
 const appendSuffix = partialRight((num: number, suffix: string) => `${num}${suffix}`, 'th');
-const result = numbers.map(appendSuffix);
+const result = numbers.map(num => appendSuffix(num));
 console.log(result); // ['1th', '2th', '3th', '4th', '5th']
 ```
 
 #### パラメータ
 
 - `func` (`F`): パラメータを部分的に適用する関数です。
-- `args` (`any[]`, 選択): 後方から事前に適用するパラメータです。
+- `args` (`any[]`, オプション): 後方から事前に適用するパラメータです。
 
 #### 戻り値
 

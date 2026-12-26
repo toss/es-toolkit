@@ -41,7 +41,7 @@ camelCase(undefined); // ''
 
 #### パラメータ
 
-- `str` (`string | object`,オプション): キャメルケースに変換する値です。
+- `str` (`string | object`, オプション): キャメルケースに変換する値です。
 
 #### 戻り値
 

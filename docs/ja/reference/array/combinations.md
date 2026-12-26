@@ -6,7 +6,7 @@
 const result = combinations(arr, r);
 ```
 
-## インターフェース
+## 使用法
 
 ### `combinations(arr, r)`
 

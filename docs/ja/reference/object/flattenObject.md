@@ -46,7 +46,7 @@ console.log(withCustomDelimiter);
 // }
 ```
 
-次のように設定オブジェクトをフラット化する時に便利に使用できます。
+ネストされた設定オブジェクトを一階層のキーと値のペアに変換する時に便利です。下の例では、ネストされたオブジェクトは `'database.credentials.username'` のようにドットでつながったキーになり、`features` 配列はインデックスがキーに付いて `'features.0'`、`'features.1'` になります。
 
 ```typescript
 // 設定オブジェクトをフラット化
@@ -93,6 +93,22 @@ console.log(envStyle);
 // }
 ```
 
+`preserveArrays`オプションを使用すると、配列をインデックスキーにフラット化せず、値のまま保持できます。
+
+```typescript
+// 配列を値のまま保持
+const preserved = flattenObject(config, { preserveArrays: true });
+console.log(preserved);
+// {
+//   'database.host': 'localhost',
+//   'database.port': 5432,
+//   'database.credentials.username': 'admin',
+//   'database.credentials.password': 'secret',
+//   'features': ['auth', 'logging'],
+//   'debug': true
+// }
+```
+
 空のオブジェクトと特殊なケースも適切に処理します。
 
 ```typescript
@@ -108,7 +124,7 @@ const result = flattenObject(emptyCase);
 console.log(result);
 // {
 //   'empty': {},
-//   'emptyArray: [],
+//   'emptyArray': [],
 //   'nullValue': null,
 //   'undefinedValue': undefined
 // }
@@ -118,8 +134,9 @@ console.log(result);
 #### パラメータ
 
 - `object` (`object`): フラット化するオブジェクトです。
-- `options` (`FlattenObjectOptions`, 選択): フラット化オプションです。
-  - `delimiter` (`string`, 選択): ネストされたキーを連結する区切り文字です。デフォルトは`'.'`です。
+- `options` (`FlattenObjectOptions`, オプション): フラット化オプションです。
+  - `delimiter` (`string`, オプション): ネストされたキーを連結する区切り文字です。デフォルトは`'.'`です。
+  - `preserveArrays` (`boolean`, オプション): `true`の場合、配列はフラット化されず値のまま保持されます。デフォルトは`false`です。
 
 #### 戻り値
 
