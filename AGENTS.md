@@ -39,7 +39,7 @@ yarn vitest run src/array/chunk   # Run tests for a specific function
 yarn tsc --noEmit                 # Typecheck
 
 # In the repository root
-yarn lint                         # oxlint on es-toolkit and docs (type-aware, see packages/es-toolkit/.oxlintrc.json)
+yarn lint                         # oxlint on every workspace (type-aware, see .oxlintrc.json in each one)
 yarn format                       # oxfmt on the whole repository
 yarn lint:docs                    # Compare reference doc translations with the English pages
 ```
