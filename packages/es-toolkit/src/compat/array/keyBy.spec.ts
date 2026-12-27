@@ -67,4 +67,19 @@ describe('keyBy', () => {
       expect(keyBy(collection)).toEqual({});
     });
   });
+
+  it('should keep a `__proto__` key as an own property, like lodash', () => {
+    const users = [
+      { id: '__proto__', admin: true },
+      { id: '__proto__', admin: false },
+      { id: 'a', admin: false },
+    ];
+    const actual = keyBy(users, user => user.id);
+
+    expect(Object.keys(actual)).toEqual(['__proto__', 'a']);
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+    expect(actual['__proto__' as string]).toEqual(users[1]);
+    expect(actual.a).toEqual(users[2]);
+    expect(actual.admin).toBe(undefined);
+  });
 });

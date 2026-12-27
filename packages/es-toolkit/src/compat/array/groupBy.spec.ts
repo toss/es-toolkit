@@ -79,4 +79,26 @@ describe('groupBy', () => {
     // `parseInt` would treat an index as its radix
     expect(groupBy(['10', '11', '12'], parseInt)).toEqual({ 10: ['10'], 11: ['11'], 12: ['12'] });
   });
+
+  it('should keep a `__proto__` key as an own property, like lodash', () => {
+    const users = [
+      { id: '__proto__', admin: true },
+      { id: '__proto__', admin: false },
+      { id: 'a', admin: false },
+    ];
+    const actual = groupBy(users, user => user.id);
+
+    expect(Object.keys(actual)).toEqual(['__proto__', 'a']);
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+    expect(actual['__proto__' as string]).toEqual([users[0], users[1]]);
+    expect(actual.a).toEqual([users[2]]);
+    expect(actual.admin).toBe(undefined);
+  });
+
+  it('should keep a key that is converted to `__proto__` as an own property, like lodash', () => {
+    const actual = groupBy([1], () => ['__proto__']);
+
+    expect(Object.keys(actual)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(actual)).toBe(Object.prototype);
+  });
 });
