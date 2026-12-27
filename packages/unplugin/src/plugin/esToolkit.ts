@@ -18,9 +18,8 @@ import type { Options } from '../types/Options.ts';
  * Creates the plugin for every bundler. Each bundler also has its own entry point, such as
  * `@es-toolkit/unplugin/vite`.
  *
- * It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`, in your code and in `node_modules`. With
- * `transform.modularizeImports: true`, it also rewrites imports from `es-toolkit` to per-function subpaths, in your
- * code.
+ * It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`. With `transform.modularizeImports: true`,
+ * it also rewrites imports from `es-toolkit` to per-function subpaths. Both apply to your code and to `node_modules`.
  *
  * @example
  * import { esToolkit } from '@es-toolkit/unplugin';
@@ -31,7 +30,7 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
   const { transform, include, exclude, checks } = options;
   const report = new LodashReport();
   const cachedUsageById = new Map<string, LodashUsage>();
-  const subpathTransformers = transform?.modularizeImports ? [createSubpathTransformer()] : [];
+  const subpathTransformers = transform?.modularizeImports ? [createSubpathTransformer({ include, exclude })] : [];
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
 
   let scriptTransformers = [...subpathTransformers, lodashTransformer];
@@ -89,7 +88,7 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
           return;
         }
 
-        const optimizerPlugin = createOptimizerPlugin();
+        const optimizerPlugin = createOptimizerPlugin({ include, exclude });
 
         if ((this as any)?.meta?.rolldownVersion != null) {
           return { optimizeDeps: { rolldownOptions: { plugins: [optimizerPlugin.rolldown()] } } };

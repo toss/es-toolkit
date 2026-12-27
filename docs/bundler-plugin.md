@@ -77,7 +77,7 @@ If you turn on the `transform.modularizeImports` option, the plugin rewrites the
 import { sum } from 'es-toolkit/math/sum';
 ```
 
-The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It only does so in your own code, not in `node_modules`.
+The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It does so in your code and in `node_modules`.
 
 | Before                                        | After                                                                      |
 | --------------------------------------------- | -------------------------------------------------------------------------- |
@@ -274,16 +274,15 @@ esToolkit({
 ```
 
 - `transform.modularizeImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`.
-- `include.files` (`Array<string | RegExp>`): Files where Lodash is replaced. By default, all files are included, and so are the ones in `node_modules`.
-- `exclude.files` (`Array<string | RegExp>`): Files where Lodash is not replaced. It takes precedence over `include.files`.
-- `exclude.functionNames` (`string[]`): Lodash functions that stay in Lodash. Defaults to `[]`.
+- `include.files` (`Array<string | RegExp>`): Files to transform. By default, all files are included, and so are the ones in `node_modules`.
+- `exclude.files` (`Array<string | RegExp>`): Files that are not transformed. It takes precedence over `include.files`.
+- `exclude.functionNames` (`string[]`): Functions whose imports stay as they are. Defaults to `[]`.
 - `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): What to do when some code still needs Lodash. `'warn'` lists the code, `'error'` fails the build, and `'ignore'` does nothing. Defaults to `'warn'`.
 
 A string in `files` is a glob. If it is relative, it starts from the directory where you run the bundler.
-
-`include` and `exclude` only affect Lodash. They do not change which `es-toolkit` imports are rewritten.
 
 ## Caveats
 
 - Code that `es-toolkit/compat` does not support, such as `_.chain`, stays in Lodash, and the plugin warns you about it. See [Replacing Lodash with the Bundler Plugin](/compat/bundler-plugin) for details.
 - If you turn on `transform.modularizeImports` in a library that does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps that use your library also need `es-toolkit` 1.54.0 or later.
+- If a dependency has its own copy of `es-toolkit`, its `es-toolkit` imports are not rewritten, since an older version may not have the per-function entry points.

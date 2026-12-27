@@ -133,16 +133,14 @@ esToolkit({
 ```
 
 - `transform.modularizeImports` (`boolean`, defaults to `false`): Whether to rewrite es-toolkit imports to subpaths. See [below](#transformmodularizeimports).
-- `include.files` (an array of globs and RegExps): Files where Lodash is replaced. All files are included by default.
-- `exclude.files` (an array of globs and RegExps): Files where Lodash is not replaced. It takes precedence over `include.files`.
-- `exclude.functionNames` (`string[]`, defaults to `[]`): Lodash functions that should stay in Lodash.
+- `include.files` (an array of globs and RegExps): Files to transform. All files are included by default.
+- `exclude.files` (an array of globs and RegExps): Files that are not transformed. It takes precedence over `include.files`.
+- `exclude.functionNames` (`string[]`, defaults to `[]`): Functions whose imports stay as they are.
 - `checks.unsupportedLodash` (`'warn'`, `'error'`, or `'ignore'`, defaults to `'warn'`): What to do when some code still needs Lodash. Use `'error'` to make sure that Lodash is gone from the bundle.
-
-`include` and `exclude` only affect Lodash. They do not affect `transform.modularizeImports`.
 
 ### `transform.modularizeImports`
 
-With `transform.modularizeImports: true`, the plugin also rewrites es-toolkit imports in your code. It does not change `node_modules`.
+With `transform.modularizeImports: true`, the plugin also rewrites es-toolkit imports, in your code and in `node_modules`. Packages that have their own copy of es-toolkit are not changed, since an older version may not have the subpaths.
 
 | Before                                        | After                                             |
 | --------------------------------------------- | ------------------------------------------------- |

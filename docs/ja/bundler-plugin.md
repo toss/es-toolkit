@@ -77,7 +77,7 @@ import { sum } from 'es-toolkit';
 import { sum } from 'es-toolkit/math/sum';
 ```
 
-具体的には、`es-toolkit`、`es-toolkit/array`などのカテゴリ、`es-toolkit/compat`からのインポートを書き換えます。対象は自分のコードだけで、`node_modules`は書き換えません。
+具体的には、`es-toolkit`、`es-toolkit/array`などのカテゴリ、`es-toolkit/compat`からのインポートを書き換えます。自分のコードと`node_modules`の両方に適用されます。
 
 | 書き換え前                                    | 書き換え後                                                                        |
 | --------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -274,16 +274,15 @@ esToolkit({
 ```
 
 - `transform.modularizeImports` (`boolean`): `es-toolkit`のインポートを関数ごとのパスに書き換えるかどうかです。デフォルトは`false`です。
-- `include.files` (`Array<string | RegExp>`): Lodashを置き換えるファイルです。デフォルトでは、`node_modules`の中も含むすべてのファイルが対象です。
-- `exclude.files` (`Array<string | RegExp>`): Lodashを置き換えないファイルです。`include.files`より優先されます。
-- `exclude.functionNames` (`string[]`): Lodashのまま残す関数です。デフォルトは`[]`です。
+- `include.files` (`Array<string | RegExp>`): プラグインを適用するファイルです。デフォルトでは、`node_modules`の中も含むすべてのファイルが対象です。
+- `exclude.files` (`Array<string | RegExp>`): プラグインを適用しないファイルです。`include.files`より優先されます。
+- `exclude.functionNames` (`string[]`): インポートを書き換えずにそのまま残す関数です。デフォルトは`[]`です。
 - `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): Lodashが必要なコードが残っているときの動作です。`'warn'`はそのコードを一覧で表示し、`'error'`はビルドを失敗させ、`'ignore'`は何もしません。デフォルトは`'warn'`です。
 
 `files`の文字列はグロブパターンです。相対パスは、バンドラーを実行したディレクトリが基準になります。
-
-`include`と`exclude`はLodashにだけ適用されます。どの`es-toolkit`のインポートを書き換えるかには影響しません。
 
 ## 注意点
 
 - `_.chain`のように`es-toolkit/compat`がサポートしていないコードはLodashのまま残り、プラグインが警告で知らせます。詳しくは[バンドラープラグインでLodashを置き換える](/ja/compat/bundler-plugin)をご覧ください。
 - `es-toolkit`をバンドルに含めないライブラリで`transform.modularizeImports`をオンにする場合は、書き換え後のパスも対象になるように、Vite、Rollup、Rolldownの`external`を`/^es-toolkit/`に設定してください。ライブラリを使うアプリにも`es-toolkit` 1.54.0以降が必要です。
+- 依存パッケージがプロジェクトとは別の`es-toolkit`をインストールして使っている場合、その依存パッケージの`es-toolkit`のインポートは書き換えません。古いバージョンには関数ごとのパスがないことがあるためです。

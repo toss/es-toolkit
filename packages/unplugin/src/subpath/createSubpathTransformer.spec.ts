@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { Fixture } from '@fixture-kit/core';
 import { createSubpathTransformer } from './createSubpathTransformer.ts';
 
 describe('createSubpathTransformer', () => {
@@ -445,12 +447,77 @@ describe('createSubpathTransformer', () => {
     );
   });
 
-  it('should not touch files in `node_modules`', () => {
-    const transform = createSubpathTransformer();
-    const code = `import { chunk } from 'es-toolkit';`;
+  describe('include and exclude', () => {
+    it('should rewrite the imports of a dependency', () => {
+      const transform = createSubpathTransformer();
+      const code = `import { chunk } from 'es-toolkit';`;
 
-    const output = transform({ id: '/app/node_modules/recharts/index.js', code });
+      const output = transform({ id: '/app/node_modules/recharts/index.js', code });
 
-    expect(output).toBeNull();
+      expect(output?.code).toBe(`import { chunk } from 'es-toolkit/array/chunk';`);
+    });
+
+    it('should not touch es-toolkit itself', () => {
+      const transform = createSubpathTransformer();
+      const code = `import { chunk } from 'es-toolkit';`;
+
+      const output = transform({ id: '/app/node_modules/es-toolkit/dist/index.js', code });
+
+      expect(output).toBeNull();
+    });
+
+    it('should not touch a dependency that has its own version of es-toolkit', async () => {
+      await using fixture = await Fixture.create({
+        node_modules: {
+          recharts: {
+            'index.js': '',
+            node_modules: {
+              'es-toolkit': {
+                'package.json': JSON.stringify({ name: 'es-toolkit', version: '1.53.0', main: 'index.js' }),
+                'index.js': '',
+              },
+            },
+          },
+        },
+      });
+
+      const transform = createSubpathTransformer();
+      const code = `import { chunk } from 'es-toolkit';`;
+
+      const output = transform({ id: path.join(fixture.root, 'node_modules/recharts/index.js'), code });
+
+      expect(output).toBeNull();
+    });
+
+    it('should only rewrite the files in `include.files`', () => {
+      const transform = createSubpathTransformer({ include: { files: ['/app/src/**'] } });
+      const code = `import { chunk } from 'es-toolkit';`;
+
+      const included = transform({ id: '/app/src/main.js', code });
+      const others = transform({ id: '/app/legacy/main.js', code });
+
+      expect(included?.code).toBe(`import { chunk } from 'es-toolkit/array/chunk';`);
+      expect(others).toBeNull();
+    });
+
+    it('should not touch the files in `exclude.files`', () => {
+      const transform = createSubpathTransformer({ exclude: { files: ['/app/legacy/**'] } });
+      const code = `import { chunk } from 'es-toolkit';`;
+
+      const output = transform({ id: '/app/legacy/main.js', code });
+
+      expect(output).toBeNull();
+    });
+
+    it('should leave the functions in `exclude.functionNames` at the original path', () => {
+      const transform = createSubpathTransformer({ exclude: { functionNames: ['cloneDeep'] } });
+      const code = `import { chunk, cloneDeep } from 'es-toolkit';`;
+
+      const output = transform({ id: '/app/main.js', code });
+
+      expect(output?.code).toBe(
+        `import { chunk } from 'es-toolkit/array/chunk'; import { cloneDeep } from 'es-toolkit';`
+      );
+    });
   });
 });

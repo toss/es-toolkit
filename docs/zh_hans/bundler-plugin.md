@@ -77,7 +77,7 @@ import { sum } from 'es-toolkit';
 import { sum } from 'es-toolkit/math/sum';
 ```
 
-具体来说，插件会改写从 `es-toolkit`、`es-toolkit/array` 等分类以及 `es-toolkit/compat` 的导入。它只处理你自己的代码，不处理 `node_modules`。
+具体来说，插件会改写从 `es-toolkit`、`es-toolkit/array` 等分类以及 `es-toolkit/compat` 的导入。它同时适用于你的代码和 `node_modules`。
 
 | 改写前                                        | 改写后                                                |
 | --------------------------------------------- | ----------------------------------------------------- |
@@ -274,16 +274,15 @@ esToolkit({
 ```
 
 - `transform.modularizeImports`（`boolean`）：是否将 `es-toolkit` 的导入改写为按函数划分的路径。默认为 `false`。
-- `include.files`（`Array<string | RegExp>`）：需要替换 Lodash 的文件。默认包含所有文件，也包括 `node_modules` 中的文件。
-- `exclude.files`（`Array<string | RegExp>`）：不替换 Lodash 的文件。优先于 `include.files`。
-- `exclude.functionNames`（`string[]`）：保留在 Lodash 中的函数。默认为 `[]`。
+- `include.files`（`Array<string | RegExp>`）：应用插件的文件。默认包含所有文件，也包括 `node_modules` 中的文件。
+- `exclude.files`（`Array<string | RegExp>`）：不应用插件的文件。优先于 `include.files`。
+- `exclude.functionNames`（`string[]`）：不改写导入、保持原样的函数。默认为 `[]`。
 - `checks.unsupportedLodash`（`'warn' | 'error' | 'ignore'`）：仍有代码需要 Lodash 时的处理方式。`'warn'` 列出这些代码，`'error'` 使构建失败，`'ignore'` 不做任何处理。默认为 `'warn'`。
 
 `files` 中的字符串是 glob 模式。相对路径以运行打包工具的目录为基准。
-
-`include` 和 `exclude` 只对 Lodash 生效，不影响改写哪些 `es-toolkit` 导入。
 
 ## 注意事项
 
 - `_.chain` 等 `es-toolkit/compat` 不支持的代码会保留为 Lodash，插件会通过警告提示你。详情请参见[使用打包工具插件替换 Lodash](/zh_hans/compat/bundler-plugin)。
 - 如果在不打包 `es-toolkit` 的库中启用 `transform.modularizeImports`，请将 Vite、Rollup 或 Rolldown 的 `external` 设置为 `/^es-toolkit/`，使其也能匹配改写后的路径。使用该库的应用也需要 `es-toolkit` 1.54.0 或更高版本。
+- 如果依赖包单独安装了与项目不同的 `es-toolkit`，则不会改写该依赖包的 `es-toolkit` 导入，因为旧版本可能没有按函数划分的路径。

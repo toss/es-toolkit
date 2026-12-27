@@ -1,9 +1,10 @@
 import { createUnplugin } from 'unplugin';
 import { createEsbuildOptions } from './createEsbuildOptions.ts';
 import { createSubpathTransformer } from '../../subpath/createSubpathTransformer.ts';
+import type { Options } from '../../types/Options.ts';
 
-export function createOptimizerPlugin() {
-  const transform = createSubpathTransformer();
+export function createOptimizerPlugin(options: Pick<Options, 'include' | 'exclude'>) {
+  const transform = createSubpathTransformer(options);
 
   return createUnplugin(() => ({
     name: 'es-toolkit:optimize-deps',

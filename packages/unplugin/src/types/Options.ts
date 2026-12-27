@@ -10,7 +10,7 @@ export interface Options {
   transform?: {
     /**
      * Whether to rewrite imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`
-     * to per-function subpaths. It only applies to your own code, not to `node_modules`.
+     * to per-function subpaths. Packages that have their own version of `es-toolkit` are not changed.
      *
      * @default false
      */
@@ -18,27 +18,26 @@ export interface Options {
   };
 
   /**
-   * Where Lodash is replaced. It does not affect `transform.modularizeImports`.
+   * Where the plugin applies.
    */
   include?: {
     /**
-     * Files where Lodash is replaced. By default, all files are included, and so are the ones in `node_modules`.
+     * Files to transform. By default, all files are included, and so are the ones in `node_modules`.
      */
     files?: readonly FilePattern[];
   };
 
   /**
-   * Where Lodash is not replaced. It takes precedence over `include`, and does not affect
-   * `transform.modularizeImports`.
+   * Where the plugin does not apply. It takes precedence over `include`.
    */
   exclude?: {
     /**
-     * Files where Lodash is not replaced, such as `[/node_modules\/some-package/, 'src/legacy/**']`.
+     * Files that are not transformed, such as `[/node_modules\/some-package/, 'src/legacy/**']`.
      */
     files?: readonly FilePattern[];
 
     /**
-     * Lodash functions that should not be replaced, such as `['cloneDeep']`.
+     * Functions whose imports stay as they are, such as `['cloneDeep']`.
      */
     functionNames?: readonly string[];
   };

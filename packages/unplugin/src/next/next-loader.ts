@@ -19,7 +19,7 @@ export default function esToolkitLoader(this: LoaderContext, code: string, map?:
   const report = new LodashReport();
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
   const transformers = transform?.modularizeImports
-    ? [createSubpathTransformer(), lodashTransformer]
+    ? [createSubpathTransformer({ include, exclude }), lodashTransformer]
     : [lodashTransformer];
 
   const output = applyTransformers(transformers, { id: this.resourcePath, code });
