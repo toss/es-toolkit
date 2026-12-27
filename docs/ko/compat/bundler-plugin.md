@@ -11,7 +11,7 @@ description: 의존성 안의 Lodash까지 빌드할 때 es-toolkit/compat으로
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## 언제 쓰면 좋을까요
+## 이런 경우에 `@es-toolkit/unplugin`을 사용하세요
 
 - **의존성이 Lodash를 쓸 때**: 차트 라이브러리처럼 `node_modules`에 있는 패키지의 import는 직접 바꿀 수 없어요. 플러그인을 쓰면 이런 경우에도 번들에서 Lodash를 뺄 수 있어요.
 - **코드가 많아서 한 번에 바꾸기 어려울 때**: 먼저 `es-toolkit/compat`으로 배포하고, import는 시간을 두고 바꿀 수 있어요.
@@ -149,27 +149,3 @@ esToolkit({ onUnsupported: 'error' });
 ```
 
 `include`와 `exclude`로 Lodash에 남겨 둔 파일과 함수는 알려 주지 않아요.
-
-번들에서 Lodash 내부에 있는 문자열인 `__lodash_hash_undefined__`를 찾아볼 수도 있어요. 이 문자열은 Lodash 전체 빌드와 `get`, `isEqual` 같은 함수에는 있지만, `chunk` 같은 작은 함수에는 없어요.
-
-```sh
-grep -rl __lodash_hash_undefined__ dist
-```
-
-## 다른 플러그인에서 옮기기
-
-Wojciech Maj의 [`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vite-plugin-es-toolkit)과 D-Sketon의 [`es-toolkit-webpack-plugin`](https://github.com/D-Sketon/es-toolkit-webpack-plugin)이 이 아이디어를 `es-toolkit`에 먼저 가져왔어요. 두 제작자에게 진심으로 감사드려요.
-
-`@es-toolkit/unplugin`으로 옮기려면 `es-toolkit`을 1.54.0 이상으로 올리고 설정을 바꾸세요.
-
-| 바꾸기 전                                                    | 바꾼 후                                        |
-| ------------------------------------------------------------ | ---------------------------------------------- |
-| `vite-plugin-es-toolkit`의 `esToolkitPlugin()`               | `@es-toolkit/unplugin/vite`의 `esToolkit()`    |
-| `es-toolkit-webpack-plugin`의 `new WebpackEsToolkitPlugin()` | `@es-toolkit/unplugin/webpack`의 `esToolkit()` |
-| `es-toolkit-webpack-plugin`의 `excludes: ['isEqual']`        | `exclude: { functionNames: ['isEqual'] }`      |
-
-결과는 이런 점이 달라요.
-
-- 모든 함수를 `es-toolkit/compat` 대신 `es-toolkit/compat/isEqual` 같은 각각의 진입점에서 가져와요.
-- `_.partial(fn, _, 2)`처럼 `_`를 자리표시자로 쓰는 코드가 올바르게 동작해요.
-- `vite-plugin-es-toolkit`은 Vite 개발 서버에서도 직접 쓴 코드의 Lodash를 바꿔요. `@es-toolkit/unplugin`은 `vite build`에서만 바꿔요.

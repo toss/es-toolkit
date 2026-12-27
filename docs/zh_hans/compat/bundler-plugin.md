@@ -11,7 +11,7 @@ description: 在构建时将 Lodash（包括依赖包中的 Lodash）替换为 e
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## 适用场景
+## 在以下情况使用 `@es-toolkit/unplugin`
 
 - **依赖包使用了 Lodash**：你无法修改 `node_modules` 中的包（例如图表库）的导入。即使如此，插件也能将 Lodash 从打包结果中移除。
 - **代码库太大，无法一次改完**：你可以先以 `es-toolkit/compat` 发布，再逐步修改导入。
@@ -149,27 +149,3 @@ esToolkit({ onUnsupported: 'error' });
 ```
 
 通过 `include` 和 `exclude` 保留在 Lodash 中的文件和函数不会被提示。
-
-你也可以在打包结果中搜索 Lodash 内部的字符串 `__lodash_hash_undefined__`。Lodash 的完整构建以及 `get`、`isEqual` 等函数包含该字符串，但 `chunk` 等小函数不包含。
-
-```sh
-grep -rl __lodash_hash_undefined__ dist
-```
-
-## 从其他插件迁移
-
-Wojciech Maj 的 [`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vite-plugin-es-toolkit) 和 D-Sketon 的 [`es-toolkit-webpack-plugin`](https://github.com/D-Sketon/es-toolkit-webpack-plugin) 最先将这个想法带到了 `es-toolkit`。衷心感谢两位作者。
-
-要切换到 `@es-toolkit/unplugin`，请将 `es-toolkit` 更新到 1.54.0 或更高版本，并修改配置。
-
-| 修改前                                                        | 修改后                                          |
-| ------------------------------------------------------------- | ----------------------------------------------- |
-| `vite-plugin-es-toolkit` 的 `esToolkitPlugin()`               | `@es-toolkit/unplugin/vite` 的 `esToolkit()`    |
-| `es-toolkit-webpack-plugin` 的 `new WebpackEsToolkitPlugin()` | `@es-toolkit/unplugin/webpack` 的 `esToolkit()` |
-| `es-toolkit-webpack-plugin` 的 `excludes: ['isEqual']`        | `exclude: { functionNames: ['isEqual'] }`       |
-
-结果有以下不同。
-
-- 所有函数都从各自的入口点（例如 `es-toolkit/compat/isEqual`）导入，而不是从 `es-toolkit/compat` 导入。
-- 将 `_` 用作占位符的代码（例如 `_.partial(fn, _, 2)`）能够正确运行。
-- `vite-plugin-es-toolkit` 在 Vite 开发服务器中也会替换你代码中的 Lodash，而 `@es-toolkit/unplugin` 只在 `vite build` 中替换。

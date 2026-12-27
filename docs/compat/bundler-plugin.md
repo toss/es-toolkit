@@ -11,7 +11,7 @@ description: Replace Lodash with es-toolkit/compat at build time, including the 
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## When to use it
+## Use `@es-toolkit/unplugin` in these cases
 
 - **A dependency uses Lodash.** You cannot change the imports of a package in `node_modules`, such as a chart library. The plugin removes Lodash from the bundle anyway.
 - **Your codebase is too large to change at once.** You can ship `es-toolkit/compat` first, and change the imports over time.
@@ -149,27 +149,3 @@ esToolkit({ onUnsupported: 'error' });
 ```
 
 It does not report the files and functions that you left in Lodash with `include` and `exclude`.
-
-You can also search the bundle for `__lodash_hash_undefined__`, a string inside Lodash. It is in the full build of Lodash and in functions such as `get` and `isEqual`, but not in small functions such as `chunk`.
-
-```sh
-grep -rl __lodash_hash_undefined__ dist
-```
-
-## Migrating from other plugins
-
-[`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vite-plugin-es-toolkit) by Wojciech Maj and [`es-toolkit-webpack-plugin`](https://github.com/D-Sketon/es-toolkit-webpack-plugin) by D-Sketon brought this idea to `es-toolkit` first. We sincerely thank both authors.
-
-To switch to `@es-toolkit/unplugin`, update `es-toolkit` to 1.54.0 or later and change the config.
-
-| Before                                                          | After                                             |
-| --------------------------------------------------------------- | ------------------------------------------------- |
-| `esToolkitPlugin()` from `vite-plugin-es-toolkit`               | `esToolkit()` from `@es-toolkit/unplugin/vite`    |
-| `new WebpackEsToolkitPlugin()` from `es-toolkit-webpack-plugin` | `esToolkit()` from `@es-toolkit/unplugin/webpack` |
-| `excludes: ['isEqual']` of `es-toolkit-webpack-plugin`          | `exclude: { functionNames: ['isEqual'] }`         |
-
-The result is different in these ways.
-
-- Every function is imported from its own entry point, such as `es-toolkit/compat/isEqual`, instead of `es-toolkit/compat`.
-- `_` works as a placeholder, as in `_.partial(fn, _, 2)`.
-- `vite-plugin-es-toolkit` also replaces the Lodash of your code in the dev server of Vite. `@es-toolkit/unplugin` only does so in `vite build`.

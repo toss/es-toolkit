@@ -11,7 +11,7 @@ description: 依存パッケージの中のLodashも含めて、ビルド時にe
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## 使うとよい場面
+## こんな場合に`@es-toolkit/unplugin`を使ってください
 
 - **依存パッケージがLodashを使っている場合**: チャートライブラリなど、`node_modules`にあるパッケージのインポートは変更できません。プラグインを使えば、この場合もバンドルからLodashを取り除けます。
 - **コードが多く、一度に変えるのが難しい場合**: 先に`es-toolkit/compat`でリリースし、インポートは時間をかけて変えられます。
@@ -149,27 +149,3 @@ esToolkit({ onUnsupported: 'error' });
 ```
 
 `include`と`exclude`でLodashに残したファイルと関数は知らせません。
-
-Lodashの内部にある文字列`__lodash_hash_undefined__`をバンドルから探すこともできます。この文字列は、Lodash全体のビルドと`get`や`isEqual`などの関数にはありますが、`chunk`などの小さな関数にはありません。
-
-```sh
-grep -rl __lodash_hash_undefined__ dist
-```
-
-## 他のプラグインから移行する
-
-Wojciech Majさんの[`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vite-plugin-es-toolkit)とD-Sketonさんの[`es-toolkit-webpack-plugin`](https://github.com/D-Sketon/es-toolkit-webpack-plugin)が、このアイデアを先に`es-toolkit`にもたらしました。お二人に心より感謝します。
-
-`@es-toolkit/unplugin`に切り替えるには、`es-toolkit`を1.54.0以降に更新し、設定を変えてください。
-
-| 変更前                                                      | 変更後                                        |
-| ----------------------------------------------------------- | --------------------------------------------- |
-| `vite-plugin-es-toolkit`の`esToolkitPlugin()`               | `@es-toolkit/unplugin/vite`の`esToolkit()`    |
-| `es-toolkit-webpack-plugin`の`new WebpackEsToolkitPlugin()` | `@es-toolkit/unplugin/webpack`の`esToolkit()` |
-| `es-toolkit-webpack-plugin`の`excludes: ['isEqual']`        | `exclude: { functionNames: ['isEqual'] }`     |
-
-結果は次の点が異なります。
-
-- すべての関数を、`es-toolkit/compat`ではなく`es-toolkit/compat/isEqual`のような関数ごとのエントリーポイントからインポートします。
-- `_.partial(fn, _, 2)`のように、`_`をプレースホルダーとして使うコードが正しく動作します。
-- `vite-plugin-es-toolkit`は、Viteの開発サーバーでも自分のコードのLodashを置き換えます。`@es-toolkit/unplugin`が置き換えるのは`vite build`だけです。
