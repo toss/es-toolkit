@@ -49,11 +49,8 @@ describe('readManifest', () => {
     }
 
     expect(names.length).toBeGreaterThan(500);
-    // es-toolkit 1.54.0 publishes these subpaths of es-toolkit/compat from the main library, not from compat.
-    // All of them return the same results except `capitalize`: the subpath throws for `null`, `undefined`, and numbers,
-    // while `es-toolkit/compat` and Lodash convert them to strings. This has to be fixed in es-toolkit.
+    // es-toolkit publishes these subpaths of es-toolkit/compat from the main library, since they return the same results.
     expect(different.sort()).toEqual([
-      'es-toolkit/compat capitalize',
       'es-toolkit/compat identity',
       'es-toolkit/compat invert',
       'es-toolkit/compat isFunction',
