@@ -40,5 +40,10 @@
     "vitepress-plugin-sandpack@1.1.4": {
       "unplugged": true
     }
+  },
+  "resolutions": {
+    "request/form-data": "^2.5.7",
+    "vitepress/vite": "^6.4.6",
+    "@vercel/fun/tar": "^7.5.24"
   }
 }
