@@ -1,9 +1,10 @@
 import type { SerializedOptions } from './types/SerializedOptions.ts';
 import { deserializeOptions } from './utils/deserializeOptions.ts';
-import { createBuildError } from '../report/createBuildError.ts';
-import { formatCompatObject } from '../report/formatCompatObject.ts';
-import { formatKeptLodash } from '../report/formatKeptLodash.ts';
-import { createTransformer } from '../transform/createTransformer.ts';
+import { createLodashTransformer } from '../lodash/createLodashTransformer.ts';
+import { LodashReport } from '../lodash/LodashReport.ts';
+import { createSubpathTransformer } from '../subpath/createSubpathTransformer.ts';
+import { applyTransformers } from '../transform/applyTransformers.ts';
+import { createBuildError } from '../utils/createBuildError.ts';
 
 interface LoaderContext {
   resourcePath: string;
@@ -13,36 +14,21 @@ interface LoaderContext {
   emitError(error: Error): void;
 }
 
-const transformerByOptions = new Map<string, ReturnType<typeof createTransformer>>();
-
 export default function esToolkitLoader(this: LoaderContext, code: string, map?: unknown) {
-  const options = this.getOptions();
-  const key = JSON.stringify(options);
-  const transform = transformerByOptions.get(key) ?? createTransformer(deserializeOptions(options));
+  const { subpathImports = true, include, exclude, onUnsupported } = deserializeOptions(this.getOptions());
+  const report = new LodashReport();
+  const lodashTransformer = createLodashTransformer({ include, exclude, report });
+  const transformers = subpathImports ? [createSubpathTransformer(), lodashTransformer] : [lodashTransformer];
 
-  transformerByOptions.set(key, transform);
+  const output = applyTransformers(transformers, { id: this.resourcePath, code });
+  const { errors, warnings } = report.getMessages(onUnsupported);
 
-  const id = this.resourcePath;
-  const result = transform(code, id, { lodash: true });
-
-  if (result == null) {
-    this.callback(null, code, map);
-    return;
+  for (const error of errors) {
+    this.emitError(createBuildError(error));
   }
 
-  const { output, keptLodash, usesCompatObject } = result;
-  const { onUnsupported = 'warn' } = options;
-
-  if (keptLodash.length > 0 && onUnsupported === 'error') {
-    this.emitError(createBuildError(formatKeptLodash(new Map([[id, keptLodash]]))));
-  }
-
-  if (keptLodash.length > 0 && onUnsupported === 'warn') {
-    this.emitWarning(createBuildError(formatKeptLodash(new Map([[id, keptLodash]]))));
-  }
-
-  if (usesCompatObject && onUnsupported !== 'ignore') {
-    this.emitWarning(createBuildError(formatCompatObject([id])));
+  for (const warning of warnings) {
+    this.emitWarning(createBuildError(warning));
   }
 
   this.callback(null, output?.code ?? code, output?.map ?? map);

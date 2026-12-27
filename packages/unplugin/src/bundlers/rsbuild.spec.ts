@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { buildWithRsbuild } from './builders/buildWithRsbuild.ts';
+import { createFixture } from '../utils/createFixture.ts';
+
+describe('rsbuild', () => {
+  it('should replace Lodash without changing the result, and map the code to its source', async () => {
+    const root = createFixture('app', 'rsbuild-main');
+
+    const original = await buildWithRsbuild({ root, entry: 'src/main.js', options: false });
+    const replaced = await buildWithRsbuild({ root, entry: 'src/main.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(replaced).toHaveNoLodash();
+    expect(replaced).toHaveSourceMap();
+  });
+
+  it('should use the default object of es-toolkit/compat when `_` is a value', async () => {
+    const root = createFixture('app', 'rsbuild-value');
+
+    const original = await buildWithRsbuild({ root, entry: 'src/value.js', options: false });
+    const replaced = await buildWithRsbuild({ root, entry: 'src/value.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(replaced).toHaveCompatObject();
+  });
+
+  it('should keep Lodash for unsupported functions, and report them', async () => {
+    const root = createFixture('app', 'rsbuild-kept');
+
+    const original = await buildWithRsbuild({ root, entry: 'src/kept.js', options: false });
+    const replaced = await buildWithRsbuild({ root, entry: 'src/kept.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(replaced).toHaveKeptLodash();
+
+    await expect(
+      buildWithRsbuild({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })
+    ).rejects.toThrow();
+    await buildWithRsbuild({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  });
+});

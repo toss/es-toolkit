@@ -10,6 +10,4 @@ export type { Options } from '../types/Options.ts';
  *
  * const plugins = [esToolkit()];
  */
-const plugin: typeof esToolkit.farm = esToolkit.farm;
-
-export default plugin;
+export default esToolkit.farm as typeof esToolkit.farm;

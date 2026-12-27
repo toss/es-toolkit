@@ -1,4 +1,4 @@
-import { createBuildError } from '../../report/createBuildError.ts';
+import { createBuildError } from '../../utils/createBuildError.ts';
 
 export function showMessages(context: any, { errors, warnings }: { errors: string[]; warnings: string[] }) {
   const compilation = context.getNativeBuildContext?.()?.compilation;

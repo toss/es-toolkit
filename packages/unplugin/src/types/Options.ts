@@ -13,22 +13,29 @@ export interface Options {
   subpathImports?: boolean;
 
   /**
-   * Files where Lodash is replaced. By default, all files are included, and so are the ones in `node_modules`.
-   * It does not affect `subpathImports`.
+   * Where Lodash is replaced. It does not affect `subpathImports`.
    */
-  include?: FilePattern | readonly FilePattern[];
+  include?: {
+    /**
+     * Files where Lodash is replaced. By default, all files are included, and so are the ones in `node_modules`.
+     */
+    files?: readonly FilePattern[];
+  };
 
   /**
-   * Files where Lodash is not replaced. It takes precedence over `include`, and does not affect `subpathImports`.
+   * Where Lodash is not replaced. It takes precedence over `include`, and does not affect `subpathImports`.
    */
-  exclude?: FilePattern | readonly FilePattern[];
+  exclude?: {
+    /**
+     * Files where Lodash is not replaced, such as `[/node_modules\/some-package/, 'src/legacy/**']`.
+     */
+    files?: readonly FilePattern[];
 
-  /**
-   * Lodash functions that should not be replaced, such as `['cloneDeep']`.
-   *
-   * @default []
-   */
-  excludeFunctions?: readonly string[];
+    /**
+     * Lodash functions that should not be replaced, such as `['cloneDeep']`.
+     */
+    functionNames?: readonly string[];
+  };
 
   /**
    * What to do when some code still needs Lodash, because `es-toolkit/compat` does not support it.

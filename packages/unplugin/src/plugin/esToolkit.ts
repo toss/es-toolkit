@@ -2,16 +2,14 @@ import { createUnplugin, type UnpluginInstance, type UnpluginOptions } from 'unp
 import { addCachedModules } from './utils/addCachedModules.ts';
 import { createEsbuildOptions } from './utils/createEsbuildOptions.ts';
 import { createOptimizerPlugin } from './utils/createOptimizerPlugin.ts';
-import { saveResultToModule } from './utils/saveResultToModule.ts';
+import { saveUsageToModule } from './utils/saveUsageToModule.ts';
 import { showMessages } from './utils/showMessages.ts';
 import { IMPORT_HINT } from '../constants/patterns.ts';
-import { Report } from '../report/Report.ts';
-import { createTransformer } from '../transform/createTransformer.ts';
+import { createLodashTransformer } from '../lodash/createLodashTransformer.ts';
+import { LodashReport } from '../lodash/LodashReport.ts';
+import { createSubpathTransformer } from '../subpath/createSubpathTransformer.ts';
+import { applyTransformers } from '../transform/applyTransformers.ts';
 import type { Options } from '../types/Options.ts';
-
-const SCRIPT = /^[^\0?]+\.[cm]?[jt]sx?(?:\?|$)/;
-const COMPONENT = /^[^\0?]+\.(?:vue|svelte|astro)(?:\?|$)/;
-const COMPONENT_STYLE = /[?&]type=style\b/;
 
 /**
  * Creates the plugin for every bundler. Each bundler also has its own entry point, such as
@@ -25,32 +23,28 @@ const COMPONENT_STYLE = /[?&]type=style\b/;
  * @example
  * import { esToolkit } from '@es-toolkit/unplugin';
  *
- * esToolkit.vite({ excludeFunctions: ['cloneDeep'] });
+ * esToolkit.vite({ exclude: { functionNames: ['cloneDeep'] } });
  */
 export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnplugin((options = {}, { framework }) => {
-  const { subpathImports = true, onUnsupported } = options;
-  const transform = createTransformer(options);
-  const report = new Report();
+  const { subpathImports = true, include, exclude, onUnsupported } = options;
+  const report = new LodashReport();
+  const subpathTransformers = subpathImports ? [createSubpathTransformer()] : [];
+  const lodashTransformer = createLodashTransformer({ include, exclude, report });
 
-  let shouldReplaceLodash = true;
-  let shouldRewriteComponents = true;
+  let scriptTransformers = [...subpathTransformers, lodashTransformer];
+  let componentTransformers = scriptTransformers;
 
   const scriptPlugin: UnpluginOptions = {
     name: 'es-toolkit',
     enforce: 'pre',
     transform: {
-      filter: { id: SCRIPT, code: IMPORT_HINT },
+      filter: { id: /^[^\0?]+\.[cm]?[jt]sx?(?:\?|$)/, code: IMPORT_HINT },
       handler(code, id) {
-        const result = transform(code, id, { lodash: shouldReplaceLodash });
+        const output = applyTransformers(scriptTransformers, { id, code });
 
-        if (result == null) {
-          return;
-        }
+        saveUsageToModule(this, report.getModule(id));
 
-        report.addModule(id, result);
-        saveResultToModule(this, result);
-
-        return result.output;
+        return output;
       },
     },
     buildEnd() {
@@ -88,19 +82,22 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
           return;
         }
 
-        const optimizerPlugin = createOptimizerPlugin(options);
+        const optimizerPlugin = createOptimizerPlugin();
 
         if ((this as any)?.meta?.rolldownVersion != null) {
           return { optimizeDeps: { rolldownOptions: { plugins: [optimizerPlugin.rolldown()] } } };
         }
 
         // Before Vite 8, the scan does not run plugins on components, so it cannot find their subpaths.
-        shouldRewriteComponents = false;
+        componentTransformers = [];
 
         return { optimizeDeps: { esbuildOptions: { plugins: [optimizerPlugin.esbuild()] } } };
       },
       configResolved({ command }) {
-        shouldReplaceLodash = command === 'build';
+        if (command === 'serve') {
+          scriptTransformers = scriptTransformers.filter(x => x !== lodashTransformer);
+          componentTransformers = componentTransformers.filter(x => x !== lodashTransformer);
+        }
       },
     },
   };
@@ -112,18 +109,16 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
   const componentPlugin: UnpluginOptions = {
     name: 'es-toolkit:components',
     transform: {
-      filter: { id: { include: COMPONENT, exclude: COMPONENT_STYLE }, code: IMPORT_HINT },
+      filter: {
+        id: { include: /^[^\0?]+\.(?:vue|svelte|astro)(?:\?|$)/, exclude: /[?&]type=style\b/ },
+        code: IMPORT_HINT,
+      },
       handler(code, id) {
-        const result = shouldRewriteComponents ? transform(code, id, { lodash: shouldReplaceLodash }) : null;
+        const output = applyTransformers(componentTransformers, { id, code });
 
-        if (result == null) {
-          return;
-        }
+        saveUsageToModule(this, report.getModule(id));
 
-        report.addModule(id, result);
-        saveResultToModule(this, result);
-
-        return result.output;
+        return output;
       },
     },
   };

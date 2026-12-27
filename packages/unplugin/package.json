@@ -69,13 +69,14 @@
     "lint:fix": "oxlint --fix",
     "prepack": "yarn build",
     "test": "vitest run",
-    "test:integration": "node tests/run-integration-tests.mjs",
+    "test:integration": "node .scripts/run-integration-tests/index.mjs",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
+    "@jridgewell/remapping": "^2.3.5",
     "magic-string": "^1.5.3",
     "oxc-parser": "^0.164.0",
     "picomatch": "^4.0.3",

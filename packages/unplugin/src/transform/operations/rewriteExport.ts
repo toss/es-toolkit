@@ -1,43 +1,39 @@
 import { formatDeclaration } from './utils/formatDeclaration.ts';
-import { getReplacement } from './utils/getReplacement.ts';
 import type { AstNode } from '../../types/AstNode.ts';
 import { getSpecifierName } from '../../utils/getSpecifierName.ts';
-import type { Library } from '../types/Library.ts';
-import type { TransformContext } from '../types/TransformContext.ts';
+import type { ImportReplacement } from '../types/ImportReplacement.ts';
+import type { ReplaceContext } from '../types/ReplaceContext.ts';
 
-export function rewriteExport(declaration: AstNode, context: TransformContext) {
-  const { options, output, keptLodash } = context;
+export function rewriteExport(declaration: AstNode, context: ReplaceContext) {
+  const { options, output, keptImports } = context;
 
   if (declaration.source == null || declaration.exportKind === 'type' || declaration.attributes?.length > 0) {
     return;
   }
 
-  const { source, specifiers } = declaration;
-  const replacement = getReplacement(source.value, options);
+  const { start, end, value: source } = declaration.source;
 
-  switch (replacement?.type) {
-    case 'library': {
-      rewriteLibraryExport(declaration, replacement.library, context);
-      break;
-    }
-    case 'function': {
-      if (specifiers.some((x: AstNode) => getSpecifierName(x.local) !== 'default')) {
-        keptLodash.add(source.value);
-        break;
-      }
-
-      output.overwrite(source.start + 1, source.end - 1, replacement.path);
-      break;
-    }
-    case 'unsupported': {
-      keptLodash.add(source.value);
-      break;
-    }
+  if (!options.sourcePattern.test(source)) {
+    return;
   }
+
+  if (options.isNamespace(source, '*')) {
+    rewriteExportedNames(declaration, source, context);
+    return;
+  }
+
+  const path = options.replaceModule?.(source);
+
+  if (path == null || declaration.specifiers.some((x: AstNode) => getSpecifierName(x.local) !== 'default')) {
+    keptImports.push({ source, name: null, text: source });
+    return;
+  }
+
+  output.overwrite(start + 1, end - 1, path);
 }
 
-function rewriteLibraryExport(declaration: AstNode, library: Library, context: TransformContext) {
-  const { code, options, output, keptLodash } = context;
+function rewriteExportedNames(declaration: AstNode, source: string, context: ReplaceContext) {
+  const { code, options, output, keptImports, replacedNamespaces } = context;
   const statements: string[] = [];
   const keptSpecifiers: AstNode[] = [];
 
@@ -49,25 +45,23 @@ function rewriteLibraryExport(declaration: AstNode, library: Library, context: T
 
     const name = getSpecifierName(specifier.local);
     const exported = code.slice(specifier.exported.start, specifier.exported.end);
+    const namespace = options.isNamespace(source, name) ? options.replaceNamespace?.(source) : null;
 
-    if (name === 'default' && library.isLodash) {
-      context.usesCompatObject = true;
-      statements.push(formatExport('default', exported, 'es-toolkit/compat'));
+    if (namespace != null) {
+      replacedNamespaces.push(namespace);
+      statements.push(formatExport(namespace, exported));
       continue;
     }
 
-    const subpath = library.subpathByName.get(name);
+    const replacement = options.replace(source, name);
 
-    if (subpath != null) {
-      statements.push(formatExport(subpath.imported, exported, subpath.path));
+    if (replacement == null) {
+      keptSpecifiers.push(specifier);
+      keptImports.push({ source, name, text: name });
       continue;
     }
 
-    keptSpecifiers.push(specifier);
-
-    if (library.isLodash && !options.excludeFunctions.has(name)) {
-      keptLodash.add(name);
-    }
+    statements.push(formatExport(replacement, exported));
   }
 
   if (statements.length === 0) {
@@ -81,10 +75,10 @@ function rewriteLibraryExport(declaration: AstNode, library: Library, context: T
   output.overwrite(declaration.start, declaration.end, statements.join(' '));
 }
 
-function formatExport(name: string, exported: string, path: string) {
-  if (name === exported) {
-    return `export { ${name} } from '${path}';`;
+function formatExport({ path, imported }: ImportReplacement, exported: string) {
+  if (imported === exported) {
+    return `export { ${imported} } from '${path}';`;
   }
 
-  return `export { ${name} as ${exported} } from '${path}';`;
+  return `export { ${imported} as ${exported} } from '${path}';`;
 }

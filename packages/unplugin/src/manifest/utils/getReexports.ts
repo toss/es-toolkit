@@ -3,7 +3,7 @@ import { getSpecifierName } from '../../utils/getSpecifierName.ts';
 import { parseModule } from '../../utils/parseModule.ts';
 
 export function getReexports(file: string) {
-  const program = parseModule(fs.readFileSync(file, 'utf8'), file)?.program;
+  const program = parseModule({ id: file, code: fs.readFileSync(file, 'utf8') })?.program;
   const importByLocalName = new Map<string, { imported: string; source: string }>();
   const reexports: Array<{ exported: string; imported: string; source: string }> = [];
 

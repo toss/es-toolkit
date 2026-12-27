@@ -1,29 +1,20 @@
-import { getReplacement } from './utils/getReplacement.ts';
 import type { AstNode } from '../../types/AstNode.ts';
-import type { TransformContext } from '../types/TransformContext.ts';
+import type { ReplaceContext } from '../types/ReplaceContext.ts';
 
-export function rewriteImportEquals(declaration: AstNode, { options, output, keptLodash }: TransformContext) {
-  if (declaration.importKind === 'type') {
+export function rewriteImportEquals(declaration: AstNode, { options, output, keptImports }: ReplaceContext) {
+  const literal = declaration.moduleReference.expression;
+  const source = literal.value;
+
+  if (declaration.importKind === 'type' || !options.sourcePattern.test(source)) {
     return;
   }
 
-  const literal = declaration.moduleReference.expression;
-  const replacement = getReplacement(literal.value, options);
+  const path = options.replaceModule?.(source);
 
-  switch (replacement?.type) {
-    case 'library': {
-      if (replacement.library.isLodash) {
-        keptLodash.add(`import = require('${literal.value}')`);
-      }
-      break;
-    }
-    case 'function': {
-      output.overwrite(literal.start + 1, literal.end - 1, replacement.path);
-      break;
-    }
-    case 'unsupported': {
-      keptLodash.add(`import = require('${literal.value}')`);
-      break;
-    }
+  if (path == null) {
+    keptImports.push({ source, name: null, text: `import = require('${source}')` });
+    return;
   }
+
+  output.overwrite(literal.start + 1, literal.end - 1, path);
 }

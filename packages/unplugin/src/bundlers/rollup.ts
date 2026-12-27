@@ -10,6 +10,4 @@ export type { Options } from '../types/Options.ts';
  *
  * const plugins = [esToolkit()];
  */
-const plugin: typeof esToolkit.rollup = esToolkit.rollup;
-
-export default plugin;
+export default esToolkit.rollup as typeof esToolkit.rollup;

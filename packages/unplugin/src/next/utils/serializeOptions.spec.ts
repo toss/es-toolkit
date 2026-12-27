@@ -7,15 +7,14 @@ describe('serializeOptions', () => {
   it('should return options that survive JSON', () => {
     const options: Options = {
       subpathImports: false,
-      include: ['src/**', /a\/b/i],
-      exclude: /node_modules/,
-      excludeFunctions: ['map'],
+      include: { files: ['src/**', /a\/b/i] },
+      exclude: { files: [/node_modules/], functionNames: ['map'] },
       onUnsupported: 'error',
     };
 
     const restored = deserializeOptions(JSON.parse(JSON.stringify(serializeOptions(options))));
 
-    expect(restored).toEqual({ ...options, exclude: [/node_modules/] });
+    expect(restored).toEqual(options);
   });
 
   it('should return an empty object without options', () => {

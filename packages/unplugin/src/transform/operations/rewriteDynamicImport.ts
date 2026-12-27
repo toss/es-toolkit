@@ -1,36 +1,29 @@
-import { getReplacement } from './utils/getReplacement.ts';
 import { getStringValue } from './utils/getStringValue.ts';
-import { isLodashSource } from './utils/isLodashSource.ts';
+import { hasDynamicSource } from './utils/hasDynamicSource.ts';
 import type { AstNode } from '../../types/AstNode.ts';
-import type { TransformContext } from '../types/TransformContext.ts';
+import type { ReplaceContext } from '../types/ReplaceContext.ts';
 
-export function rewriteDynamicImport({ source: argument }: AstNode, context: TransformContext) {
-  const { code, options, output, keptLodash } = context;
+export function rewriteDynamicImport({ source: argument }: AstNode, context: ReplaceContext) {
+  const { code, options, output, keptImports } = context;
   const source = getStringValue(argument);
 
   if (source == null) {
-    if (options.lodash && isLodashSource(argument, context)) {
-      keptLodash.add(`import(${code.slice(argument.start, argument.end)})`);
+    if (hasDynamicSource(argument, context)) {
+      keptImports.push({ source, name: null, text: `import(${code.slice(argument.start, argument.end)})` });
     }
     return;
   }
 
-  const replacement = getReplacement(source, options);
-
-  switch (replacement?.type) {
-    case 'library': {
-      if (replacement.library.isLodash) {
-        keptLodash.add(`import('${source}')`);
-      }
-      break;
-    }
-    case 'function': {
-      output.overwrite(argument.start + 1, argument.end - 1, replacement.path);
-      break;
-    }
-    case 'unsupported': {
-      keptLodash.add(`import('${source}')`);
-      break;
-    }
+  if (!options.sourcePattern.test(source)) {
+    return;
   }
+
+  const path = options.replaceModule?.(source);
+
+  if (path == null) {
+    keptImports.push({ source, name: null, text: `import('${source}')` });
+    return;
+  }
+
+  output.overwrite(argument.start + 1, argument.end - 1, path);
 }

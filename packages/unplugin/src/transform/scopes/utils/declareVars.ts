@@ -3,19 +3,6 @@ import type { AstNode } from '../../../types/AstNode.ts';
 import type { Scope } from '../types/Scope.ts';
 import type { ScopeAnalysis } from '../types/ScopeAnalysis.ts';
 
-const NESTED_STATEMENT_KEYS = [
-  'body',
-  'consequent',
-  'alternate',
-  'block',
-  'handler',
-  'finalizer',
-  'cases',
-  'init',
-  'left',
-  'declaration',
-];
-
 export function declareVars(node: AstNode, scope: Scope, analysis: ScopeAnalysis) {
   if (node.type === 'VariableDeclaration') {
     if (node.kind !== 'var') {
@@ -32,7 +19,20 @@ export function declareVars(node: AstNode, scope: Scope, analysis: ScopeAnalysis
     return;
   }
 
-  for (const key of NESTED_STATEMENT_KEYS) {
+  const nestedStatementKeys = [
+    'body',
+    'consequent',
+    'alternate',
+    'block',
+    'handler',
+    'finalizer',
+    'cases',
+    'init',
+    'left',
+    'declaration',
+  ];
+
+  for (const key of nestedStatementKeys) {
     const children = Array.isArray(node[key]) ? node[key] : [node[key]];
 
     for (const child of children) {

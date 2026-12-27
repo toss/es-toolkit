@@ -10,6 +10,4 @@ export type { Options } from '../types/Options.ts';
  *
  * const plugins = [esToolkit()];
  */
-const plugin: typeof esToolkit.webpack = esToolkit.webpack;
-
-export default plugin;
+export default esToolkit.webpack as typeof esToolkit.webpack;

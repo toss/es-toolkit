@@ -57,8 +57,8 @@ packages/es-toolkit/            The `es-toolkit` package
   benchmarks/                   Vitest benchmark suite
   tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
 packages/unplugin/              The `@es-toolkit/unplugin` bundler plugin
-  src/                          Implementation and unit tests. Build es-toolkit first with `yarn workspace es-toolkit build`
-  tests/                        Bundler tests, which install the packed packages with npm (`yarn workspace @es-toolkit/unplugin test:integration`)
+  src/                          Implementation and tests. Build es-toolkit first with `yarn workspace es-toolkit build`
+  fixtures/                     Apps for the bundler tests, which install the packed packages with npm (`yarn workspace @es-toolkit/unplugin test:integration`)
 docs/
   reference/{category}/{fn}.md          English reference docs
   ko/reference/{category}/{fn}.md       Korean reference docs

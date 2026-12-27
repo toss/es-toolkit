@@ -130,20 +130,19 @@ When a file uses `_` as a value, as in `fn(_)`, all of `es-toolkit/compat` is bu
 ```js
 esToolkit({
   subpathImports: true,
-  include: undefined,
-  exclude: [/node_modules\/some-package/],
-  excludeFunctions: ['cloneDeep'],
+  include: { files: ['src/**', '**/node_modules/**'] },
+  exclude: { files: [/node_modules\/some-package/], functionNames: ['cloneDeep'] },
   onUnsupported: 'warn',
 });
 ```
 
 - `subpathImports` (`boolean`, defaults to `true`): Whether to rewrite es-toolkit imports to subpaths.
-- `include` (a glob, a RegExp, or an array of them): Files where Lodash is replaced. All files are included by default.
-- `exclude` (a glob, a RegExp, or an array of them): Files where Lodash is not replaced. It takes precedence over `include`.
-- `excludeFunctions` (`string[]`, defaults to `[]`): Lodash functions that should stay in Lodash.
+- `include.files` (an array of globs and RegExps): Files where Lodash is replaced. All files are included by default.
+- `exclude.files` (an array of globs and RegExps): Files where Lodash is not replaced. It takes precedence over `include.files`.
+- `exclude.functionNames` (`string[]`, defaults to `[]`): Lodash functions that should stay in Lodash.
 - `onUnsupported` (`'warn'`, `'error'`, or `'ignore'`, defaults to `'warn'`): What to do when some code still needs Lodash. Use `'error'` to make sure that Lodash is gone from the bundle.
 
-`include`, `exclude`, and `excludeFunctions` only affect Lodash. They do not affect `subpathImports`.
+`include` and `exclude` only affect Lodash. They do not affect `subpathImports`.
 
 ## Limitations
 

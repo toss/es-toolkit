@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import * as vite from 'vite';
+import * as vite7 from 'vite-7';
+import vue from '@vitejs/plugin-vue';
+import { buildWithVite } from './builders/buildWithVite.ts';
+import { loadPlugin } from './utils/loadPlugin.ts';
+import { loadWithDevServer } from './utils/loadWithDevServer.ts';
+import { LODASH_MARK } from '../constants/marks.ts';
+import { createFixture } from '../utils/createFixture.ts';
+import { readScripts } from '../utils/readScripts.ts';
+
+const SUBPATHS = [
+  'es-toolkit/array/chunk',
+  'es-toolkit/compat/isEqual',
+  'es-toolkit/function/debounce',
+  'es-toolkit/function/throttle',
+  'es-toolkit/math/range',
+  'es-toolkit/math/sum',
+];
+
+const CONFIG = { logLevel: 'silent', configFile: false, build: { minify: false, outDir: 'out' } } as const;
+
+describe('vite', () => {
+  it('should replace Lodash without changing the result, and map the code to its source', async () => {
+    const root = createFixture('app', 'vite-main');
+
+    const original = await buildWithVite({ root, entry: 'src/main.js', options: false });
+    const replaced = await buildWithVite({ root, entry: 'src/main.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(replaced).toHaveNoLodash();
+    expect(replaced).toHaveSourceMap();
+  });
+
+  it('should use the default object of es-toolkit/compat when `_` is a value', async () => {
+    const root = createFixture('app', 'vite-value');
+
+    const original = await buildWithVite({ root, entry: 'src/value.js', options: false });
+    const replaced = await buildWithVite({ root, entry: 'src/value.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(replaced).toHaveCompatObject();
+  });
+
+  it('should keep Lodash for unsupported functions, and report them', async () => {
+    const root = createFixture('app', 'vite-kept');
+
+    const original = await buildWithVite({ root, entry: 'src/kept.js', options: false });
+    const replaced = await buildWithVite({ root, entry: 'src/kept.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(replaced).toHaveKeptLodash();
+
+    await expect(buildWithVite({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })).rejects.toThrow();
+    await buildWithVite({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  });
+});
+
+describe('the dev server of Vite 8', () => {
+  it('should find the subpaths in the first scan, and not replace Lodash', async () => {
+    const root = createFixture('dev', 'dev-vite-8');
+    const esToolkit = await loadPlugin('vite');
+
+    const result = await loadWithDevServer(vite, root, '/src/main.js', { plugins: [esToolkit()] });
+
+    expect(result).toHaveNoReload();
+    expect(result.modules).toHaveOriginalLodash();
+    expect(result.scanned).toEqual([...SUBPATHS, 'fake-cjs-dep', 'lodash', 'lodash/get']);
+  });
+
+  it('should reload the page without the optimizer settings', async () => {
+    const root = createFixture('dev', 'dev-vite-8-control');
+    const esToolkit = await loadPlugin('vite');
+    const plugins = esToolkit().map(plugin => ({ ...plugin, config: undefined }));
+
+    const result = await loadWithDevServer(vite, root, '/src/main.js', { plugins });
+
+    expect(result.discovered).toEqual(SUBPATHS);
+    expect(result.logs.join('\n')).toContain('optimized dependencies changed. reloading');
+  });
+
+  it('should keep the optimizer plugins of the user', async () => {
+    const root = createFixture('dev', 'dev-vite-8-merge');
+    const esToolkit = await loadPlugin('vite');
+    const seen: string[] = [];
+
+    const result = await loadWithDevServer(vite, root, '/src/main.js', {
+      plugins: [esToolkit()],
+      optimizeDeps: {
+        include: ['lodash/set'],
+        rolldownOptions: { plugins: [{ name: 'user', transform: (_, id) => void seen.push(id) }] },
+      },
+    });
+
+    expect(result).toHaveNoReload();
+    expect(result.scanned).toEqual([...SUBPATHS, 'fake-cjs-dep', 'lodash', 'lodash/get', 'lodash/set']);
+    expect(seen.some(id => id.endsWith('/src/main.js'))).toBe(true);
+  });
+
+  it('should do nothing when `subpathImports` is off', async () => {
+    const root = createFixture('dev', 'dev-vite-8-off');
+    const esToolkit = await loadPlugin('vite');
+
+    const result = await loadWithDevServer(vite, root, '/src/main.js', {
+      plugins: [esToolkit({ subpathImports: false })],
+    });
+
+    expect(result).toHaveNoReload();
+    expect(result.modules).toHaveOriginalLodash();
+    expect(result.scanned).toEqual([
+      'es-toolkit',
+      'es-toolkit/compat',
+      'es-toolkit/math',
+      'fake-cjs-dep',
+      'lodash',
+      'lodash/get',
+    ]);
+  });
+
+  it('should find the subpaths in Vue components', async () => {
+    const root = createFixture('dev-vue', 'dev-vite-8-vue');
+    const esToolkit = await loadPlugin('vite');
+
+    const result = await loadWithDevServer(vite, root, '/src/main.js', { plugins: [vue(), esToolkit()] });
+
+    expect(result).toHaveNoReload();
+    // Vite adds `import 'es-toolkit'` to the script of a component when it scans, so it also finds the root.
+    expect(result.scanned).toEqual(['es-toolkit', 'es-toolkit/array/chunk', 'lodash', 'vue']);
+    expect(result.modules.get('/src/App.vue')).toContain('es-toolkit_array_chunk');
+  });
+});
+
+describe('the dev server of Vite 7', () => {
+  it('should find the subpaths in the first scan, and not replace Lodash', async () => {
+    const root = createFixture('dev', 'dev-vite-7');
+    const esToolkit = await loadPlugin('vite');
+
+    const result = await loadWithDevServer(vite7 as any, root, '/src/main.js', { plugins: [esToolkit()] });
+
+    expect(result).toHaveNoReload();
+    expect(result.modules).toHaveOriginalLodash();
+    expect(result.scanned).toEqual([...SUBPATHS, 'fake-cjs-dep', 'lodash', 'lodash/get']);
+  });
+
+  it('should leave Vue components alone, because the scan does not see the rewritten code', async () => {
+    const root = createFixture('dev-vue', 'dev-vite-7-vue');
+    const esToolkit = await loadPlugin('vite');
+
+    const result = await loadWithDevServer(vite7 as any, root, '/src/main.js', { plugins: [vue(), esToolkit()] });
+
+    expect(result).toHaveNoReload();
+    expect(result.scanned).toEqual(['es-toolkit', 'lodash', 'vue']);
+  });
+});
+
+describe('vite build with Vue components', () => {
+  it('should replace Lodash', async () => {
+    const root = createFixture('dev-vue', 'vue-build');
+    const esToolkit = await loadPlugin('vite');
+
+    await vite.build({ ...CONFIG, root, plugins: [vue()] });
+    expect(readScripts(path.join(root, 'out'))).toContain(LODASH_MARK);
+
+    await vite.build({ ...CONFIG, root, plugins: [vue(), esToolkit({ onUnsupported: 'error' })] });
+    expect(readScripts(path.join(root, 'out'))).not.toContain(LODASH_MARK);
+  });
+
+  it('should replace Lodash in Vite 7', async () => {
+    const root = createFixture('dev-vue', 'vue-build-7');
+    const esToolkit = await loadPlugin('vite');
+    const plugins = [vue(), esToolkit({ onUnsupported: 'error' })] as any[];
+
+    await vite7.build({ ...CONFIG, root, plugins });
+
+    expect(readScripts(path.join(root, 'out'))).not.toContain(LODASH_MARK);
+  });
+
+  it('should explain the order of plugins when a component is not compiled', async () => {
+    const root = createFixture('dev-vue', 'vue-order');
+    const esToolkit = await loadPlugin('vite');
+
+    await expect(
+      vite.build({ ...CONFIG, root, plugins: [esToolkit({ onUnsupported: 'error' }), vue()] })
+    ).rejects.toThrow('put this plugin after the one that compiles it');
+  });
+});

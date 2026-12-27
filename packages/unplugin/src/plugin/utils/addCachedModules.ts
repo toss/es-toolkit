@@ -1,7 +1,7 @@
-import type { Report } from '../../report/Report.ts';
+import type { LodashReport } from '../../lodash/LodashReport.ts';
 import type { CompiledModule } from '../types/CompiledModule.ts';
 
-export function addCachedModules(compiler: any, report: Report) {
+export function addCachedModules(compiler: any, report: LodashReport) {
   compiler.hooks.thisCompilation.tap('es-toolkit', (compilation: any) => {
     compilation.hooks.finishModules.tap('es-toolkit', (modules: Iterable<CompiledModule>) => {
       for (const { resource, buildInfo } of modules) {

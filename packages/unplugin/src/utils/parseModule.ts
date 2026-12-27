@@ -1,8 +1,9 @@
 import { parseSync } from 'oxc-parser';
 import { toFilePath } from './toFilePath.ts';
 import type { AstNode } from '../types/AstNode.ts';
+import type { Module } from '../types/Module.ts';
 
-export function parseModule(code: string, id: string) {
+export function parseModule({ id, code }: Module) {
   const file = toFilePath(id);
 
   for (const lang of getLanguages(file)) {

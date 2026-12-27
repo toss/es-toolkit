@@ -1,19 +1,17 @@
 import { createLocalName } from './utils/createLocalName.ts';
-import { getLibraryUsage } from './utils/getLibraryUsage.ts';
 import { getMemberName } from './utils/getMemberName.ts';
+import { getNamespaceUsage } from './utils/getNamespaceUsage.ts';
 import { getPropertyName } from './utils/getPropertyName.ts';
-import { getReplacement } from './utils/getReplacement.ts';
 import { getStringValue } from './utils/getStringValue.ts';
-import { isLodashSource } from './utils/isLodashSource.ts';
+import { hasDynamicSource } from './utils/hasDynamicSource.ts';
 import { isWritten } from './utils/isWritten.ts';
-import type { Subpath } from '../../manifest/types/Subpath.ts';
 import type { AstNode } from '../../types/AstNode.ts';
 import type { Reference } from '../scopes/types/Reference.ts';
-import type { Library } from '../types/Library.ts';
-import type { TransformContext } from '../types/TransformContext.ts';
+import type { ImportReplacement } from '../types/ImportReplacement.ts';
+import type { ReplaceContext } from '../types/ReplaceContext.ts';
 
-export function rewriteRequire({ node, parents }: Reference, context: TransformContext) {
-  const { code, options, output, keptLodash } = context;
+export function rewriteRequire({ node, parents }: Reference, context: ReplaceContext) {
+  const { code, options, output, keptImports } = context;
 
   if (node.arguments.length !== 1) {
     return;
@@ -23,74 +21,69 @@ export function rewriteRequire({ node, parents }: Reference, context: TransformC
   const source = getStringValue(argument);
 
   if (source == null) {
-    if (options.lodash && isLodashSource(argument, context)) {
-      keptLodash.add(`require(${code.slice(argument.start, argument.end)})`);
+    if (hasDynamicSource(argument, context)) {
+      keptImports.push({ source, name: null, text: `require(${code.slice(argument.start, argument.end)})` });
     }
     return;
   }
 
-  const replacement = getReplacement(source, options);
-
-  switch (replacement?.type) {
-    case 'library': {
-      rewriteLibraryRequire({ node, parents }, replacement.library, context);
-      break;
-    }
-    case 'function': {
-      output.overwrite(argument.start + 1, argument.end - 1, replacement.path);
-      break;
-    }
-    case 'unsupported': {
-      keptLodash.add(source);
-      break;
-    }
+  if (!options.sourcePattern.test(source)) {
+    return;
   }
+
+  if (options.isNamespace(source, '*')) {
+    rewriteRequiredNamespace({ node, parents }, source, context);
+    return;
+  }
+
+  const path = options.replaceModule?.(source);
+
+  if (path == null) {
+    keptImports.push({ source, name: null, text: source });
+    return;
+  }
+
+  output.overwrite(argument.start + 1, argument.end - 1, path);
 }
 
-function rewriteLibraryRequire({ node, parents }: Reference, library: Library, context: TransformContext) {
+function rewriteRequiredNamespace({ node, parents }: Reference, source: string, context: ReplaceContext) {
   const [parent, grandparent] = parents;
 
   if (parent.type === 'MemberExpression' && parent.object === node) {
-    rewriteRequiredMember(parent, grandparent, library, context);
+    rewriteRequiredMember(parent, grandparent, source, context);
     return;
   }
 
   if (parent.type === 'VariableDeclarator' && parent.id.type === 'Identifier') {
-    rewriteRequiredLibrary(parent, parents, library, context);
+    rewriteRequiredVariable(parent, parents, source, context);
     return;
   }
 
   if (parent.type === 'VariableDeclarator' && parent.id.type === 'ObjectPattern') {
-    rewriteRequiredFunctions(parent, library, context);
+    rewriteRequiredPattern(parent, source, context);
     return;
   }
 
-  if (library.isLodash) {
-    context.keptLodash.add(`require('${library.source}')`);
-  }
+  context.keptImports.push({ source, name: null, text: `require('${source}')` });
 }
 
-function rewriteRequiredMember(member: AstNode, parent: AstNode, library: Library, context: TransformContext) {
-  const { options, output, keptLodash } = context;
+function rewriteRequiredMember(member: AstNode, parent: AstNode, source: string, context: ReplaceContext) {
+  const { options, output, keptImports } = context;
   const name = getMemberName(member);
 
   if (name == null) {
-    if (library.isLodash) {
-      keptLodash.add(`require('${library.source}')`);
-    }
+    keptImports.push({ source, name, text: `require('${source}')` });
     return;
   }
 
-  const subpath = library.subpathByName.get(name);
+  const replacement = options.replace(source, name);
 
-  if (subpath == null || isWritten(member, parent)) {
-    if (library.isLodash && !options.excludeFunctions.has(name)) {
-      keptLodash.add(`require('${library.source}').${name}`);
-    }
+  if (replacement == null || isWritten(member, parent)) {
+    keptImports.push({ source, name, text: `require('${source}').${name}` });
     return;
   }
 
-  const { path, imported } = subpath;
+  const { path, imported } = replacement;
 
   output.overwrite(
     member.start,
@@ -99,26 +92,25 @@ function rewriteRequiredMember(member: AstNode, parent: AstNode, library: Librar
   );
 }
 
-function rewriteRequiredLibrary(declarator: AstNode, parents: AstNode[], library: Library, context: TransformContext) {
-  const { scopes, output, keptLodash } = context;
+function rewriteRequiredVariable(declarator: AstNode, parents: AstNode[], source: string, context: ReplaceContext) {
+  const { options, scopes, output, keptImports, replacedNamespaces } = context;
   const [, declaration, statement] = parents;
-  const isExported = statement?.type === 'ExportNamedDeclaration';
   const binding = scopes.bindingByDeclaration.get(declarator.id)!;
-  const usage = getLibraryUsage(binding, library, context, { allowPlaceholders: library.isLodash });
+  const usage = getNamespaceUsage(binding, source, '*', context);
 
   if (usage.type === 'unsupported') {
-    if (library.isLodash) {
-      for (const reason of usage.reasons) {
-        keptLodash.add(reason);
-      }
-    }
+    keptImports.push(...usage.keptImports);
     return;
   }
 
-  if (usage.type === 'value' || isExported) {
-    if (library.isLodash) {
-      context.usesCompatObject = true;
-      output.overwrite(declarator.init.start, declarator.init.end, `require('es-toolkit/compat').default`);
+  if (usage.type === 'value' || statement?.type === 'ExportNamedDeclaration') {
+    const namespace = options.replaceNamespace?.(source);
+
+    if (namespace != null) {
+      const { path, imported } = namespace;
+
+      replacedNamespaces.push(namespace);
+      output.overwrite(declarator.init.start, declarator.init.end, `require('${path}').${imported}`);
     }
     return;
   }
@@ -126,13 +118,13 @@ function rewriteRequiredLibrary(declarator: AstNode, parents: AstNode[], library
   const declarators: string[] = [];
   const localNameByName = new Map<string, string>();
 
-  for (const { node, name, isPlaceholder } of usage.uses) {
+  for (const { node, name, replacement, isPlaceholder } of usage.uses) {
     const localName = localNameByName.get(name) ?? createLocalName(name, scopes.usedNames);
 
     if (!localNameByName.has(name)) {
       localNameByName.set(name, localName);
       scopes.usedNames.add(localName);
-      declarators.push(formatRequireDeclarator(library.subpathByName.get(name)!, localName));
+      declarators.push(formatRequireDeclarator(replacement, localName));
     }
 
     output.overwrite(node.start, node.end, isPlaceholder ? `${localName}.placeholder` : localName);
@@ -151,34 +143,28 @@ function rewriteRequiredLibrary(declarator: AstNode, parents: AstNode[], library
   output.overwrite(declarator.start, declarator.end, `${binding.name} = undefined`);
 }
 
-function rewriteRequiredFunctions(declarator: AstNode, library: Library, context: TransformContext) {
-  const { code, options, output, keptLodash } = context;
-  const { id, init } = declarator;
+function rewriteRequiredPattern({ start, end, id, init }: AstNode, source: string, context: ReplaceContext) {
+  const { code, options, output, keptImports } = context;
   const declarators: string[] = [];
   const keptProperties: string[] = [];
 
   // `...rest` and `[name]` read functions that are only known at runtime.
   if (id.properties.some((x: AstNode) => getPropertyName(x) == null)) {
-    if (library.isLodash) {
-      keptLodash.add(`${code.slice(id.start, id.end)} = require('${library.source}')`);
-    }
+    keptImports.push({ source, name: null, text: `${code.slice(id.start, id.end)} = require('${source}')` });
     return;
   }
 
   for (const property of id.properties) {
     const name = getPropertyName(property)!;
-    const subpath = library.subpathByName.get(name);
+    const replacement = options.replace(source, name);
 
-    if (subpath != null && property.value.type !== 'AssignmentPattern') {
-      declarators.push(formatRequireDeclarator(subpath, code.slice(property.value.start, property.value.end)));
+    if (replacement == null || property.value.type === 'AssignmentPattern') {
+      keptProperties.push(code.slice(property.start, property.end));
+      keptImports.push({ source, name, text: name });
       continue;
     }
 
-    keptProperties.push(code.slice(property.start, property.end));
-
-    if (library.isLodash && !options.excludeFunctions.has(name)) {
-      keptLodash.add(name);
-    }
+    declarators.push(formatRequireDeclarator(replacement, code.slice(property.value.start, property.value.end)));
   }
 
   if (declarators.length === 0) {
@@ -189,10 +175,10 @@ function rewriteRequiredFunctions(declarator: AstNode, library: Library, context
     declarators.push(`{ ${keptProperties.join(', ')} } = ${code.slice(init.start, init.end)}`);
   }
 
-  output.overwrite(declarator.start, declarator.end, declarators.join(', '));
+  output.overwrite(start, end, declarators.join(', '));
 }
 
-function formatRequireDeclarator({ path, imported }: Subpath, localName: string) {
+function formatRequireDeclarator({ path, imported }: ImportReplacement, localName: string) {
   if (imported === 'default') {
     return `${localName} = require('${path}')`;
   }

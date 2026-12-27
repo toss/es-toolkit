@@ -10,6 +10,4 @@ export type { Options } from '../types/Options.ts';
  *
  * const plugins = [esToolkit()];
  */
-const plugin: typeof esToolkit.vite = esToolkit.vite;
-
-export default plugin;
+export default esToolkit.vite as typeof esToolkit.vite;

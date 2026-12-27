@@ -6,23 +6,6 @@ import { declarePattern } from './utils/declarePattern.ts';
 import { declareVars } from './utils/declareVars.ts';
 import type { AstNode } from '../../types/AstNode.ts';
 
-// Every other `TS*` node is erased when it is compiled, so it holds no references to values.
-const TYPESCRIPT_VALUE_NODES = new Set([
-  'TSAsExpression',
-  'TSSatisfiesExpression',
-  'TSNonNullExpression',
-  'TSTypeAssertion',
-  'TSInstantiationExpression',
-  'TSExportAssignment',
-  'TSParameterProperty',
-  'TSEnumDeclaration',
-  'TSEnumBody',
-  'TSEnumMember',
-  'TSModuleDeclaration',
-  'TSModuleBlock',
-  'TSImportEqualsDeclaration',
-]);
-
 export function analyzeScopes(program: AstNode) {
   const analysis: ScopeAnalysis = {
     bindingByDeclaration: new Map(),
@@ -58,8 +41,27 @@ function visitAll(nodes: AstNode[], scope: Scope, ancestors: AstNode[], analysis
 }
 
 function visit(node: AstNode, scope: Scope, ancestors: AstNode[], analysis: ScopeAnalysis) {
-  if (node.type.startsWith('TS') && !TYPESCRIPT_VALUE_NODES.has(node.type)) {
-    return;
+  if (node.type.startsWith('TS')) {
+    // Every other `TS*` node is erased when it is compiled, so it holds no references to values.
+    const valueNodes = [
+      'TSAsExpression',
+      'TSSatisfiesExpression',
+      'TSNonNullExpression',
+      'TSTypeAssertion',
+      'TSInstantiationExpression',
+      'TSExportAssignment',
+      'TSParameterProperty',
+      'TSEnumDeclaration',
+      'TSEnumBody',
+      'TSEnumMember',
+      'TSModuleDeclaration',
+      'TSModuleBlock',
+      'TSImportEqualsDeclaration',
+    ];
+
+    if (!valueNodes.includes(node.type)) {
+      return;
+    }
   }
 
   if (node.type === 'Identifier') {

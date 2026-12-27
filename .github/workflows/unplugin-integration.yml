@@ -11,9 +11,6 @@ on:
       - 'packages/es-toolkit/tsdown.config.ts'
       - 'packages/es-toolkit/.scripts/postbuild.sh'
       - '.github/workflows/unplugin-integration.yml'
-  schedule:
-    # Finds changes in new versions of the bundlers.
-    - cron: '0 4 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -24,7 +21,6 @@ permissions: read-all
 
 jobs:
   integration:
-    if: github.event_name != 'schedule' || github.repository == 'toss/es-toolkit'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,4 +31,4 @@ jobs:
           cache: 'yarn'
       - run: yarn install
       - name: Integration tests
-        run: yarn workspace @es-toolkit/unplugin test:integration ${{ github.event_name == 'schedule' && '--latest' || '' }}
+        run: yarn workspace @es-toolkit/unplugin test:integration

@@ -13,5 +13,6 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", "*.ts", "*.mts"]
+  "include": ["src", "*.ts", "*.mts"],
+  "exclude": ["src/bundlers/*.spec.ts", "src/bundlers/matchers", "src/bundlers/builders", "src/bundlers/utils"]
 }

@@ -4,8 +4,14 @@
   "options": { "typeAware": true },
   "categories": { "correctness": "error" },
   "env": { "builtin": true, "node": true },
-  // `tests` has its own dependencies, which are not installed in this workspace.
-  "ignorePatterns": ["dist/**", "tests/**"],
+  // The bundlers in these files are only installed by the integration tests.
+  "ignorePatterns": [
+    "dist/**",
+    "fixtures/**",
+    "src/bundlers/*.spec.ts",
+    "src/next/next-loader.spec.ts",
+    "src/bundlers/{matchers,builders,utils}/**"
+  ],
   "rules": {
     "no-implicit-coercion": "error",
     "curly": ["error", "all"],

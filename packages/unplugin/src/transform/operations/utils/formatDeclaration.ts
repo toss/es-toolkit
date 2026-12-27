@@ -1,8 +1,8 @@
 import { isTypeSpecifier } from './isTypeSpecifier.ts';
 import type { AstNode } from '../../../types/AstNode.ts';
-import type { TransformContext } from '../../types/TransformContext.ts';
+import type { ReplaceContext } from '../../types/ReplaceContext.ts';
 
-export function formatDeclaration(declaration: AstNode, specifiers: AstNode[], context: TransformContext) {
+export function formatDeclaration(declaration: AstNode, specifiers: AstNode[], context: ReplaceContext) {
   const keyword = declaration.type === 'ImportDeclaration' ? 'import' : 'export';
   const source = declaration.source.raw;
   const named: string[] = [];

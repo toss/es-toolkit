@@ -1,7 +1,7 @@
 import type { AstNode } from '../../../types/AstNode.ts';
-import type { TransformContext } from '../../types/TransformContext.ts';
+import type { ReplaceContext } from '../../types/ReplaceContext.ts';
 
-export function isTypeSpecifier(specifier: AstNode, { isTypeScript, scopes }: TransformContext) {
+export function isTypeSpecifier(specifier: AstNode, { isTypeScript, scopes }: ReplaceContext) {
   if (specifier.importKind === 'type' || specifier.exportKind === 'type') {
     return true;
   }

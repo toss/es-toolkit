@@ -1,48 +1,47 @@
 import { createLocalName } from './utils/createLocalName.ts';
 import { formatDeclaration } from './utils/formatDeclaration.ts';
-import { getLibraryUsage } from './utils/getLibraryUsage.ts';
 import { getMemberName } from './utils/getMemberName.ts';
-import { getReplacement } from './utils/getReplacement.ts';
+import { getNamespaceUsage } from './utils/getNamespaceUsage.ts';
 import { isTypeSpecifier } from './utils/isTypeSpecifier.ts';
-import type { Subpath } from '../../manifest/types/Subpath.ts';
 import type { AstNode } from '../../types/AstNode.ts';
 import { getSpecifierName } from '../../utils/getSpecifierName.ts';
-import type { Library } from '../types/Library.ts';
-import type { TransformContext } from '../types/TransformContext.ts';
+import type { ImportReplacement } from '../types/ImportReplacement.ts';
+import type { ReplaceContext } from '../types/ReplaceContext.ts';
 
-export function rewriteImport(declaration: AstNode, context: TransformContext) {
+export function rewriteImport(declaration: AstNode, context: ReplaceContext) {
+  const { options, keptImports } = context;
+  const source = declaration.source.value;
+
   if (declaration.importKind === 'type' || declaration.phase != null || declaration.attributes?.length > 0) {
     return;
   }
 
-  const source = declaration.source.value;
-  const replacement = getReplacement(source, context.options);
-
-  switch (replacement?.type) {
-    case 'library': {
-      rewriteLibraryImport(declaration, replacement.library, context);
-      break;
-    }
-    case 'function': {
-      rewriteFunctionImport(declaration, replacement.path, context);
-      break;
-    }
-    case 'unsupported': {
-      context.keptLodash.add(source);
-      break;
-    }
+  if (!options.sourcePattern.test(source)) {
+    return;
   }
+
+  if (options.isNamespace(source, '*')) {
+    rewriteImportedNames(declaration, source, context);
+    return;
+  }
+
+  const path = options.replaceModule?.(source);
+
+  if (path == null) {
+    keptImports.push({ source, name: null, text: source });
+    return;
+  }
+
+  rewriteImportedModule(declaration, path, context);
 }
 
-function rewriteLibraryImport(declaration: AstNode, library: Library, context: TransformContext) {
-  const { options, scopes, output, localNameBySubpath, keptLodash } = context;
+function rewriteImportedNames(declaration: AstNode, source: string, context: ReplaceContext) {
+  const { options, scopes, output, localNameByReplacement, keptImports, replacedNamespaces } = context;
   const statements: string[] = [];
   const keptSpecifiers: AstNode[] = [];
 
   if (declaration.specifiers.length === 0) {
-    if (library.isLodash) {
-      keptLodash.add(`import '${library.source}'`);
-    }
+    keptImports.push({ source, name: null, text: `import '${source}'` });
     return;
   }
 
@@ -54,61 +53,55 @@ function rewriteLibraryImport(declaration: AstNode, library: Library, context: T
 
     const name = getImportedName(specifier);
 
-    if (name !== 'default' && name !== '*') {
-      const subpath = library.subpathByName.get(name);
+    if (!options.isNamespace(source, name)) {
+      const replacement = options.replace(source, name);
 
-      if (subpath != null) {
-        statements.push(formatImport(subpath, specifier.local.name));
+      if (replacement != null) {
+        statements.push(formatImport(replacement, specifier.local.name));
         continue;
       }
 
       keptSpecifiers.push(specifier);
 
-      if (library.isLodash && !options.excludeFunctions.has(name) && !isTypeSpecifier(specifier, context)) {
-        keptLodash.add(name);
+      if (!isTypeSpecifier(specifier, context)) {
+        keptImports.push({ source, name, text: name });
       }
-      continue;
-    }
-
-    if (name === 'default' && !library.isLodash && library.source !== 'es-toolkit/compat') {
-      keptSpecifiers.push(specifier);
       continue;
     }
 
     const binding = scopes.bindingByDeclaration.get(specifier.local)!;
-    // Lodash treats `_` of `import * as _` as a placeholder, but a namespace of es-toolkit is never one.
-    const allowPlaceholders = library.isLodash || name === 'default';
-    const usage = getLibraryUsage(binding, library, context, { allowPlaceholders });
+    const usage = getNamespaceUsage(binding, source, name, context);
 
-    if (usage.type === 'functions') {
-      for (const { node, name, isPlaceholder } of usage.uses) {
-        const subpath = library.subpathByName.get(name)!;
-        const key = `${subpath.path}#${subpath.imported}`;
-        const localName = localNameBySubpath.get(key) ?? createLocalName(name, scopes.usedNames);
-
-        if (!localNameBySubpath.has(key)) {
-          localNameBySubpath.set(key, localName);
-          scopes.usedNames.add(localName);
-          statements.push(formatImport(subpath, localName));
-        }
-
-        output.overwrite(node.start, node.end, isPlaceholder ? `${localName}.placeholder` : localName);
-      }
+    if (usage.type === 'unsupported') {
+      keptSpecifiers.push(specifier);
+      keptImports.push(...usage.keptImports);
       continue;
     }
 
-    if (library.isLodash && usage.type === 'value') {
-      context.usesCompatObject = true;
-      statements.push(`import ${binding.name} from 'es-toolkit/compat';`);
+    if (usage.type === 'value') {
+      const namespace = options.replaceNamespace?.(source);
+
+      if (namespace == null) {
+        keptSpecifiers.push(specifier);
+        continue;
+      }
+
+      replacedNamespaces.push(namespace);
+      statements.push(formatImport(namespace, binding.name));
       continue;
     }
 
-    keptSpecifiers.push(specifier);
+    for (const { node, name, replacement, isPlaceholder } of usage.uses) {
+      const key = `${replacement.path}#${replacement.imported}`;
+      const localName = localNameByReplacement.get(key) ?? createLocalName(name, scopes.usedNames);
 
-    if (library.isLodash && usage.type === 'unsupported') {
-      for (const reason of usage.reasons) {
-        keptLodash.add(reason);
+      if (!localNameByReplacement.has(key)) {
+        localNameByReplacement.set(key, localName);
+        scopes.usedNames.add(localName);
+        statements.push(formatImport(replacement, localName));
       }
+
+      output.overwrite(node.start, node.end, isPlaceholder ? `${localName}.placeholder` : localName);
     }
   }
 
@@ -124,8 +117,8 @@ function rewriteLibraryImport(declaration: AstNode, library: Library, context: T
   output.overwrite(declaration.start, declaration.end, statements.join(' ') || ';');
 }
 
-function rewriteFunctionImport(declaration: AstNode, path: string, context: TransformContext) {
-  const { scopes, output, keptLodash } = context;
+function rewriteImportedModule(declaration: AstNode, path: string, context: ReplaceContext) {
+  const { scopes, output, keptImports } = context;
   const { source, specifiers } = declaration;
 
   if (specifiers.every((x: AstNode) => getImportedName(x) === 'default')) {
@@ -134,25 +127,23 @@ function rewriteFunctionImport(declaration: AstNode, path: string, context: Tran
   }
 
   if (specifiers.length > 1 || specifiers[0].type !== 'ImportNamespaceSpecifier') {
-    keptLodash.add(source.value);
+    keptImports.push({ source: source.value, name: null, text: source.value });
     return;
   }
 
   const { local } = specifiers[0];
+  const { references } = scopes.bindingByDeclaration.get(local)!;
   let defaultReads = 0;
-  let otherReads = 0;
 
-  for (const { node, parents } of scopes.bindingByDeclaration.get(local)!.references) {
+  for (const { node, parents } of references) {
     const [parent] = parents;
 
     if (parent.type === 'MemberExpression' && parent.object === node && getMemberName(parent) === 'default') {
       defaultReads++;
-    } else {
-      otherReads++;
     }
   }
 
-  if (otherReads === 0) {
+  if (defaultReads === references.length) {
     output.overwrite(source.start + 1, source.end - 1, path);
     return;
   }
@@ -163,7 +154,7 @@ function rewriteFunctionImport(declaration: AstNode, path: string, context: Tran
     return;
   }
 
-  keptLodash.add(source.value);
+  keptImports.push({ source: source.value, name: null, text: source.value });
 }
 
 function getImportedName(specifier: AstNode) {
@@ -180,7 +171,7 @@ function getImportedName(specifier: AstNode) {
   }
 }
 
-function formatImport({ path, imported }: Subpath, localName: string) {
+function formatImport({ path, imported }: ImportReplacement, localName: string) {
   if (imported === 'default') {
     return `import ${localName} from '${path}';`;
   }
