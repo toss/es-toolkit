@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "curl -fsSL https://repo.yarnpkg.com/install | bash && $HOME/.yarn/switch/bin/yarn install",
+  "buildCommand": "$HOME/.yarn/switch/bin/yarn docs:build",
   "git": {
     "deploymentEnabled": {
       "main": false

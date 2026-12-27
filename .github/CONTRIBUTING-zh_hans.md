@@ -14,12 +14,12 @@
 
 ## 包管理器
 
-本项目使用 **Yarn 4** 作为其包管理器。当你运行 `yarn install` 时，正确的版本会通过 Corepack 自动安装。
+本项目使用 **Yarn 6** 作为其包管理器。Yarn 6 通过 [Yarn Switch](https://v6.yarnpkg.com/concepts/switch) 安装。当你运行 `yarn install` 时，Yarn Switch 会下载 `package.json` 的 `packageManager` 字段中指定的版本。Corepack 不支持 Yarn 6。
 
 开始步骤：
 
 1. 确保已安装 Node.js（参见 `.nvmrc` 了解所需版本）
-2. 启用 Corepack：`corepack enable`
+2. 安装 Yarn Switch：`curl -sS https://repo.yarnpkg.com/install | bash`（Windows 上使用 `powershell -c "irm https://repo.yarnpkg.com/install.ps1 | iex"`），然后重启终端
 3. 安装依赖：`yarn install`
 
 本仓库是一个 monorepo。`es-toolkit` 的源代码、测试和基准测试位于 [`packages/es-toolkit`](../packages/es-toolkit)，文档位于 [`docs`](../docs)。请在 `packages/es-toolkit` 中运行 `yarn vitest run` 和 `yarn tsc --noEmit`。

@@ -21,12 +21,12 @@ es-toolkit is a zero-dependency library and ships with no runtime dependencies.
 
 - **Primary environment**: Node.js v24 (see `.nvmrc` for the exact version)
 - **Recommended editor**: Visual Studio Code
-- **Package manager**: Yarn v4, installed via [Corepack](https://yarnpkg.com/getting-started/install). See [the package manager section in CONTRIBUTING.md](./.github/CONTRIBUTING.md#package-manager) for details.
+- **Package manager**: Yarn v6, installed via [Yarn Switch](https://v6.yarnpkg.com/concepts/switch). See [the package manager section in CONTRIBUTING.md](./.github/CONTRIBUTING.md#package-manager) for details.
 
 To get started:
 
 ```bash
-corepack enable
+curl -sS https://repo.yarnpkg.com/install | bash # Install Yarn Switch, then restart your terminal
 yarn install
 ```
 
