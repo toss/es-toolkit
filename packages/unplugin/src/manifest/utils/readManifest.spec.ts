@@ -20,11 +20,11 @@ describe('readManifest', () => {
   });
 
   it('should have every function of every published entry point, with the same value', () => {
-    const { entries } = readManifest(getPackageDirectory());
+    const manifest = readManifest(getPackageDirectory());
     const names: string[] = [];
     const different: string[] = [];
 
-    for (const [entry, subpaths] of entries) {
+    for (const [entry, subpaths] of manifest) {
       const barrel = require(entry);
 
       for (const name of Object.keys(barrel)) {

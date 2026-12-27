@@ -12,15 +12,7 @@ export function readPrebuiltManifest(packageDirectory: string): Manifest | null 
     return null;
   }
 
-  const { entries, compatNameByLowerCase } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const manifest: Record<string, Record<string, Subpath>> = JSON.parse(fs.readFileSync(file, 'utf8'));
 
-  return {
-    entries: new Map(
-      Object.entries<Record<string, Subpath>>(entries).map(([entry, subpaths]) => [
-        entry,
-        new Map(Object.entries(subpaths)),
-      ])
-    ),
-    compatNameByLowerCase: new Map(Object.entries<string>(compatNameByLowerCase)),
-  };
+  return new Map(Object.entries(manifest).map(([entry, subpaths]) => [entry, new Map(Object.entries(subpaths))]));
 }

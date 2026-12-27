@@ -6,15 +6,15 @@ const require = createRequire(import.meta.url);
 
 describe('loadManifest', () => {
   it('should not have entry points without subpaths', () => {
-    const { entries } = loadManifest();
+    const manifest = loadManifest();
 
-    expect(entries.has('es-toolkit/fp')).toBe(false);
-    expect(entries.has('es-toolkit/types')).toBe(false);
+    expect(manifest.has('es-toolkit/fp')).toBe(false);
+    expect(manifest.has('es-toolkit/types')).toBe(false);
   });
 
   it('should have every Lodash function that es-toolkit/compat supports', () => {
     const lodash = require('lodash');
-    const compat = loadManifest().entries.get('es-toolkit/compat')!;
+    const compat = loadManifest().get('es-toolkit/compat')!;
 
     const missing = Object.keys(lodash).filter(name => name !== '_' && !compat.has(name));
 

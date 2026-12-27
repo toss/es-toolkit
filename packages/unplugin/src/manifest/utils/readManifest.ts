@@ -17,17 +17,16 @@ export function readManifest(packageDirectory: string): Manifest {
     }
   }
 
-  const compatSubpaths = getCompatSubpaths(packageDirectory);
-  const entries = new Map([
+  const manifest: Manifest = new Map([
     ['es-toolkit', getSubpaths(packageDirectory, '', categories)],
-    ['es-toolkit/compat', compatSubpaths],
+    ['es-toolkit/compat', getCompatSubpaths(packageDirectory)],
   ]);
 
   for (const category of categories) {
-    entries.set(`es-toolkit/${category}`, getSubpaths(packageDirectory, category, categories));
+    manifest.set(`es-toolkit/${category}`, getSubpaths(packageDirectory, category, categories));
   }
 
-  for (const [entry, subpaths] of entries) {
+  for (const [entry, subpaths] of manifest) {
     if (subpaths.size === 0) {
       throw new ESToolkitUnpluginError(
         `[@es-toolkit/unplugin] Could not find the functions of ${entry} in ${packageDirectory}. ` +
@@ -36,10 +35,7 @@ export function readManifest(packageDirectory: string): Manifest {
     }
   }
 
-  return {
-    entries,
-    compatNameByLowerCase: new Map([...compatSubpaths.keys()].map(x => [x.toLowerCase(), x])),
-  };
+  return manifest;
 }
 
 function getCompatSubpaths(packageDirectory: string) {

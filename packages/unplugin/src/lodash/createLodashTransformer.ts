@@ -34,9 +34,9 @@ interface LodashTransformerOptions {
  * // Returns: `import __esToolkit_chunk from 'es-toolkit/compat/chunk';\n__esToolkit_chunk([1, 2], 1);`
  */
 export function createLodashTransformer({ include, exclude, report }: LodashTransformerOptions = {}): Transformer {
-  const manifest = loadManifest();
   const excludedFunctionNames = new Set(exclude?.functionNames);
-  const compatSubpaths = new Map(manifest.entries.get('es-toolkit/compat'));
+  const compatSubpaths = new Map(loadManifest().get('es-toolkit/compat'));
+  const nameByPackageName = new Map([...compatSubpaths.keys()].map(x => [`lodash.${x.toLowerCase()}`, x]));
 
   for (const name of excludedFunctionNames) {
     compatSubpaths.delete(name);
@@ -53,7 +53,7 @@ export function createLodashTransformer({ include, exclude, report }: LodashTran
       return compatSubpaths.get(name) ?? null;
     },
     replaceModule(source) {
-      const name = getLodashFunctionName(source, manifest);
+      const name = getLodashFunctionName(source, nameByPackageName);
 
       if (name == null) {
         return null;
@@ -71,7 +71,7 @@ export function createLodashTransformer({ include, exclude, report }: LodashTran
       const keptLodash = new Set<string>();
 
       for (const { source, name, text } of keptImports) {
-        const functionName = name ?? getLodashFunctionName(source ?? '', manifest);
+        const functionName = name ?? getLodashFunctionName(source ?? '', nameByPackageName);
 
         if (functionName == null || !excludedFunctionNames.has(functionName)) {
           keptLodash.add(text);

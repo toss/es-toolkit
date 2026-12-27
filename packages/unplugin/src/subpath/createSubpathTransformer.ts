@@ -22,16 +22,16 @@ import type { Transformer } from '../transform/types/Transformer.ts';
  * // Returns: `import chunk from 'es-toolkit/compat/chunk';`
  */
 export function createSubpathTransformer(): Transformer {
-  const { entries } = loadManifest();
+  const manifest = loadManifest();
 
   return createImportTransformer({
     exclude: { files: [/\/node_modules\//] },
     sourcePattern: /^es-toolkit(?:\/|$)/,
     isNamespace(source, name) {
-      return entries.has(source) && (name === '*' || (name === 'default' && source === 'es-toolkit/compat'));
+      return manifest.has(source) && (name === '*' || (name === 'default' && source === 'es-toolkit/compat'));
     },
     replace(source, name) {
-      return entries.get(source)?.get(name) ?? null;
+      return manifest.get(source)?.get(name) ?? null;
     },
     isPlaceholder(_, name, argument) {
       return name === 'default' && isPlaceholder(argument);
