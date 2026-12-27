@@ -11,7 +11,7 @@ description: 의존성 안의 Lodash까지 빌드할 때 es-toolkit/compat으로
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## 이런 경우에 `@es-toolkit/unplugin`을 사용하세요
+이런 경우에 `@es-toolkit/unplugin`을 사용하세요.
 
 - **의존성이 Lodash를 쓸 때**: 차트 라이브러리처럼 `node_modules`에 있는 패키지의 import는 직접 바꿀 수 없어요. 플러그인을 쓰면 이런 경우에도 번들에서 Lodash를 뺄 수 있어요.
 - **코드가 많아서 한 번에 바꾸기 어려울 때**: 먼저 `es-toolkit/compat`으로 배포하고, import는 시간을 두고 바꿀 수 있어요.

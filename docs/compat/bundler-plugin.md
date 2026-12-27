@@ -11,7 +11,7 @@ description: Replace Lodash with es-toolkit/compat at build time, including the 
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## Use `@es-toolkit/unplugin` in these cases
+Use `@es-toolkit/unplugin` in these cases.
 
 - **A dependency uses Lodash.** You cannot change the imports of a package in `node_modules`, such as a chart library. The plugin removes Lodash from the bundle anyway.
 - **Your codebase is too large to change at once.** You can ship `es-toolkit/compat` first, and change the imports over time.

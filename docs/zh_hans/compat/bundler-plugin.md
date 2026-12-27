@@ -11,7 +11,7 @@ description: 在构建时将 Lodash（包括依赖包中的 Lodash）替换为 e
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## 在以下情况使用 `@es-toolkit/unplugin`
+请在以下情况使用 `@es-toolkit/unplugin`。
 
 - **依赖包使用了 Lodash**：你无法修改 `node_modules` 中的包（例如图表库）的导入。即使如此，插件也能将 Lodash 从打包结果中移除。
 - **代码库太大，无法一次改完**：你可以先以 `es-toolkit/compat` 发布，再逐步修改导入。

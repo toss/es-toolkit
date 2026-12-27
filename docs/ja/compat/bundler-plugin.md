@@ -11,7 +11,7 @@ description: 依存パッケージの中のLodashも含めて、ビルド時にe
 + import isEqual from 'es-toolkit/compat/isEqual';
 ```
 
-## こんな場合に`@es-toolkit/unplugin`を使ってください
+次のような場合に`@es-toolkit/unplugin`を使ってください。
 
 - **依存パッケージがLodashを使っている場合**: チャートライブラリなど、`node_modules`にあるパッケージのインポートは変更できません。プラグインを使えば、この場合もバンドルからLodashを取り除けます。
 - **コードが多く、一度に変えるのが難しい場合**: 先に`es-toolkit/compat`でリリースし、インポートは時間をかけて変えられます。
