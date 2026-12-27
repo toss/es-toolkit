@@ -125,3 +125,5 @@ import { debounce } from 'es-toolkit/function/debounce';
 
 chunk([1, 2, 3, 4, 5, 6], 3);
 ```
+
+如果使用打包工具，可以通过[打包工具插件](./bundler-plugin.md)在构建时将从 `es-toolkit` 的导入改写为这些路径。

@@ -125,3 +125,5 @@ import { debounce } from 'es-toolkit/function/debounce';
 
 chunk([1, 2, 3, 4, 5, 6], 3);
 ```
+
+If you use a bundler, the [bundler plugin](./bundler-plugin.md) can rewrite imports from `es-toolkit` to these paths at build time.
