@@ -20060,10 +20060,10 @@
       }
     },
     "tar@npm:^8.0.2": {
-      "checksum": "424c70a34bc956e8d788ea905ecad87cd844f58d9be8c4f0d5cff945fd7fcfe2288c6800f448509c36b9e4590293ea50fa3c2a46a78ba472b0a9ff43b477779f",
+      "checksum": "bf22c7087a88bf5901704334d0a785fb539a8a4a2185ce715d6272ac9834f05ea5d29164676a9bf59081f0b6052b504ec0eae73dcf11872fa00578cea46f624c",
       "resolution": {
-        "resolution": "tar@npm:8.2.2",
-        "version": "8.2.2"
+        "resolution": "tar@npm:8.2.1",
+        "version": "8.2.1"
       }
     },
     "tar-stream@npm:3.1.7": {
