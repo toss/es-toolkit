@@ -6,7 +6,7 @@
     "url": "https://github.com/toss/es-toolkit.git"
   },
   "license": "MIT",
-  "packageManager": "yarn@4.12.0",
+  "packageManager": "yarn@6.0.0-rc.25",
   "workspaces": [
     "packages/*",
     "packages/es-toolkit/benchmarks",

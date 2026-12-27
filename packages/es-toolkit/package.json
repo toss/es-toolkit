@@ -59,7 +59,7 @@
   "files": [
     "NOTICE",
     "dist",
-    "compat",
+    "/compat",
     "*.d.ts",
     "array.js",
     "bigint.js",

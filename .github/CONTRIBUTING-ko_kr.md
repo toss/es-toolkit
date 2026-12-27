@@ -14,12 +14,12 @@ AI가 대신 써준 코드까지 포함해서, 본인 이름으로 보낸 모든
 
 ## 패키지 매니저
 
-이 프로젝트는 **Yarn 4**를 패키지 매니저로 사용해요. `yarn install`을 실행하면 Corepack을 통해 올바른 버전이 자동으로 설치돼요.
+이 프로젝트는 **Yarn 6**을 패키지 매니저로 사용해요. Yarn 6은 [Yarn Switch](https://v6.yarnpkg.com/concepts/switch)로 설치해요. `yarn install`을 실행하면 Yarn Switch가 `package.json`의 `packageManager` 필드에 적힌 버전을 내려받아요. Corepack은 Yarn 6을 지원하지 않아요.
 
 시작하는 방법:
 
 1. Node.js가 설치되어 있는지 확인하세요 (필요한 버전은 `.nvmrc` 파일을 참고하세요)
-2. Corepack을 활성화하세요: `corepack enable`
+2. Yarn Switch를 설치하세요: `curl -sS https://repo.yarnpkg.com/install | bash` (Windows에서는 `powershell -c "irm https://repo.yarnpkg.com/install.ps1 | iex"`). 설치한 뒤 터미널을 다시 시작하세요
 3. 의존성을 설치하세요: `yarn install`
 
 이 저장소는 모노리포예요. `es-toolkit`의 소스, 테스트, 벤치마크는 [`packages/es-toolkit`](../packages/es-toolkit)에, 문서는 [`docs`](../docs)에 있어요. `yarn vitest run`과 `yarn tsc --noEmit`은 `packages/es-toolkit`에서 실행하세요.

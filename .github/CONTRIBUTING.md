@@ -14,12 +14,12 @@ You are responsible for everything you send under your name, including code that
 
 ## Package Manager
 
-This project uses **Yarn 4** as its package manager. The correct version is automatically installed via Corepack when you run `yarn install`.
+This project uses **Yarn 6** as its package manager. Yarn 6 is installed through [Yarn Switch](https://v6.yarnpkg.com/concepts/switch), which downloads the version written in the `packageManager` field of `package.json` when you run `yarn install`. Corepack does not support Yarn 6.
 
 To get started:
 
 1. Make sure you have Node.js installed (see `.nvmrc` for the required version)
-2. Enable Corepack: `corepack enable`
+2. Install Yarn Switch: `curl -sS https://repo.yarnpkg.com/install | bash` (on Windows: `powershell -c "irm https://repo.yarnpkg.com/install.ps1 | iex"`), then restart your terminal
 3. Install dependencies: `yarn install`
 
 This repository is a monorepo. The source, tests, and benchmarks of `es-toolkit` live in [`packages/es-toolkit`](../packages/es-toolkit), and the documentation lives in [`docs`](../docs). Run `yarn vitest run` and `yarn tsc --noEmit` in `packages/es-toolkit`.
