@@ -61,7 +61,7 @@ const isEqual = require('lodash/isEqual');
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-### 2. 在库中避免引用桶文件 {#subpath-imports}
+### 2. 在库中避免引用桶文件 {#modularize-imports}
 
 开发库时，你也可以使用 `es-toolkit` 提供的小巧、快速的函数。通常，导入语句会这样写。
 
@@ -71,7 +71,7 @@ import { sum } from 'es-toolkit';
 
 这样会通过重新导出 `es-toolkit` 所有函数的桶文件（barrel file）来导入函数。因此，使用该库的应用可能需要查找许多不必要的文件。
 
-启用 `subpathImports` 选项后，插件会在构建库时将导入语句改写为如下形式。这样，应用只需查找真正需要的文件。
+启用 `transform.modularizeImports` 选项后，插件会在构建库时将导入语句改写为如下形式。这样，应用只需查找真正需要的文件。
 
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
@@ -97,10 +97,10 @@ import { sum } from 'es-toolkit/math/sum';
 - `es-toolkit/fp`、`es-toolkit/server`、`es-toolkit/query-string` 和 `es-toolkit/types`
 
 ::: info
-改写导入语句可能会让构建时间略微增加，因此 `subpathImports` 默认为 `false`。请在发布库时启用它。
+改写导入语句可能会让构建时间略微增加，因此 `transform.modularizeImports` 默认为 `false`。请在发布库时启用它。
 
 ```js
-esToolkit({ subpathImports: true });
+esToolkit({ transform: { modularizeImports: true } });
 ```
 
 :::
@@ -251,7 +251,7 @@ export default withEsToolkit(
   {
     reactStrictMode: true,
   },
-  { onUnsupported: 'error' }
+  { checks: { unsupportedLodash: 'error' } }
 );
 ```
 
@@ -263,21 +263,21 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  subpathImports: false,
+  transform: { modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
     functionNames: ['cloneDeep'],
   },
-  onUnsupported: 'warn',
+  checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `subpathImports`（`boolean`）：是否将 `es-toolkit` 的导入改写为按函数划分的路径。默认为 `false`。
+- `transform.modularizeImports`（`boolean`）：是否将 `es-toolkit` 的导入改写为按函数划分的路径。默认为 `false`。
 - `include.files`（`Array<string | RegExp>`）：需要替换 Lodash 的文件。默认包含所有文件，也包括 `node_modules` 中的文件。
 - `exclude.files`（`Array<string | RegExp>`）：不替换 Lodash 的文件。优先于 `include.files`。
 - `exclude.functionNames`（`string[]`）：保留在 Lodash 中的函数。默认为 `[]`。
-- `onUnsupported`（`'warn' | 'error' | 'ignore'`）：仍有代码需要 Lodash 时的处理方式。`'warn'` 列出这些代码，`'error'` 使构建失败，`'ignore'` 不做任何处理。默认为 `'warn'`。
+- `checks.unsupportedLodash`（`'warn' | 'error' | 'ignore'`）：仍有代码需要 Lodash 时的处理方式。`'warn'` 列出这些代码，`'error'` 使构建失败，`'ignore'` 不做任何处理。默认为 `'warn'`。
 
 `files` 中的字符串是 glob 模式。相对路径以运行打包工具的目录为基准。
 
@@ -286,4 +286,4 @@ esToolkit({
 ## 注意事项
 
 - `_.chain` 等 `es-toolkit/compat` 不支持的代码会保留为 Lodash，插件会通过警告提示你。详情请参见[使用打包工具插件替换 Lodash](/zh_hans/compat/bundler-plugin)。
-- 如果在不打包 `es-toolkit` 的库中启用 `subpathImports`，请将 Vite、Rollup 或 Rolldown 的 `external` 设置为 `/^es-toolkit/`，使其也能匹配改写后的路径。使用该库的应用也需要 `es-toolkit` 1.54.0 或更高版本。
+- 如果在不打包 `es-toolkit` 的库中启用 `transform.modularizeImports`，请将 Vite、Rollup 或 Rolldown 的 `external` 设置为 `/^es-toolkit/`，使其也能匹配改写后的路径。使用该库的应用也需要 `es-toolkit` 1.54.0 或更高版本。

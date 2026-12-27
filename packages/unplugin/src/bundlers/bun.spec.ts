@@ -10,7 +10,7 @@ describe('bun', () => {
     const replaced = await buildWithBun({
       root: fixture.root,
       entry: 'src/main.js',
-      options: { subpathImports: true },
+      options: { transform: { modularizeImports: true } },
     });
 
     expect(replaced).toHaveSameResultAs(original);
@@ -38,18 +38,26 @@ describe('bun', () => {
     expect(replaced).toHaveKeptLodash();
   });
 
-  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+  it('should fail the build with `checks.unsupportedLodash: "error"` when Lodash stays', async () => {
     await using fixture = await createFixture('app');
 
-    const build = buildWithBun({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+    const build = buildWithBun({
+      root: fixture.root,
+      entry: 'src/kept.js',
+      options: { checks: { unsupportedLodash: 'error' } },
+    });
 
     await expect(build).rejects.toThrow();
   });
 
-  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+  it('should not fail the build with `checks.unsupportedLodash: "error"` when all of Lodash is replaced', async () => {
     await using fixture = await createFixture('app');
 
-    const build = buildWithBun({ root: fixture.root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+    const build = buildWithBun({
+      root: fixture.root,
+      entry: 'src/main.js',
+      options: { checks: { unsupportedLodash: 'error' } },
+    });
 
     await expect(build).resolves.toBeDefined();
   });

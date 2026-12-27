@@ -29,7 +29,7 @@ describe('vite', () => {
     const replaced = await buildWithVite({
       root: fixture.root,
       entry: 'src/main.js',
-      options: { subpathImports: true },
+      options: { transform: { modularizeImports: true } },
     });
 
     expect(replaced).toHaveSameResultAs(original);
@@ -57,18 +57,26 @@ describe('vite', () => {
     expect(replaced).toHaveKeptLodash();
   });
 
-  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+  it('should fail the build with `checks.unsupportedLodash: "error"` when Lodash stays', async () => {
     await using fixture = await createFixture('app');
 
-    const build = buildWithVite({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+    const build = buildWithVite({
+      root: fixture.root,
+      entry: 'src/kept.js',
+      options: { checks: { unsupportedLodash: 'error' } },
+    });
 
     await expect(build).rejects.toThrow();
   });
 
-  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+  it('should not fail the build with `checks.unsupportedLodash: "error"` when all of Lodash is replaced', async () => {
     await using fixture = await createFixture('app');
 
-    const build = buildWithVite({ root: fixture.root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+    const build = buildWithVite({
+      root: fixture.root,
+      entry: 'src/main.js',
+      options: { checks: { unsupportedLodash: 'error' } },
+    });
 
     await expect(build).resolves.toBeDefined();
   });
@@ -80,7 +88,7 @@ describe('the dev server of Vite 8', () => {
     const esToolkit = await loadPlugin('vite');
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
-      plugins: [esToolkit({ subpathImports: true })],
+      plugins: [esToolkit({ transform: { modularizeImports: true } })],
     });
 
     expect(result).toHaveNoReload();
@@ -91,7 +99,10 @@ describe('the dev server of Vite 8', () => {
   it('should reload the page without the optimizer settings', async () => {
     await using fixture = await createFixture('dev');
     const esToolkit = await loadPlugin('vite');
-    const plugins = esToolkit({ subpathImports: true }).map(plugin => ({ ...plugin, config: undefined }));
+    const plugins = esToolkit({ transform: { modularizeImports: true } }).map(plugin => ({
+      ...plugin,
+      config: undefined,
+    }));
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', { plugins });
 
@@ -105,7 +116,7 @@ describe('the dev server of Vite 8', () => {
     const seen: string[] = [];
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
-      plugins: [esToolkit({ subpathImports: true })],
+      plugins: [esToolkit({ transform: { modularizeImports: true } })],
       optimizeDeps: {
         include: ['lodash/set'],
         rolldownOptions: { plugins: [{ name: 'user', transform: (_, id) => void seen.push(id) }] },
@@ -142,7 +153,7 @@ describe('the dev server of Vite 8', () => {
     const esToolkit = await loadPlugin('vite');
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
-      plugins: [vue(), esToolkit({ subpathImports: true })],
+      plugins: [vue(), esToolkit({ transform: { modularizeImports: true } })],
     });
 
     expect(result).toHaveNoReload();
@@ -158,7 +169,7 @@ describe('the dev server of Vite 7', () => {
     const esToolkit = await loadPlugin('vite');
 
     const result = await loadWithDevServer(vite7 as any, fixture.root, '/src/main.js', {
-      plugins: [esToolkit({ subpathImports: true })],
+      plugins: [esToolkit({ transform: { modularizeImports: true } })],
     });
 
     expect(result).toHaveNoReload();
@@ -171,7 +182,7 @@ describe('the dev server of Vite 7', () => {
     const esToolkit = await loadPlugin('vite');
 
     const result = await loadWithDevServer(vite7 as any, fixture.root, '/src/main.js', {
-      plugins: [vue(), esToolkit({ subpathImports: true })],
+      plugins: [vue(), esToolkit({ transform: { modularizeImports: true } })],
     });
 
     expect(result).toHaveNoReload();
@@ -187,14 +198,18 @@ describe('vite build with Vue components', () => {
     await vite.build({ ...CONFIG, root: fixture.root, plugins: [vue()] });
     expect(readScripts(path.join(fixture.root, 'out'))).toContain(LODASH_MARK);
 
-    await vite.build({ ...CONFIG, root: fixture.root, plugins: [vue(), esToolkit({ onUnsupported: 'error' })] });
+    await vite.build({
+      ...CONFIG,
+      root: fixture.root,
+      plugins: [vue(), esToolkit({ checks: { unsupportedLodash: 'error' } })],
+    });
     expect(readScripts(path.join(fixture.root, 'out'))).not.toContain(LODASH_MARK);
   });
 
   it('should replace Lodash in Vite 7', async () => {
     await using fixture = await createFixture('dev-vue');
     const esToolkit = await loadPlugin('vite');
-    const plugins = [vue(), esToolkit({ onUnsupported: 'error' })] as any[];
+    const plugins = [vue(), esToolkit({ checks: { unsupportedLodash: 'error' } })] as any[];
 
     await vite7.build({ ...CONFIG, root: fixture.root, plugins });
 
@@ -208,7 +223,7 @@ describe('vite build with Vue components', () => {
     const build = vite.build({
       ...CONFIG,
       root: fixture.root,
-      plugins: [esToolkit({ onUnsupported: 'error' }), vue()],
+      plugins: [esToolkit({ checks: { unsupportedLodash: 'error' } }), vue()],
     });
 
     await expect(build).rejects.toThrow('put this plugin after the one that compiles it');

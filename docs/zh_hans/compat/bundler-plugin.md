@@ -87,7 +87,7 @@ esToolkit({
   src/index.js: _.chain, sortedUniq
 ```
 
-esbuild 不会输出此警告。请从 `result.warnings` 中读取，或使用 `onUnsupported: 'error'`。
+esbuild 不会输出此警告。请从 `result.warnings` 中读取，或使用 `checks.unsupportedLodash: 'error'`。
 
 ## 效果 {#effect}
 
@@ -142,10 +142,10 @@ Lodash 的部分行为[不在 `es-toolkit/compat` 的支持范围内](/zh_hans/c
 
 ## 检查结果 {#checking-the-result}
 
-要确保 Lodash 已从打包结果中移除，请将 `onUnsupported` 设置为 `'error'`。如果仍有代码需要 Lodash，构建会失败。
+要确保 Lodash 已从打包结果中移除，请将 `checks.unsupportedLodash` 设置为 `'error'`。如果仍有代码需要 Lodash，构建会失败。
 
 ```js
-esToolkit({ onUnsupported: 'error' });
+esToolkit({ checks: { unsupportedLodash: 'error' } });
 ```
 
 通过 `include` 和 `exclude` 保留在 Lodash 中的文件和函数不会被提示。

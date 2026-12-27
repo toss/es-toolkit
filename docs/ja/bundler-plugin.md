@@ -61,7 +61,7 @@ const isEqual = require('lodash/isEqual');
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-### 2. ライブラリでバレルファイルの参照をなくす {#subpath-imports}
+### 2. ライブラリでバレルファイルの参照をなくす {#modularize-imports}
 
 ライブラリを作るときにも、`es-toolkit`の小さく高速な関数を使えます。通常は、次のようにインポートを書きます。
 
@@ -71,7 +71,7 @@ import { sum } from 'es-toolkit';
 
 この書き方では、`es-toolkit`のすべての関数を再エクスポートするバレルファイル（barrel file）を通して関数をインポートします。そのため、ライブラリを使うアプリで、不要なファイルまで多く探索することがあります。
 
-`subpathImports`オプションをオンにすると、ライブラリのビルド時にインポートを次のように書き換えて出力します。アプリは必要なファイルだけを探索すれば済みます。
+`transform.modularizeImports`オプションをオンにすると、ライブラリのビルド時にインポートを次のように書き換えて出力します。アプリは必要なファイルだけを探索すれば済みます。
 
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
@@ -97,10 +97,10 @@ import { sum } from 'es-toolkit/math/sum';
 - `es-toolkit/fp`、`es-toolkit/server`、`es-toolkit/query-string`、`es-toolkit/types`
 
 ::: info
-インポートを書き換える処理によってビルド時間が少し長くなることがあるため、`subpathImports`のデフォルトは`false`です。ライブラリを提供する場合にオンにしてください。
+インポートを書き換える処理によってビルド時間が少し長くなることがあるため、`transform.modularizeImports`のデフォルトは`false`です。ライブラリを提供する場合にオンにしてください。
 
 ```js
-esToolkit({ subpathImports: true });
+esToolkit({ transform: { modularizeImports: true } });
 ```
 
 :::
@@ -251,7 +251,7 @@ export default withEsToolkit(
   {
     reactStrictMode: true,
   },
-  { onUnsupported: 'error' }
+  { checks: { unsupportedLodash: 'error' } }
 );
 ```
 
@@ -263,21 +263,21 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  subpathImports: false,
+  transform: { modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
     functionNames: ['cloneDeep'],
   },
-  onUnsupported: 'warn',
+  checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `subpathImports` (`boolean`): `es-toolkit`のインポートを関数ごとのパスに書き換えるかどうかです。デフォルトは`false`です。
+- `transform.modularizeImports` (`boolean`): `es-toolkit`のインポートを関数ごとのパスに書き換えるかどうかです。デフォルトは`false`です。
 - `include.files` (`Array<string | RegExp>`): Lodashを置き換えるファイルです。デフォルトでは、`node_modules`の中も含むすべてのファイルが対象です。
 - `exclude.files` (`Array<string | RegExp>`): Lodashを置き換えないファイルです。`include.files`より優先されます。
 - `exclude.functionNames` (`string[]`): Lodashのまま残す関数です。デフォルトは`[]`です。
-- `onUnsupported` (`'warn' | 'error' | 'ignore'`): Lodashが必要なコードが残っているときの動作です。`'warn'`はそのコードを一覧で表示し、`'error'`はビルドを失敗させ、`'ignore'`は何もしません。デフォルトは`'warn'`です。
+- `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): Lodashが必要なコードが残っているときの動作です。`'warn'`はそのコードを一覧で表示し、`'error'`はビルドを失敗させ、`'ignore'`は何もしません。デフォルトは`'warn'`です。
 
 `files`の文字列はグロブパターンです。相対パスは、バンドラーを実行したディレクトリが基準になります。
 
@@ -286,4 +286,4 @@ esToolkit({
 ## 注意点
 
 - `_.chain`のように`es-toolkit/compat`がサポートしていないコードはLodashのまま残り、プラグインが警告で知らせます。詳しくは[バンドラープラグインでLodashを置き換える](/ja/compat/bundler-plugin)をご覧ください。
-- `es-toolkit`をバンドルに含めないライブラリで`subpathImports`をオンにする場合は、書き換え後のパスも対象になるように、Vite、Rollup、Rolldownの`external`を`/^es-toolkit/`に設定してください。ライブラリを使うアプリにも`es-toolkit` 1.54.0以降が必要です。
+- `es-toolkit`をバンドルに含めないライブラリで`transform.modularizeImports`をオンにする場合は、書き換え後のパスも対象になるように、Vite、Rollup、Rolldownの`external`を`/^es-toolkit/`に設定してください。ライブラリを使うアプリにも`es-toolkit` 1.54.0以降が必要です。

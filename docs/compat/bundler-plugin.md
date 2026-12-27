@@ -87,7 +87,7 @@ The plugin shows a warning with the files and the code that still need Lodash.
   src/index.js: _.chain, sortedUniq
 ```
 
-esbuild does not print this warning. Read it from `result.warnings`, or use `onUnsupported: 'error'`.
+esbuild does not print this warning. Read it from `result.warnings`, or use `checks.unsupportedLodash: 'error'`.
 
 ## Effect
 
@@ -142,10 +142,10 @@ If a function is loaded with `import` in one place and with `require()` in anoth
 
 ## Checking the result
 
-To make sure that Lodash is gone from the bundle, set `onUnsupported` to `'error'`. The build fails if any code still needs Lodash.
+To make sure that Lodash is gone from the bundle, set `checks.unsupportedLodash` to `'error'`. The build fails if any code still needs Lodash.
 
 ```js
-esToolkit({ onUnsupported: 'error' });
+esToolkit({ checks: { unsupportedLodash: 'error' } });
 ```
 
 It does not report the files and functions that you left in Lodash with `include` and `exclude`.

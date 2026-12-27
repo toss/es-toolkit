@@ -13,7 +13,7 @@ describe('farm', () => {
     const replaced = await buildWithFarm({
       root: fixture.root,
       entry: 'src/main.js',
-      options: { subpathImports: true },
+      options: { transform: { modularizeImports: true } },
     });
 
     expect(replaced).toHaveSameResultAs(original);
@@ -51,10 +51,14 @@ describe('farm', () => {
     expect(replaced).toHaveKeptLodash();
   });
 
-  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+  it('should fail the build with `checks.unsupportedLodash: "error"` when Lodash stays', async () => {
     await using fixture = await createFixture('app');
 
-    const build = buildWithFarm({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+    const build = buildWithFarm({
+      root: fixture.root,
+      entry: 'src/kept.js',
+      options: { checks: { unsupportedLodash: 'error' } },
+    });
 
     // Farm prints errors to stdout.
     await expect(build).rejects.toMatchObject({
@@ -63,10 +67,14 @@ describe('farm', () => {
     });
   });
 
-  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+  it('should not fail the build with `checks.unsupportedLodash: "error"` when all of Lodash is replaced', async () => {
     await using fixture = await createFixture('app');
 
-    const build = buildWithFarm({ root: fixture.root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+    const build = buildWithFarm({
+      root: fixture.root,
+      entry: 'src/main.js',
+      options: { checks: { unsupportedLodash: 'error' } },
+    });
 
     await expect(build).resolves.toBeDefined();
   });
@@ -82,12 +90,12 @@ describe('farm', () => {
     expect(second.warnings).toEqual(first.warnings);
   });
 
-  it('should fail the build with `onUnsupported: "error"` after a build that only warned', async () => {
+  it('should fail the build with `checks.unsupportedLodash: "error"` after a build that only warned', async () => {
     await using fixture = await createFixture('app');
     const input = { root: fixture.root, entry: 'src/nested-dep.js', persistentCache: true };
 
     await buildWithFarm({ ...input, options: {} });
-    const build = buildWithFarm({ ...input, options: { onUnsupported: 'error' } });
+    const build = buildWithFarm({ ...input, options: { checks: { unsupportedLodash: 'error' } } });
 
     await expect(build).rejects.toMatchObject({
       status: 1,

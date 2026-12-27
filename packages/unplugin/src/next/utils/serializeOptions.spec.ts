@@ -6,10 +6,10 @@ import type { Options } from '../../types/Options.ts';
 describe('serializeOptions', () => {
   it('should return options that survive JSON', () => {
     const options: Options = {
-      subpathImports: false,
+      transform: { modularizeImports: false },
       include: { files: ['src/**', /a\/b/i] },
       exclude: { files: [/node_modules/], functionNames: ['map'] },
-      onUnsupported: 'error',
+      checks: { unsupportedLodash: 'error' },
     };
 
     const restored = deserializeOptions(JSON.parse(JSON.stringify(serializeOptions(options))));

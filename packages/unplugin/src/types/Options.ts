@@ -5,15 +5,20 @@ import type { FilePattern } from './FilePattern.ts';
  */
 export interface Options {
   /**
-   * Whether to rewrite imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat` to
-   * per-function subpaths. It only applies to your own code, not to `node_modules`.
-   *
-   * @default false
+   * How the code is changed.
    */
-  subpathImports?: boolean;
+  transform?: {
+    /**
+     * Whether to rewrite imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`
+     * to per-function subpaths. It only applies to your own code, not to `node_modules`.
+     *
+     * @default false
+     */
+    modularizeImports?: boolean;
+  };
 
   /**
-   * Where Lodash is replaced. It does not affect `subpathImports`.
+   * Where Lodash is replaced. It does not affect `transform.modularizeImports`.
    */
   include?: {
     /**
@@ -23,7 +28,8 @@ export interface Options {
   };
 
   /**
-   * Where Lodash is not replaced. It takes precedence over `include`, and does not affect `subpathImports`.
+   * Where Lodash is not replaced. It takes precedence over `include`, and does not affect
+   * `transform.modularizeImports`.
    */
   exclude?: {
     /**
@@ -38,13 +44,18 @@ export interface Options {
   };
 
   /**
-   * What to do when some code still needs Lodash, because `es-toolkit/compat` does not support it.
-   *
-   * - `'warn'`: list the code at the end of the build.
-   * - `'error'`: fail the build. Use it to make sure that Lodash is gone from the bundle.
-   * - `'ignore'`: do nothing.
-   *
-   * @default 'warn'
+   * What to report in the build.
    */
-  onUnsupported?: 'warn' | 'error' | 'ignore';
+  checks?: {
+    /**
+     * What to do when some code still needs Lodash, because `es-toolkit/compat` does not support it.
+     *
+     * - `'warn'`: list the code at the end of the build.
+     * - `'error'`: fail the build. Use it to make sure that Lodash is gone from the bundle.
+     * - `'ignore'`: do nothing.
+     *
+     * @default 'warn'
+     */
+    unsupportedLodash?: 'warn' | 'error' | 'ignore';
+  };
 }

@@ -13,7 +13,7 @@ describe('LodashReport', () => {
     report.addModule(path.join(process.cwd(), 'src/a.js?v=1'), { ...KEPT, keptLodash: ['sortedUniq', 'tap'] });
     report.addModule(path.join(process.cwd(), 'src/c.js'), COMPAT_OBJECT);
 
-    const { errors, warnings } = report.getMessages('warn');
+    const { errors, warnings } = report.getMessages({ unsupportedLodash: 'warn' });
 
     expect(errors).toEqual([]);
     expect(warnings).toHaveLength(2);
@@ -22,7 +22,7 @@ describe('LodashReport', () => {
 
     report.markAsShown();
 
-    expect(report.getMessages('warn').warnings).toEqual([]);
+    expect(report.getMessages({ unsupportedLodash: 'warn' }).warnings).toEqual([]);
   });
 
   it('should not fail for code that uses the default object of es-toolkit/compat', () => {
@@ -30,20 +30,23 @@ describe('LodashReport', () => {
 
     report.addModule('/app/a.js', COMPAT_OBJECT);
 
-    expect(report.getMessages('error')).toMatchObject({ errors: [], warnings: [expect.any(String)] });
+    expect(report.getMessages({ unsupportedLodash: 'error' })).toMatchObject({
+      errors: [],
+      warnings: [expect.any(String)],
+    });
   });
 
   it('should keep failing until the code that keeps Lodash changes', () => {
     const report = new LodashReport();
 
     report.addModule('/app/b.js', KEPT);
-    expect(report.getMessages('error').errors).toHaveLength(1);
+    expect(report.getMessages({ unsupportedLodash: 'error' }).errors).toHaveLength(1);
 
     report.markAsShown();
-    expect(report.getMessages('error').errors).toHaveLength(1);
+    expect(report.getMessages({ unsupportedLodash: 'error' }).errors).toHaveLength(1);
 
     report.addModule('/app/b.js', { keptLodash: [], usesCompatObject: false });
-    expect(report.getMessages('error').errors).toEqual([]);
+    expect(report.getMessages({ unsupportedLodash: 'error' }).errors).toEqual([]);
   });
 
   it('should be silent with `ignore`', () => {
@@ -52,6 +55,6 @@ describe('LodashReport', () => {
     report.addModule('/app/a.js', KEPT);
     report.addModule('/app/b.js', COMPAT_OBJECT);
 
-    expect(report.getMessages('ignore')).toEqual({ errors: [], warnings: [] });
+    expect(report.getMessages({ unsupportedLodash: 'ignore' })).toEqual({ errors: [], warnings: [] });
   });
 });

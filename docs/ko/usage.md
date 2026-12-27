@@ -126,4 +126,4 @@ import { debounce } from 'es-toolkit/function/debounce';
 chunk([1, 2, 3, 4, 5, 6], 3);
 ```
 
-번들러를 사용한다면, [번들러 플러그인의 `subpathImports` 옵션](./bundler-plugin.md#subpath-imports)으로 `es-toolkit`에서 가져오는 코드를 빌드할 때 이 경로로 바꿀 수 있어요.
+번들러를 사용한다면, [번들러 플러그인의 `transform.modularizeImports` 옵션](./bundler-plugin.md#modularize-imports)으로 `es-toolkit`에서 가져오는 코드를 빌드할 때 이 경로로 바꿀 수 있어요.

@@ -61,7 +61,7 @@ const isEqual = require('lodash/isEqual');
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-### 2. 라이브러리에서 Barrel File 참조 없애기 {#subpath-imports}
+### 2. 라이브러리에서 Barrel File 참조 없애기 {#modularize-imports}
 
 라이브러리를 만들 때도 `es-toolkit`의 작고 빠른 함수를 사용할 수 있어요. 그런데 보통은 다음과 같이 import 문을 작성해요.
 
@@ -71,7 +71,7 @@ import { sum } from 'es-toolkit';
 
 이렇게 하면 `es-toolkit`의 모든 함수를 다시 내보내는 Barrel File을 거쳐서 함수를 가져와요. 그래서 라이브러리를 사용하는 서비스에서 불필요하게 많은 파일을 탐색하게 될 수 있어요.
 
-`subpathImports` 옵션을 켜면 라이브러리를 빌드할 때 import 문을 다음과 같이 바꿔서 내보내요. 서비스에서는 필요한 파일만 탐색하면 돼요.
+`transform.modularizeImports` 옵션을 켜면 라이브러리를 빌드할 때 import 문을 다음과 같이 바꿔서 내보내요. 서비스에서는 필요한 파일만 탐색하면 돼요.
 
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
@@ -97,10 +97,10 @@ import { sum } from 'es-toolkit/math/sum';
 - `es-toolkit/fp`, `es-toolkit/server`, `es-toolkit/query-string`, `es-toolkit/types`
 
 ::: info
-import 문을 바꾸는 작업 때문에 빌드 시간이 조금 늘어날 수 있어서, `subpathImports`의 기본값은 `false`예요. 라이브러리를 만들어 제공하는 경우에 켜세요.
+import 문을 바꾸는 작업 때문에 빌드 시간이 조금 늘어날 수 있어서, `transform.modularizeImports`의 기본값은 `false`예요. 라이브러리를 만들어 제공하는 경우에 켜세요.
 
 ```js
-esToolkit({ subpathImports: true });
+esToolkit({ transform: { modularizeImports: true } });
 ```
 
 :::
@@ -251,7 +251,7 @@ export default withEsToolkit(
   {
     reactStrictMode: true,
   },
-  { onUnsupported: 'error' }
+  { checks: { unsupportedLodash: 'error' } }
 );
 ```
 
@@ -263,21 +263,21 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  subpathImports: false,
+  transform: { modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
     functionNames: ['cloneDeep'],
   },
-  onUnsupported: 'warn',
+  checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `subpathImports` (`boolean`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `false`예요.
+- `transform.modularizeImports` (`boolean`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `false`예요.
 - `include.files` (`Array<string | RegExp>`): Lodash를 대체할 파일이에요. 기본으로 `node_modules`를 포함한 모든 파일이 대상이에요.
 - `exclude.files` (`Array<string | RegExp>`): Lodash를 대체하지 않을 파일이에요. `include.files`보다 우선해요.
 - `exclude.functionNames` (`string[]`): Lodash에 그대로 둘 함수예요. 기본값은 `[]`예요.
-- `onUnsupported` (`'warn' | 'error' | 'ignore'`): Lodash가 계속 필요한 코드가 있을 때 할 일이에요. `'warn'`은 그 코드를 목록으로 보여 주고, `'error'`는 빌드를 실패시키고, `'ignore'`는 아무것도 하지 않아요. 기본값은 `'warn'`이에요.
+- `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): Lodash가 계속 필요한 코드가 있을 때 할 일이에요. `'warn'`은 그 코드를 목록으로 보여 주고, `'error'`는 빌드를 실패시키고, `'ignore'`는 아무것도 하지 않아요. 기본값은 `'warn'`이에요.
 
 `files`에 넣은 문자열은 글롭 패턴이에요. 상대 경로는 번들러를 실행한 디렉터리를 기준으로 해요.
 
@@ -286,4 +286,4 @@ esToolkit({
 ## 주의할 점
 
 - `_.chain`처럼 `es-toolkit/compat`이 지원하지 않는 코드는 Lodash로 남고, 플러그인이 경고로 알려 줘요. 자세한 내용은 [번들러 플러그인으로 Lodash 대체하기](/ko/compat/bundler-plugin)를 참고하세요.
-- `es-toolkit`을 번들에 넣지 않는 라이브러리에서 `subpathImports`를 켠다면, 바뀐 경로도 포함되도록 Vite, Rollup, Rolldown의 `external`을 `/^es-toolkit/`으로 설정하세요. 라이브러리를 사용하는 서비스에도 `es-toolkit` 1.54.0 이상이 필요해요.
+- `es-toolkit`을 번들에 넣지 않는 라이브러리에서 `transform.modularizeImports`를 켠다면, 바뀐 경로도 포함되도록 Vite, Rollup, Rolldown의 `external`을 `/^es-toolkit/`으로 설정하세요. 라이브러리를 사용하는 서비스에도 `es-toolkit` 1.54.0 이상이 필요해요.

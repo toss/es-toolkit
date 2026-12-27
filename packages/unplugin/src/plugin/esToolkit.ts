@@ -19,7 +19,8 @@ import type { Options } from '../types/Options.ts';
  * `@es-toolkit/unplugin/vite`.
  *
  * It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`, in your code and in `node_modules`. With
- * `subpathImports: true`, it also rewrites imports from `es-toolkit` to per-function subpaths, in your code.
+ * `transform.modularizeImports: true`, it also rewrites imports from `es-toolkit` to per-function subpaths, in your
+ * code.
  *
  * @example
  * import { esToolkit } from '@es-toolkit/unplugin';
@@ -27,10 +28,10 @@ import type { Options } from '../types/Options.ts';
  * esToolkit.vite({ exclude: { functionNames: ['cloneDeep'] } });
  */
 export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnplugin((options = {}, { framework }) => {
-  const { subpathImports = false, include, exclude, onUnsupported } = options;
+  const { transform, include, exclude, checks } = options;
   const report = new LodashReport();
   const cachedUsageById = new Map<string, LodashUsage>();
-  const subpathTransformers = subpathImports ? [createSubpathTransformer()] : [];
+  const subpathTransformers = transform?.modularizeImports ? [createSubpathTransformer()] : [];
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
 
   let scriptTransformers = [...subpathTransformers, lodashTransformer];
@@ -58,7 +59,7 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
         addFarmCachedModules(this, cachedUsageById, report);
       }
 
-      const messages = report.getMessages(onUnsupported);
+      const messages = report.getMessages(checks);
 
       report.markAsShown();
       showMessages(this, messages);
@@ -67,7 +68,7 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
       ...createEsbuildOptions(),
       setup(build) {
         build.onEnd(() => {
-          const { errors, warnings } = report.getMessages(onUnsupported);
+          const { errors, warnings } = report.getMessages(checks);
 
           report.markAsShown();
 
@@ -84,7 +85,7 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
     vite: {
       // Without this, Vite finds the subpaths only after the browser requests them, and reloads the page.
       config(_, { command }) {
-        if (command !== 'serve' || !subpathImports) {
+        if (command !== 'serve' || !transform?.modularizeImports) {
           return;
         }
 

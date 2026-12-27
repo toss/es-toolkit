@@ -25,11 +25,11 @@ describe('esToolkitLoader', () => {
     expect(context.callback).toHaveBeenCalledWith(null, code, undefined);
   });
 
-  it('should rewrite es-toolkit imports with `subpathImports: true`', () => {
+  it('should rewrite es-toolkit imports with `transform.modularizeImports: true`', () => {
     const code = `import { chunk } from 'es-toolkit';`;
     const context = {
       resourcePath: '/app/main.js',
-      getOptions: () => ({ subpathImports: true }),
+      getOptions: () => ({ transform: { modularizeImports: true } }),
       callback: vi.fn(),
       emitWarning: vi.fn(),
       emitError: vi.fn(),
@@ -50,7 +50,7 @@ describe('next build', () => {
     await using fixture = await createFixture('next');
     const original = await buildNext(fixture.root, '.next-original', []);
     const replaced = await buildNext(fixture.root, '.next', [], {
-      FIXTURE_OPTIONS: '{"subpathImports":true,"onUnsupported":"error"}',
+      FIXTURE_OPTIONS: '{"transform":{"modularizeImports":true},"checks":{"unsupportedLodash":"error"}}',
     });
 
     expect(original.exitCode, original.output).toBe(0);
@@ -65,7 +65,7 @@ describe('next build', () => {
     await using fixture = await createFixture('next');
     const original = await buildNext(fixture.root, '.next-original', ['--webpack']);
     const replaced = await buildNext(fixture.root, '.next', ['--webpack'], {
-      FIXTURE_OPTIONS: '{"subpathImports":true,"onUnsupported":"error"}',
+      FIXTURE_OPTIONS: '{"transform":{"modularizeImports":true},"checks":{"unsupportedLodash":"error"}}',
     });
 
     expect(original.exitCode, original.output).toBe(0);
@@ -102,7 +102,9 @@ describe('next build', () => {
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('_.isEqual([1], [1])', '_.chain([1]).value()'));
 
     const warned = await buildNext(fixture.root, '.next', [], DEFAULT_OPTIONS);
-    const failed = await buildNext(fixture.root, '.next', [], { FIXTURE_OPTIONS: '{"onUnsupported":"error"}' });
+    const failed = await buildNext(fixture.root, '.next', [], {
+      FIXTURE_OPTIONS: '{"checks":{"unsupportedLodash":"error"}}',
+    });
 
     expect(warned.exitCode).toBe(0);
     expect(warned.output).toContain('app/page.js: _.chain');
@@ -119,7 +121,7 @@ describe('next build', () => {
     const warned = await buildNext(fixture.root, '.next', ['--webpack'], DEFAULT_OPTIONS);
     // This build reads the modules from the persistent cache of the previous one.
     const failed = await buildNext(fixture.root, '.next', ['--webpack'], {
-      FIXTURE_OPTIONS: '{"onUnsupported":"error"}',
+      FIXTURE_OPTIONS: '{"checks":{"unsupportedLodash":"error"}}',
     });
 
     expect(warned.exitCode).toBe(0);

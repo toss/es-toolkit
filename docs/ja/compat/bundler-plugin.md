@@ -87,7 +87,7 @@ esToolkit({
   src/index.js: _.chain, sortedUniq
 ```
 
-esbuildはこの警告を出力しません。`result.warnings`から読み取るか、`onUnsupported: 'error'`を使ってください。
+esbuildはこの警告を出力しません。`result.warnings`から読み取るか、`checks.unsupportedLodash: 'error'`を使ってください。
 
 ## 効果 {#effect}
 
@@ -142,10 +142,10 @@ Lodashを使うパッケージから`es-toolkit`が見つかる必要があり�
 
 ## 結果を確認する {#checking-the-result}
 
-バンドルからLodashがなくなったことを確実にするには、`onUnsupported`を`'error'`に設定してください。Lodashが必要なコードが残っていると、ビルドが失敗します。
+バンドルからLodashがなくなったことを確実にするには、`checks.unsupportedLodash`を`'error'`に設定してください。Lodashが必要なコードが残っていると、ビルドが失敗します。
 
 ```js
-esToolkit({ onUnsupported: 'error' });
+esToolkit({ checks: { unsupportedLodash: 'error' } });
 ```
 
 `include`と`exclude`でLodashに残したファイルと関数は知らせません。

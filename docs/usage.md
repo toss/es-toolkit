@@ -126,4 +126,4 @@ import { debounce } from 'es-toolkit/function/debounce';
 chunk([1, 2, 3, 4, 5, 6], 3);
 ```
 
-If you use a bundler, the [`subpathImports` option of the bundler plugin](./bundler-plugin.md#subpath-imports) rewrites imports from `es-toolkit` to these paths at build time.
+If you use a bundler, the [`transform.modularizeImports` option of the bundler plugin](./bundler-plugin.md#modularize-imports) rewrites imports from `es-toolkit` to these paths at build time.

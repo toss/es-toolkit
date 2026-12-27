@@ -13,8 +13,8 @@ type NextConfigFunction<T> = (phase: string, context: { defaultConfig: NextConfi
 const SCRIPT_GLOB = '*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}';
 
 /**
- * Wraps a Next.js config to replace Lodash with `es-toolkit/compat`. With `subpathImports: true`, it also rewrites
- * es-toolkit imports to per-function subpaths.
+ * Wraps a Next.js config to replace Lodash with `es-toolkit/compat`. With
+ * `transform.modularizeImports: true`, it also rewrites es-toolkit imports to per-function subpaths.
  *
  * It sets up both Turbopack and webpack, for `next build` and `next dev`. Turbopack needs Next.js 16 or later.
  *

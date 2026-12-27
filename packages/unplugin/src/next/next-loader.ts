@@ -15,13 +15,15 @@ interface LoaderContext {
 }
 
 export default function esToolkitLoader(this: LoaderContext, code: string, map?: unknown) {
-  const { subpathImports = false, include, exclude, onUnsupported } = deserializeOptions(this.getOptions());
+  const { transform, include, exclude, checks } = deserializeOptions(this.getOptions());
   const report = new LodashReport();
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
-  const transformers = subpathImports ? [createSubpathTransformer(), lodashTransformer] : [lodashTransformer];
+  const transformers = transform?.modularizeImports
+    ? [createSubpathTransformer(), lodashTransformer]
+    : [lodashTransformer];
 
   const output = applyTransformers(transformers, { id: this.resourcePath, code });
-  const { errors, warnings } = report.getMessages(onUnsupported);
+  const { errors, warnings } = report.getMessages(checks);
 
   for (const error of errors) {
     this.emitError(new ESToolkitUnpluginError(error));

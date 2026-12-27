@@ -42,22 +42,22 @@ export class LodashReport {
     return [...this.usageById];
   }
 
-  getMessages(onUnsupported: Options['onUnsupported'] = 'warn') {
+  getMessages({ unsupportedLodash = 'warn' }: Options['checks'] = {}) {
     const errors: string[] = [];
     const warnings: string[] = [];
     const modules = this.getModules();
     const keptModules = modules.filter(([, x]) => x.keptLodash.length > 0);
     const compatObjectModules = modules.filter(([, x]) => x.usesCompatObject);
 
-    if (onUnsupported === 'ignore') {
+    if (unsupportedLodash === 'ignore') {
       return { errors, warnings };
     }
 
-    if (keptModules.length > 0 && onUnsupported === 'error') {
+    if (keptModules.length > 0 && unsupportedLodash === 'error') {
       errors.push(formatKeptLodash(keptModules));
     }
 
-    if (keptModules.length > 0 && onUnsupported === 'warn' && this.hasChanged) {
+    if (keptModules.length > 0 && unsupportedLodash === 'warn' && this.hasChanged) {
       warnings.push(formatKeptLodash(keptModules));
     }
 

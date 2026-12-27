@@ -61,7 +61,7 @@ With `@es-toolkit/unplugin`, you can also replace the Lodash that your dependenc
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-### 2. Avoiding the barrel file in libraries {#subpath-imports}
+### 2. Avoiding the barrel file in libraries {#modularize-imports}
 
 You can also use the small and fast functions of `es-toolkit` when you build a library. You would usually write the import like this.
 
@@ -71,7 +71,7 @@ import { sum } from 'es-toolkit';
 
 This imports the function through the barrel file, which re-exports every function of `es-toolkit`. The apps that use your library may have to go through many files that they do not need.
 
-If you turn on the `subpathImports` option, the plugin rewrites the import like this when you build the library. Then the apps only go through the files that they need.
+If you turn on the `transform.modularizeImports` option, the plugin rewrites the import like this when you build the library. Then the apps only go through the files that they need.
 
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
@@ -97,10 +97,10 @@ These imports are not rewritten. They work as they do without the plugin.
 - `es-toolkit/fp`, `es-toolkit/server`, `es-toolkit/query-string`, and `es-toolkit/types`.
 
 ::: info
-`subpathImports` is `false` by default, since rewriting the imports can make the build a little slower. Turn it on when you publish a library.
+`transform.modularizeImports` is `false` by default, since rewriting the imports can make the build a little slower. Turn it on when you publish a library.
 
 ```js
-esToolkit({ subpathImports: true });
+esToolkit({ transform: { modularizeImports: true } });
 ```
 
 :::
@@ -251,7 +251,7 @@ export default withEsToolkit(
   {
     reactStrictMode: true,
   },
-  { onUnsupported: 'error' }
+  { checks: { unsupportedLodash: 'error' } }
 );
 ```
 
@@ -263,21 +263,21 @@ Put `esToolkit()` before `commonjs()`. `commonjs()` rewrites `require()` calls, 
 
 ```js
 esToolkit({
-  subpathImports: false,
+  transform: { modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
     functionNames: ['cloneDeep'],
   },
-  onUnsupported: 'warn',
+  checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `subpathImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`.
+- `transform.modularizeImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`.
 - `include.files` (`Array<string | RegExp>`): Files where Lodash is replaced. By default, all files are included, and so are the ones in `node_modules`.
 - `exclude.files` (`Array<string | RegExp>`): Files where Lodash is not replaced. It takes precedence over `include.files`.
 - `exclude.functionNames` (`string[]`): Lodash functions that stay in Lodash. Defaults to `[]`.
-- `onUnsupported` (`'warn' | 'error' | 'ignore'`): What to do when some code still needs Lodash. `'warn'` lists the code, `'error'` fails the build, and `'ignore'` does nothing. Defaults to `'warn'`.
+- `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): What to do when some code still needs Lodash. `'warn'` lists the code, `'error'` fails the build, and `'ignore'` does nothing. Defaults to `'warn'`.
 
 A string in `files` is a glob. If it is relative, it starts from the directory where you run the bundler.
 
@@ -286,4 +286,4 @@ A string in `files` is a glob. If it is relative, it starts from the directory w
 ## Caveats
 
 - Code that `es-toolkit/compat` does not support, such as `_.chain`, stays in Lodash, and the plugin warns you about it. See [Replacing Lodash with the Bundler Plugin](/compat/bundler-plugin) for details.
-- If you turn on `subpathImports` in a library that does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps that use your library also need `es-toolkit` 1.54.0 or later.
+- If you turn on `transform.modularizeImports` in a library that does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps that use your library also need `es-toolkit` 1.54.0 or later.
