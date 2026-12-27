@@ -20,7 +20,7 @@ chunk([1, 2, 3, 4], 0);
 
 Recommended path for removing Lodash from an existing codebase:
 
-1. Swap the import path from `lodash` / `lodash-es` to `es-toolkit/compat`. Leave call sites as they are.
+1. Swap the import path from `lodash` / `lodash-es` to `es-toolkit/compat`. Leave call sites as they are. If you cannot change the imports, or a dependency uses Lodash, the [bundler plugin](/compat/bundler-plugin) can replace it at build time.
 2. Clean up call sites over time and switch the import to [`es-toolkit`](/intro). Once done, you get a smaller bundle and faster runtime.
 
 ## Importing individual functions

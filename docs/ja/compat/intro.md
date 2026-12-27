@@ -16,11 +16,11 @@ chunk([1, 2, 3, 4], 0);
 // [] を返します。lodashと同じです。
 ```
 
-## マイグレーションの流れ
+## マイグレーションの流れ {#migration-flow}
 
 既存のコードからLodashを取り除くときは、次の流れをおすすめします。
 
-1. `lodash` / `lodash-es`のimportパスを`es-toolkit/compat`に変えてください。呼び出し側のコードはそのままで大丈夫です。
+1. `lodash` / `lodash-es`のimportパスを`es-toolkit/compat`に変えてください。呼び出し側のコードはそのままで大丈夫です。importを変えにくい場合や、依存パッケージがLodashを使っている場合は、[バンドラープラグイン](/ja/compat/bundler-plugin)でビルド時に置き換えられます。
 2. 時間をかけて呼び出し側を整理しつつ、importを[`es-toolkit`](/ja/intro)に切り替えてください。すべて移行できれば、バンドルがより小さく、より高速になります。
 
 ## 関数を個別にインポートする
@@ -45,7 +45,7 @@ const merge = require('es-toolkit/compat/merge');
 
 関数ごとの詳細なドキュメントは[互換性リファレンス](/ja/compat/reference/array/castArray)をご覧ください。
 
-## 設計原則
+## 設計原則 {#design-principles}
 
 ::: info
 `es-toolkit/compat`の設計原則の方向性は変わる可能性があります。
