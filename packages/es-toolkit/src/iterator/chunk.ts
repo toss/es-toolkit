@@ -22,14 +22,21 @@ export function chunk<T>(source: Iterator<T>, size: number): IteratorObject<T[],
     throw new Error('Size must be an integer greater than zero.');
   }
 
+  let sourceDone = false;
+
   return iterator(
     function () {
+      if (sourceDone) {
+        return { value: undefined, done: true };
+      }
+
       const buffer: T[] = [];
 
       while (buffer.length < size) {
         const result = source.next();
 
         if (result.done) {
+          sourceDone = true;
           break;
         }
 

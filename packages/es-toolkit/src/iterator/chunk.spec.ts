@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { chunk } from './chunk.ts';
 
 function closableSource<T>(values: readonly T[]) {
@@ -23,6 +23,14 @@ describe('chunk', () => {
 
   it('keeps a shorter final chunk', () => {
     expect(chunk([1, 2, 3, 4, 5].values(), 2).toArray()).toEqual([[1, 2], [3, 4], [5]]);
+  });
+
+  it('does not call next again after the source reports done in a partial chunk', () => {
+    const source = [1, 2, 3].values();
+    const next = vi.spyOn(source, 'next');
+
+    expect(chunk(source, 2).toArray()).toEqual([[1, 2], [3]]);
+    expect(next).toHaveBeenCalledTimes(4);
   });
 
   it('yields nothing for an empty source', () => {
