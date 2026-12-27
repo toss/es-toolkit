@@ -7,7 +7,7 @@
  * @param key - The key to assign to.
  * @param value - The value to assign.
  */
-export function baseAssignValue(object: any, key: PropertyKey, value: unknown): void {
+export function assignOwnValue(object: any, key: PropertyKey, value: unknown): void {
   // oxlint-disable-next-line eqeqeq -- iteratees may return a non-string key that is converted to `__proto__`, such as `['__proto__']`
   if (key == '__proto__') {
     Object.defineProperty(object, key, {

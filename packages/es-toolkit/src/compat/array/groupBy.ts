@@ -1,5 +1,5 @@
 import { identity } from '../../function/identity.ts';
-import { baseAssignValue } from '../_internal/baseAssignValue.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
 import { objectValues } from '../_internal/objectValues.ts';
 import { toArray } from '../_internal/toArray.ts';
@@ -100,7 +100,7 @@ export function groupBy<T, K extends PropertyKey>(
     const key = getKeyFromItem(item) as K;
 
     if (!hasOwn(result, key)) {
-      baseAssignValue(result, key, []);
+      assignOwnValue(result, key, []);
     }
 
     result[key].push(item);
