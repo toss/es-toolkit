@@ -184,4 +184,4 @@ jobs:
           cache: 'yarn'
       - run: yarn install
       - name: Integration tests with esbuild and Rolldown
-        run: yarn workspace @es-toolkit/unplugin test:integration tests/manifest.spec.ts tests/bundlers.spec.ts -t 'manifest|esbuild|Rolldown'
+        run: yarn workspace @es-toolkit/unplugin test:integration tests/manifest.spec.ts tests/bundlers/bundlers.spec.ts -t 'loadManifest|buildWithEsbuild|buildWithRolldown'

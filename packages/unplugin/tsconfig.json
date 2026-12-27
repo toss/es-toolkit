@@ -13,5 +13,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "*.ts", "*.mts"]
+  "include": ["src", "*.ts", "*.mts"]
 }

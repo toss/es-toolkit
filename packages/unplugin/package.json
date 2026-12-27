@@ -69,7 +69,7 @@
     "lint:fix": "oxlint --fix",
     "prepack": "yarn build",
     "test": "vitest run",
-    "test:integration": "node integration/run.mjs",
+    "test:integration": "node tests/run-integration-tests.mjs",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
