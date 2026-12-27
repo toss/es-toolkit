@@ -54,7 +54,11 @@ describe('farm', () => {
 
     const build = buildWithFarm({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
 
-    await expect(build).rejects.toThrow();
+    // Farm prints errors to stdout.
+    await expect(build).rejects.toMatchObject({
+      status: 1,
+      stdout: expect.stringContaining('src/kept.js: _.chain, sortedUniq'),
+    });
   });
 
   it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
