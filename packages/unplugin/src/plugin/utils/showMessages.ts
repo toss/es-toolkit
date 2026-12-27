@@ -1,11 +1,11 @@
-import { createBuildError } from '../../utils/createBuildError.ts';
+import { ESToolkitUnpluginError } from '../../errors/ESToolkitUnpluginError.ts';
 
 export function showMessages(context: any, { errors, warnings }: { errors: string[]; warnings: string[] }) {
   const compilation = context.getNativeBuildContext?.()?.compilation;
 
   if (compilation != null) {
-    compilation.errors.push(...errors.map(createBuildError));
-    compilation.warnings.push(...warnings.map(createBuildError));
+    compilation.errors.push(...errors.map(x => new ESToolkitUnpluginError(x)));
+    compilation.warnings.push(...warnings.map(x => new ESToolkitUnpluginError(x)));
     return;
   }
 
@@ -22,5 +22,5 @@ export function showMessages(context: any, { errors, warnings }: { errors: strin
   }
 
   context.error?.(errors.join('\n'));
-  throw createBuildError(errors.join('\n'));
+  throw new ESToolkitUnpluginError(errors.join('\n'));
 }

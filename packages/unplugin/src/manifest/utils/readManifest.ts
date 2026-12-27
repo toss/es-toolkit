@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getReexports } from './getReexports.ts';
+import { ESToolkitUnpluginError } from '../../errors/ESToolkitUnpluginError.ts';
 import type { Manifest } from '../types/Manifest.ts';
 import type { Subpath } from '../types/Subpath.ts';
 
@@ -28,7 +29,7 @@ export function readManifest(packageDirectory: string): Manifest {
 
   for (const [entry, subpaths] of entries) {
     if (subpaths.size === 0) {
-      throw new Error(
+      throw new ESToolkitUnpluginError(
         `[@es-toolkit/unplugin] Could not find the functions of ${entry} in ${packageDirectory}. ` +
           'This version of es-toolkit may not be supported. Update @es-toolkit/unplugin and es-toolkit.'
       );
