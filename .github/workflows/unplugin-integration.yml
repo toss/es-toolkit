@@ -10,6 +10,7 @@ on:
       - 'packages/es-toolkit/package.json'
       - 'packages/es-toolkit/tsdown.config.ts'
       - 'packages/es-toolkit/.scripts/postbuild.sh'
+      - 'packages/es-toolkit/.scripts/generate-unplugin-manifest.mjs'
       - '.github/workflows/unplugin-integration.yml'
   workflow_dispatch:
 

@@ -6,6 +6,7 @@ export default defineConfig({
       'src/bundlers/*.spec.ts',
       'src/index.spec.ts',
       'src/manifest/utils/readManifest.spec.ts',
+      'src/manifest/utils/readPrebuiltManifest.spec.ts',
       'src/next/next-loader.spec.ts',
     ],
     setupFiles: ['src/bundlers/matchers/setup.ts'],
