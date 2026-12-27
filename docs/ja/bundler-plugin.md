@@ -4,11 +4,7 @@ description: ビルド時にLodashをes-toolkit/compatに置き換え、必要�
 
 # バンドラープラグイン
 
-`@es-toolkit/unplugin`は、ソースコードを変えずに、ビルド時にLodashを置き換えるバンドラープラグインです。自分のコードと`node_modules`の中の`lodash`、`lodash-es`、`lodash.*`が`es-toolkit/compat`になります。詳しくは[Lodashの置き換え](/ja/compat/bundler-plugin)をご覧ください。
-
-[`es-toolkit`のインポートを関数ごとのパスに書き換える機能](#subpath-imports)もあります。この機能はデフォルトでオフです。
-
-`es-toolkit`はこのプラグインがなくても問題なく使えます。アプリや依存パッケージがLodashを使っている場合や、バンドラーがツリーシェイキングしにくい`require()`で`es-toolkit`を読み込んでいる場合に使ってください。
+`es-toolkit`または`lodash`を使うプロジェクトでビルド結果を最適化するには、`@es-toolkit/unplugin`バンドラープラグインを使ってください。
 
 ## インストール {#installation}
 
@@ -38,7 +34,80 @@ bun add --dev @es-toolkit/unplugin
 
 :::
 
-`es-toolkit` 1.54.0以降が必要です。バンドラーはNode.js 20.19以降、または22.12以降で実行してください。[バンドルがサポートする環境](/ja/browser-support)は変わりません。
+`es-toolkit` 1.54.0以降が必要です。バンドラーはNode.js 20.19以降、または22.12以降で実行してください。
+
+## 機能
+
+### 1. プロジェクト全体からLodashを取り除く
+
+`es-toolkit/compat`は[Lodashと同じ動作をしながら、より小さく高速です](/ja/compat/intro)。そのため、プロジェクト全体をLodashから`es-toolkit`へ移行したいことがあります。
+
+しかし、自分のコードをすべて`es-toolkit/compat`に移行しても、依存パッケージがLodashを使っていれば、ビルド結果にLodashが残ります。たとえば、次のような場合です。
+
+```js
+// src/index.js (自分のコード)
+import { chunk } from 'es-toolkit/compat';
+import { Chart } from 'some-chart';
+
+// node_modules/some-chart/index.js (依存パッケージ)
+const isEqual = require('lodash/isEqual');
+```
+
+`@es-toolkit/unplugin`を使うと、依存パッケージが使うLodashも`es-toolkit/compat`に置き換えられます。ビルド時に、`lodash`をインポートするコードを自動で書き換えます。
+
+```diff
+// node_modules/some-chart/index.js
+- const isEqual = require('lodash/isEqual');
++ const isEqual = require('es-toolkit/compat/isEqual');
+```
+
+`_.chain`のように`es-toolkit/compat`がサポートしていないコードはLodashのまま残り、プラグインが警告で知らせます。詳しくは[バンドラープラグインでLodashを置き換える](/ja/compat/bundler-plugin)をご覧ください。
+
+### 2. ライブラリでバレルファイルの参照をなくす {#subpath-imports}
+
+ライブラリを作るときにも、`es-toolkit`の小さく高速な関数を使えます。通常は、次のようにインポートを書きます。
+
+```typescript
+import { sum } from 'es-toolkit';
+```
+
+この書き方では、`es-toolkit`のすべての関数を再エクスポートするバレルファイル（barrel file）を通して関数をインポートします。そのため、ライブラリを使うアプリで、不要なファイルまで多く探索することがあります。
+
+`subpathImports`オプションをオンにすると、ライブラリのビルド時にインポートを次のように書き換えて出力します。アプリは必要なファイルだけを探索すれば済みます。
+
+```typescript
+import { sum } from 'es-toolkit/math/sum';
+```
+
+`es-toolkit`をバンドルに含めないライブラリでは、書き換え後のパスも対象になるように、Vite、Rollup、Rolldownの`external`を`/^es-toolkit/`に設定してください。アプリにも`es-toolkit` 1.54.0以降が必要です。
+
+具体的には、`es-toolkit`、`es-toolkit/array`などのカテゴリ、`es-toolkit/compat`からのインポートを書き換えます。対象は自分のコードだけで、`node_modules`は書き換えません。
+
+| 書き換え前                                    | 書き換え後                                                                        |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `import { chunk } from 'es-toolkit'`          | `import { chunk } from 'es-toolkit/array/chunk'`                                  |
+| `import { sum } from 'es-toolkit/math'`       | `import { sum } from 'es-toolkit/math/sum'`                                       |
+| `import { isEqual } from 'es-toolkit/compat'` | `import isEqual from 'es-toolkit/compat/isEqual'`                                 |
+| `import * as toolkit from 'es-toolkit'`       | `toolkit.chunk`などのメンバーを、それぞれのエントリーポイントからインポートします |
+| `const { chunk } = require('es-toolkit')`     | `const { chunk } = require('es-toolkit/array/chunk')`                             |
+| `export { chunk } from 'es-toolkit'`          | `export { chunk } from 'es-toolkit/array/chunk'`                                  |
+
+型はバンドルに含まれないため、元のパスのまま残します。
+
+次のインポートは書き換えません。プラグインがないときと同じように動作します。
+
+- `import * as toolkit from 'es-toolkit'`でインポートし、`fn(toolkit)`のようにオブジェクトを値として使う場合
+- `export * from 'es-toolkit'`と`import('es-toolkit')`
+- `es-toolkit/fp`、`es-toolkit/server`、`es-toolkit/query-string`、`es-toolkit/types`
+
+::: info
+インポートを書き換える処理によってビルド時間が少し長くなることがあるため、`subpathImports`のデフォルトは`false`です。ライブラリを提供する場合にオンにしてください。
+
+```js
+esToolkit({ subpathImports: true });
+```
+
+:::
 
 ## 設定
 
@@ -194,80 +263,6 @@ export default withEsToolkit(
 
 `esToolkit()`は`commonjs()`より前に置いてください。`commonjs()`が`require()`の呼び出しを書き換えると、プラグインが見つけられなくなります。
 
-## `es-toolkit`のインポートの書き換え {#subpath-imports}
-
-`subpathImports`を`true`に設定すると、`es-toolkit`の関数をそれぞれのエントリーポイントからインポートします。
-
-```js
-esToolkit({ subpathImports: true });
-```
-
-ほとんどのビルドが遅くなり、バンドルが小さくなるのはコードで`require()`を使っている場合だけなので、デフォルトではオフです。[効果](#effect)をご覧ください。
-
-`es-toolkit`、`es-toolkit/array`などのカテゴリ、`es-toolkit/compat`からのインポートを書き換えます。対象は自分のコードだけで、`node_modules`は書き換えません。
-
-| 書き換え前                                    | 書き換え後                                                                   |
-| --------------------------------------------- | ---------------------------------------------------------------------------- |
-| `import { chunk } from 'es-toolkit'`          | `import { chunk } from 'es-toolkit/array/chunk'`                             |
-| `import { sum } from 'es-toolkit/math'`       | `import { sum } from 'es-toolkit/math/sum'`                                  |
-| `import { isEqual } from 'es-toolkit/compat'` | `import isEqual from 'es-toolkit/compat/isEqual'`                            |
-| `import * as et from 'es-toolkit'`            | `et.chunk`などのメンバーを、それぞれのエントリーポイントからインポートします |
-| `const { chunk } = require('es-toolkit')`     | `const { chunk } = require('es-toolkit/array/chunk')`                        |
-| `export { chunk } from 'es-toolkit'`          | `export { chunk } from 'es-toolkit/array/chunk'`                             |
-
-型はバンドルに含まれないため、元のパスのまま残します。
-
-次のインポートは書き換えません。プラグインがないときと同じように動作します。
-
-- `import * as et from 'es-toolkit'`でインポートし、`fn(et)`のようにオブジェクトを値として使う場合
-- `export * from 'es-toolkit'`と`import('es-toolkit')`
-- `es-toolkit/fp`、`es-toolkit/server`、`es-toolkit/query-string`、`es-toolkit/types`
-
-Lodashのインポートがどう書き換えられるかは、[Lodashの置き換え](/ja/compat/bundler-plugin#what-it-rewrites)をご覧ください。
-
-## 効果 {#effect}
-
-ここでは`subpathImports: true`で`es-toolkit`のインポートを書き換えた場合の効果を説明します。Lodashについては[Lodashを置き換えた場合の効果](/ja/compat/bundler-plugin#effect)をご覧ください。
-
-### バンドルサイズ
-
-コードで`require()`を使っている場合、バンドルが小さくなります。次の表は、`const { chunk, ... } = require('es-toolkit')`で10個の関数を読み込むアプリのサイズです。ミニファイしてgzipで圧縮しています。
-
-| バンドラー      | プラグインなし | プラグインあり |
-| --------------- | -------------- | -------------- |
-| Vite 8.4.6      | 16.7 kB        | 3.5 kB         |
-| Rollup 5.2.1    | 19.3 kB        | 3.9 kB         |
-| Rolldown 1.6.0  | 16.9 kB        | 3.5 kB         |
-| webpack 5.114.4 | 14.6 kB        | 3.4 kB         |
-| Rspack 2.3.7    | 17.2 kB        | 3.5 kB         |
-| esbuild 0.28.2  | 20.5 kB        | 4.0 kB         |
-
-`import`を使っている場合、サイズはほとんど変わりません。使っていない関数は、バンドラーがすでに取り除いているためです。下の2つのアプリでは、差は1.1%以下でした。
-
-### ビルド時間
-
-ほとんどの場合、ビルドは少し遅くなります。バンドラーが読む`es-toolkit`のファイルは減りますが、プラグインを読み込み、`es-toolkit`をインポートするファイルを解析する時間がかかるためです。
-
-次の表は、1個のファイルで10個の関数をインポートするアプリと、200個のファイルで40個の関数をインポートするアプリのビルド時間です。
-
-| バンドラー      | 1ファイル、なし → あり | 200ファイル、なし → あり |
-| --------------- | ---------------------- | ------------------------ |
-| Vite 8.4.6      | 36 ms → 54 ms          | 43 ms → 73 ms            |
-| Rollup 5.2.1    | 345 ms → 193 ms        | 599 ms → 747 ms          |
-| Rolldown 1.6.0  | 15 ms → 40 ms          | 21 ms → 59 ms            |
-| webpack 5.114.4 | 445 ms → 466 ms        | 593 ms → 654 ms          |
-| Rspack 2.3.7    | 26 ms → 60 ms          | 38 ms → 102 ms           |
-| esbuild 0.28.2  | 26 ms → 49 ms          | 34 ms → 81 ms            |
-
-::: details 測定方法
-
-- Apple M1 Max、macOS 27.2.1、Node.js 24.13.0、`es-toolkit` 1.54.0で測定しました。
-- ビルドごとに、キャッシュなしで新しいプロセスを起動しました。時間は、1回のウォームアップの後に11回ビルドした値の中央値です。プラグインの読み込み時間は含み、バンドラーの読み込み時間は含みません。
-- プロダクションビルドで、バンドラーごとの標準のミニファイアを使いました。Rollupでは`@rollup/plugin-terser`を使いました。
-- 1 kBは1,000バイトです。
-
-:::
-
 ## オプション {#options}
 
 ```js
@@ -291,26 +286,3 @@ esToolkit({
 `files`の文字列はグロブパターンです。相対パスは、バンドラーを実行したディレクトリが基準になります。
 
 `include`と`exclude`はLodashにだけ適用されます。どの`es-toolkit`のインポートを書き換えるかには影響しません。
-
-## 制限
-
-### Vitestでの`es-toolkit`のモック
-
-VitestはViteの設定にあるプラグインをそのまま使います。`subpathImports`をオンにすると、コードは`es-toolkit/array/chunk`をインポートするため、`vi.mock('es-toolkit')`は効果がありません。
-
-テストでは`subpathImports`をオフにして、元のインポートを維持してください。
-
-```js
-// vite.config.js
-
-import { defineConfig } from 'vite';
-import esToolkit from '@es-toolkit/unplugin/vite';
-
-export default defineConfig({
-  plugins: [esToolkit({ subpathImports: !process.env.VITEST })],
-});
-```
-
-### Vite開発サーバーのリクエストの増加
-
-`subpathImports`をオンにすると、Viteの開発サーバーはエントリーポイントごとにファイルを配信するため、ブラウザーが送るリクエストが増えます。上の2つのアプリでは、関数が10個のとき5件から15件に、40個のとき205件から247件に増えました。

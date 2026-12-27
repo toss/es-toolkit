@@ -4,11 +4,7 @@ description: Replace Lodash with es-toolkit/compat at build time, and optionally
 
 # Bundler Plugin
 
-`@es-toolkit/unplugin` is a bundler plugin that replaces Lodash at build time, without changing your source code. `lodash`, `lodash-es`, and `lodash.*` become `es-toolkit/compat`, in your code and in `node_modules`. See [Replacing Lodash](/compat/bundler-plugin) for details.
-
-It can also [rewrite `es-toolkit` imports](#subpath-imports) to per-function entry points. This is off by default.
-
-`es-toolkit` works well without this plugin. Use it when your app or its dependencies use Lodash, or when your code loads `es-toolkit` with `require()`, which bundlers cannot tree-shake well.
+Use the `@es-toolkit/unplugin` bundler plugin to optimize the build output of a project that uses `es-toolkit` or `lodash`.
 
 ## Installation
 
@@ -38,7 +34,80 @@ bun add --dev @es-toolkit/unplugin
 
 :::
 
-The plugin needs `es-toolkit` 1.54.0 or later. The bundler has to run on Node.js 20.19 or later, or 22.12 or later. This does not change [the environments that your bundle supports](/browser-support).
+The plugin needs `es-toolkit` 1.54.0 or later. The bundler has to run on Node.js 20.19 or later, or 22.12 or later.
+
+## Features
+
+### 1. Removing Lodash from the whole project
+
+`es-toolkit/compat` [behaves the same as Lodash, and is smaller and faster](/compat/intro). You may want to move your whole project from Lodash to `es-toolkit`.
+
+However, even if you move all of your own code to `es-toolkit/compat`, Lodash stays in the build output when a dependency uses it. For example:
+
+```js
+// src/index.js (your code)
+import { chunk } from 'es-toolkit/compat';
+import { Chart } from 'some-chart';
+
+// node_modules/some-chart/index.js (a dependency)
+const isEqual = require('lodash/isEqual');
+```
+
+With `@es-toolkit/unplugin`, you can also replace the Lodash that your dependencies use. It rewrites the code that imports `lodash` to `es-toolkit/compat` at build time.
+
+```diff
+// node_modules/some-chart/index.js
+- const isEqual = require('lodash/isEqual');
++ const isEqual = require('es-toolkit/compat/isEqual');
+```
+
+Code that `es-toolkit/compat` does not support, such as `_.chain`, stays in Lodash, and the plugin warns you about it. See [Replacing Lodash with the Bundler Plugin](/compat/bundler-plugin) for details.
+
+### 2. Avoiding the barrel file in libraries {#subpath-imports}
+
+You can also use the small and fast functions of `es-toolkit` when you build a library. You would usually write the import like this.
+
+```typescript
+import { sum } from 'es-toolkit';
+```
+
+This imports the function through the barrel file, which re-exports every function of `es-toolkit`. The apps that use your library may have to go through many files that they do not need.
+
+If you turn on the `subpathImports` option, the plugin rewrites the import like this when you build the library. Then the apps only go through the files that they need.
+
+```typescript
+import { sum } from 'es-toolkit/math/sum';
+```
+
+If your library does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps also need `es-toolkit` 1.54.0 or later.
+
+The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It only does so in your own code, not in `node_modules`.
+
+| Before                                        | After                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| `import { chunk } from 'es-toolkit'`          | `import { chunk } from 'es-toolkit/array/chunk'`                           |
+| `import { sum } from 'es-toolkit/math'`       | `import { sum } from 'es-toolkit/math/sum'`                                |
+| `import { isEqual } from 'es-toolkit/compat'` | `import isEqual from 'es-toolkit/compat/isEqual'`                          |
+| `import * as toolkit from 'es-toolkit'`       | `toolkit.chunk` and other members are imported from their own entry points |
+| `const { chunk } = require('es-toolkit')`     | `const { chunk } = require('es-toolkit/array/chunk')`                      |
+| `export { chunk } from 'es-toolkit'`          | `export { chunk } from 'es-toolkit/array/chunk'`                           |
+
+Types stay at the original path, since they are not in the bundle.
+
+These imports are not rewritten. They work as they do without the plugin.
+
+- An object that is used as a value, as in `import * as toolkit from 'es-toolkit'` with `fn(toolkit)`.
+- `export * from 'es-toolkit'` and `import('es-toolkit')`.
+- `es-toolkit/fp`, `es-toolkit/server`, `es-toolkit/query-string`, and `es-toolkit/types`.
+
+::: info
+`subpathImports` is `false` by default, since rewriting the imports can make the build a little slower. Turn it on when you publish a library.
+
+```js
+esToolkit({ subpathImports: true });
+```
+
+:::
 
 ## Setup
 
@@ -194,80 +263,6 @@ export default withEsToolkit(
 
 Put `esToolkit()` before `commonjs()`. `commonjs()` rewrites `require()` calls, and the plugin cannot find them after that.
 
-## Rewriting `es-toolkit` imports {#subpath-imports}
-
-Set `subpathImports` to `true` to import each function of `es-toolkit` from its own entry point.
-
-```js
-esToolkit({ subpathImports: true });
-```
-
-It is off by default, since it makes most builds slower, and the bundle only gets smaller when your code uses `require()`. See [Effect](#effect).
-
-The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It only does so in your own code, not in `node_modules`.
-
-| Before                                        | After                                                                 |
-| --------------------------------------------- | --------------------------------------------------------------------- |
-| `import { chunk } from 'es-toolkit'`          | `import { chunk } from 'es-toolkit/array/chunk'`                      |
-| `import { sum } from 'es-toolkit/math'`       | `import { sum } from 'es-toolkit/math/sum'`                           |
-| `import { isEqual } from 'es-toolkit/compat'` | `import isEqual from 'es-toolkit/compat/isEqual'`                     |
-| `import * as et from 'es-toolkit'`            | `et.chunk` and other members are imported from their own entry points |
-| `const { chunk } = require('es-toolkit')`     | `const { chunk } = require('es-toolkit/array/chunk')`                 |
-| `export { chunk } from 'es-toolkit'`          | `export { chunk } from 'es-toolkit/array/chunk'`                      |
-
-Types stay at the original path, since they are not in the bundle.
-
-These imports are not rewritten. They work as they do without the plugin.
-
-- An object that is used as a value, as in `import * as et from 'es-toolkit'` with `fn(et)`.
-- `export * from 'es-toolkit'` and `import('es-toolkit')`.
-- `es-toolkit/fp`, `es-toolkit/server`, `es-toolkit/query-string`, and `es-toolkit/types`.
-
-For the rules of Lodash imports, see [Replacing Lodash](/compat/bundler-plugin#what-it-rewrites).
-
-## Effect {#effect}
-
-This section is about rewriting `es-toolkit` imports with `subpathImports: true`. For Lodash, see [the effect of replacing Lodash](/compat/bundler-plugin#effect).
-
-### Bundle size
-
-The bundle gets smaller when your code uses `require()`. This is the size of an app that loads 10 functions with `const { chunk, ... } = require('es-toolkit')`, minified and gzipped.
-
-| Bundler         | Without the plugin | With the plugin |
-| --------------- | ------------------ | --------------- |
-| Vite 8.4.6      | 16.7 kB            | 3.5 kB          |
-| Rollup 5.2.1    | 19.3 kB            | 3.9 kB          |
-| Rolldown 1.6.0  | 16.9 kB            | 3.5 kB          |
-| webpack 5.114.4 | 14.6 kB            | 3.4 kB          |
-| Rspack 2.3.7    | 17.2 kB            | 3.5 kB          |
-| esbuild 0.28.2  | 20.5 kB            | 4.0 kB          |
-
-With `import`, the size is practically the same, since bundlers already remove the functions that you do not use. The difference was 1.1% or less in the apps below.
-
-### Build time
-
-In most cases, the build takes a little longer. Bundlers read fewer files of `es-toolkit`, but the plugin itself has to load and to parse the files that import `es-toolkit`.
-
-This is the build time of an app that imports 10 functions in 1 file, and an app that imports 40 functions across 200 files.
-
-| Bundler         | 1 file, without → with | 200 files, without → with |
-| --------------- | ---------------------- | ------------------------- |
-| Vite 8.4.6      | 36 ms → 54 ms          | 43 ms → 73 ms             |
-| Rollup 5.2.1    | 345 ms → 193 ms        | 599 ms → 747 ms           |
-| Rolldown 1.6.0  | 15 ms → 40 ms          | 21 ms → 59 ms             |
-| webpack 5.114.4 | 445 ms → 466 ms        | 593 ms → 654 ms           |
-| Rspack 2.3.7    | 26 ms → 60 ms          | 38 ms → 102 ms            |
-| esbuild 0.28.2  | 26 ms → 49 ms          | 34 ms → 81 ms             |
-
-::: details How we measured
-
-- Apple M1 Max, macOS 27.2.1, Node.js 24.13.0, and `es-toolkit` 1.54.0.
-- Each build ran in a new process without a cache. The time is the median of 11 builds after a warm-up. It includes loading the plugin, but not loading the bundler.
-- Production builds, minified with the default minifier of each bundler. Rollup used `@rollup/plugin-terser`.
-- 1 kB is 1,000 bytes.
-
-:::
-
 ## Options
 
 ```js
@@ -291,26 +286,3 @@ esToolkit({
 A string in `files` is a glob. If it is relative, it starts from the directory where you run the bundler.
 
 `include` and `exclude` only affect Lodash. They do not change which `es-toolkit` imports are rewritten.
-
-## Limitations
-
-### Mocking `es-toolkit` in Vitest
-
-Vitest uses the plugins in your Vite config. With `subpathImports: true`, your code imports `es-toolkit/array/chunk`, so `vi.mock('es-toolkit')` has no effect.
-
-Turn off `subpathImports` in tests to keep the original imports.
-
-```js
-// vite.config.js
-
-import { defineConfig } from 'vite';
-import esToolkit from '@es-toolkit/unplugin/vite';
-
-export default defineConfig({
-  plugins: [esToolkit({ subpathImports: !process.env.VITEST })],
-});
-```
-
-### More requests in the dev server of Vite
-
-With `subpathImports: true`, the dev server of Vite serves each entry point as its own file, so the browser sends more requests. In the apps above, the number of requests went from 5 to 15 with 10 functions, and from 205 to 247 with 40 functions.
