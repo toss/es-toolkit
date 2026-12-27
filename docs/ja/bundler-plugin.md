@@ -61,8 +61,6 @@ const isEqual = require('lodash/isEqual');
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-`_.chain`のように`es-toolkit/compat`がサポートしていないコードはLodashのまま残り、プラグインが警告で知らせます。詳しくは[バンドラープラグインでLodashを置き換える](/ja/compat/bundler-plugin)をご覧ください。
-
 ### 2. ライブラリでバレルファイルの参照をなくす {#subpath-imports}
 
 ライブラリを作るときにも、`es-toolkit`の小さく高速な関数を使えます。通常は、次のようにインポートを書きます。
@@ -78,8 +76,6 @@ import { sum } from 'es-toolkit';
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
 ```
-
-`es-toolkit`をバンドルに含めないライブラリでは、書き換え後のパスも対象になるように、Vite、Rollup、Rolldownの`external`を`/^es-toolkit/`に設定してください。アプリにも`es-toolkit` 1.54.0以降が必要です。
 
 具体的には、`es-toolkit`、`es-toolkit/array`などのカテゴリ、`es-toolkit/compat`からのインポートを書き換えます。対象は自分のコードだけで、`node_modules`は書き換えません。
 
@@ -286,3 +282,8 @@ esToolkit({
 `files`の文字列はグロブパターンです。相対パスは、バンドラーを実行したディレクトリが基準になります。
 
 `include`と`exclude`はLodashにだけ適用されます。どの`es-toolkit`のインポートを書き換えるかには影響しません。
+
+## 注意点
+
+- `_.chain`のように`es-toolkit/compat`がサポートしていないコードはLodashのまま残り、プラグインが警告で知らせます。詳しくは[バンドラープラグインでLodashを置き換える](/ja/compat/bundler-plugin)をご覧ください。
+- `es-toolkit`をバンドルに含めないライブラリで`subpathImports`をオンにする場合は、書き換え後のパスも対象になるように、Vite、Rollup、Rolldownの`external`を`/^es-toolkit/`に設定してください。ライブラリを使うアプリにも`es-toolkit` 1.54.0以降が必要です。

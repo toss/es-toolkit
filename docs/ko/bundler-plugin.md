@@ -61,8 +61,6 @@ const isEqual = require('lodash/isEqual');
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-`_.chain`처럼 `es-toolkit/compat`이 지원하지 않는 코드는 Lodash로 남고, 플러그인이 경고로 알려 줘요. 자세한 내용은 [번들러 플러그인으로 Lodash 대체하기](/ko/compat/bundler-plugin)를 참고하세요.
-
 ### 2. 라이브러리에서 Barrel File 참조 없애기 {#subpath-imports}
 
 라이브러리를 만들 때도 `es-toolkit`의 작고 빠른 함수를 사용할 수 있어요. 그런데 보통은 다음과 같이 import 문을 작성해요.
@@ -78,8 +76,6 @@ import { sum } from 'es-toolkit';
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
 ```
-
-`es-toolkit`을 번들에 넣지 않는 라이브러리라면, 바뀐 경로도 포함되도록 Vite, Rollup, Rolldown의 `external`을 `/^es-toolkit/`으로 설정하세요. 서비스에도 `es-toolkit` 1.54.0 이상이 필요해요.
 
 구체적으로는 `es-toolkit`, `es-toolkit/array` 같은 카테고리, `es-toolkit/compat`에서 가져오는 import를 바꿔요. 직접 쓴 코드에만 적용하고, `node_modules`는 바꾸지 않아요.
 
@@ -286,3 +282,8 @@ esToolkit({
 `files`에 넣은 문자열은 글롭 패턴이에요. 상대 경로는 번들러를 실행한 디렉터리를 기준으로 해요.
 
 `include`와 `exclude`는 Lodash에만 적용돼요. 어떤 `es-toolkit` import를 바꿀지에는 영향을 주지 않아요.
+
+## 주의할 점
+
+- `_.chain`처럼 `es-toolkit/compat`이 지원하지 않는 코드는 Lodash로 남고, 플러그인이 경고로 알려 줘요. 자세한 내용은 [번들러 플러그인으로 Lodash 대체하기](/ko/compat/bundler-plugin)를 참고하세요.
+- `es-toolkit`을 번들에 넣지 않는 라이브러리에서 `subpathImports`를 켠다면, 바뀐 경로도 포함되도록 Vite, Rollup, Rolldown의 `external`을 `/^es-toolkit/`으로 설정하세요. 라이브러리를 사용하는 서비스에도 `es-toolkit` 1.54.0 이상이 필요해요.

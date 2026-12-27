@@ -61,8 +61,6 @@ const isEqual = require('lodash/isEqual');
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-`_.chain` 等 `es-toolkit/compat` 不支持的代码会保留为 Lodash，插件会通过警告提示你。详情请参见[使用打包工具插件替换 Lodash](/zh_hans/compat/bundler-plugin)。
-
 ### 2. 在库中避免引用桶文件 {#subpath-imports}
 
 开发库时，你也可以使用 `es-toolkit` 提供的小巧、快速的函数。通常，导入语句会这样写。
@@ -78,8 +76,6 @@ import { sum } from 'es-toolkit';
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
 ```
-
-如果你的库不打包 `es-toolkit`，请将 Vite、Rollup 或 Rolldown 的 `external` 设置为 `/^es-toolkit/`，使其也能匹配改写后的路径。应用也需要 `es-toolkit` 1.54.0 或更高版本。
 
 具体来说，插件会改写从 `es-toolkit`、`es-toolkit/array` 等分类以及 `es-toolkit/compat` 的导入。它只处理你自己的代码，不处理 `node_modules`。
 
@@ -286,3 +282,8 @@ esToolkit({
 `files` 中的字符串是 glob 模式。相对路径以运行打包工具的目录为基准。
 
 `include` 和 `exclude` 只对 Lodash 生效，不影响改写哪些 `es-toolkit` 导入。
+
+## 注意事项
+
+- `_.chain` 等 `es-toolkit/compat` 不支持的代码会保留为 Lodash，插件会通过警告提示你。详情请参见[使用打包工具插件替换 Lodash](/zh_hans/compat/bundler-plugin)。
+- 如果在不打包 `es-toolkit` 的库中启用 `subpathImports`，请将 Vite、Rollup 或 Rolldown 的 `external` 设置为 `/^es-toolkit/`，使其也能匹配改写后的路径。使用该库的应用也需要 `es-toolkit` 1.54.0 或更高版本。

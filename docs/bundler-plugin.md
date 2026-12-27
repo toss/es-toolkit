@@ -61,8 +61,6 @@ With `@es-toolkit/unplugin`, you can also replace the Lodash that your dependenc
 + const isEqual = require('es-toolkit/compat/isEqual');
 ```
 
-Code that `es-toolkit/compat` does not support, such as `_.chain`, stays in Lodash, and the plugin warns you about it. See [Replacing Lodash with the Bundler Plugin](/compat/bundler-plugin) for details.
-
 ### 2. Avoiding the barrel file in libraries {#subpath-imports}
 
 You can also use the small and fast functions of `es-toolkit` when you build a library. You would usually write the import like this.
@@ -78,8 +76,6 @@ If you turn on the `subpathImports` option, the plugin rewrites the import like 
 ```typescript
 import { sum } from 'es-toolkit/math/sum';
 ```
-
-If your library does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps also need `es-toolkit` 1.54.0 or later.
 
 The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It only does so in your own code, not in `node_modules`.
 
@@ -286,3 +282,8 @@ esToolkit({
 A string in `files` is a glob. If it is relative, it starts from the directory where you run the bundler.
 
 `include` and `exclude` only affect Lodash. They do not change which `es-toolkit` imports are rewritten.
+
+## Caveats
+
+- Code that `es-toolkit/compat` does not support, such as `_.chain`, stays in Lodash, and the plugin warns you about it. See [Replacing Lodash with the Bundler Plugin](/compat/bundler-plugin) for details.
+- If you turn on `subpathImports` in a library that does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps that use your library also need `es-toolkit` 1.54.0 or later.
