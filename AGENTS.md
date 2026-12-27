@@ -39,7 +39,7 @@ yarn vitest run src/array/chunk   # Run tests for a specific function
 yarn tsc --noEmit                 # Typecheck
 
 # In the repository root
-yarn lint                         # oxlint on es-toolkit and docs (type-aware, see packages/es-toolkit/.oxlintrc.json)
+yarn lint                         # oxlint on every workspace (type-aware, see .oxlintrc.json in each one)
 yarn format                       # oxfmt on the whole repository
 yarn lint:docs                    # Compare reference doc translations with the English pages
 ```
@@ -56,6 +56,9 @@ packages/es-toolkit/            The `es-toolkit` package
     {category}/index.ts         Per-category barrel re-exports
   benchmarks/                   Vitest benchmark suite
   tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
+packages/unplugin/              The `@es-toolkit/unplugin` bundler plugin
+  src/                          Implementation and tests. Build es-toolkit first with `yarn workspace es-toolkit build`
+  fixtures/                     Apps for the bundler tests, which install the packed packages with npm (`yarn workspace @es-toolkit/unplugin test:integration`)
 docs/
   reference/{category}/{fn}.md          English reference docs
   ko/reference/{category}/{fn}.md       Korean reference docs
@@ -148,7 +151,7 @@ Do not edit `CHANGELOG.md` in a pull request. Maintainers update it at every rel
 
 ## Adding dependencies
 
-es-toolkit is a **zero-dependency** library. Do not add anything to `dependencies` or `peerDependencies`. Only `devDependencies` are acceptable, and even there, prefer to avoid new packages unless they are clearly necessary for tooling.
+es-toolkit is a **zero-dependency** library. Do not add anything to `dependencies` or `peerDependencies`. This does not apply to `packages/unplugin`, which runs at build time. Only `devDependencies` are acceptable, and even there, prefer to avoid new packages unless they are clearly necessary for tooling.
 
 ## Changelog
 

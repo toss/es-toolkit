@@ -16,11 +16,11 @@ chunk([1, 2, 3, 4], 0);
 // []을 반환해요. lodash와 동일해요.
 ```
 
-## 마이그레이션 흐름
+## 마이그레이션 흐름 {#migration-flow}
 
 기존 코드에서 Lodash를 걷어낼 때는 다음 순서를 추천해요.
 
-1. `lodash` / `lodash-es`의 import 경로를 `es-toolkit/compat`으로 바꿔주세요. 호출하는 코드는 그대로 두면 돼요.
+1. `lodash` / `lodash-es`의 import 경로를 `es-toolkit/compat`으로 바꿔주세요. 호출하는 코드는 그대로 두면 돼요. import를 바꾸기 어렵거나 의존성이 Lodash를 쓴다면, [번들러 플러그인](/ko/compat/bundler-plugin)으로 빌드할 때 바꿀 수 있어요.
 2. 시간을 두고 호출하는 부분을 정리해 가며 import를 [`es-toolkit`](/ko/intro)으로 바꿔주세요. 다 옮기고 나면 번들이 더 작고 더 빨라져요.
 
 ## 함수를 하나씩 불러오기
@@ -45,7 +45,7 @@ const merge = require('es-toolkit/compat/merge');
 
 함수별 자세한 문서는 [호환성 레퍼런스](/ko/compat/reference/array/castArray)에서 확인할 수 있어요.
 
-## 설계 원칙
+## 설계 원칙 {#design-principles}
 
 ::: info
 `es-toolkit/compat` 설계 원칙의 방향성은 변경될 수 있어요.
