@@ -3,7 +3,8 @@ import { esToolkit } from '../plugin/esToolkit.ts';
 export type { Options } from '../types/Options.ts';
 
 /**
- * Replaces Lodash with `es-toolkit/compat`, and rewrites es-toolkit imports to per-function subpaths, in webpack.
+ * Replaces Lodash with `es-toolkit/compat` in webpack. With `subpathImports: true`, it also rewrites es-toolkit imports to
+ * per-function subpaths.
  *
  * @example
  * import esToolkit from '@es-toolkit/unplugin/webpack';

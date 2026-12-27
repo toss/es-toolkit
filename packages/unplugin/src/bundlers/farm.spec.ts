@@ -4,11 +4,15 @@ import { traceText } from './utils/traceText.ts';
 import { createFixture } from '../utils/createFixture.ts';
 
 describe('farm', () => {
-  it('should replace Lodash without changing the result, and map the code to its source', async () => {
+  it('should replace Lodash and rewrite es-toolkit imports without changing the result, and map the code to its source', async () => {
     await using fixture = await createFixture('app');
 
     const original = await buildWithFarm({ root: fixture.root, entry: 'src/main.js', options: false });
-    const replaced = await buildWithFarm({ root: fixture.root, entry: 'src/main.js', options: {} });
+    const replaced = await buildWithFarm({
+      root: fixture.root,
+      entry: 'src/main.js',
+      options: { subpathImports: true },
+    });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveNoLodash();

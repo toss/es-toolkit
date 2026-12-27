@@ -8,7 +8,7 @@ export interface Options {
    * Whether to rewrite imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat` to
    * per-function subpaths. It only applies to your own code, not to `node_modules`.
    *
-   * @default true
+   * @default false
    */
   subpathImports?: boolean;
 

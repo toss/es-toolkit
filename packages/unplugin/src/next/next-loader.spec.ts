@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import esToolkitLoader from './next-loader.ts';
 import { buildNext } from './utils/buildNext.ts';
 import { serveNext } from './utils/serveNext.ts';
 import { LODASH_MARK } from '../constants/marks.ts';
@@ -8,11 +9,49 @@ import { createFixture } from '../utils/createFixture.ts';
 
 const DEFAULT_OPTIONS = { FIXTURE_OPTIONS: '{}' };
 
+describe('esToolkitLoader', () => {
+  it('should leave es-toolkit imports alone by default', () => {
+    const code = `import { chunk } from 'es-toolkit';`;
+    const context = {
+      resourcePath: '/app/main.js',
+      getOptions: () => ({}),
+      callback: vi.fn(),
+      emitWarning: vi.fn(),
+      emitError: vi.fn(),
+    };
+
+    esToolkitLoader.call(context, code);
+
+    expect(context.callback).toHaveBeenCalledWith(null, code, undefined);
+  });
+
+  it('should rewrite es-toolkit imports with `subpathImports: true`', () => {
+    const code = `import { chunk } from 'es-toolkit';`;
+    const context = {
+      resourcePath: '/app/main.js',
+      getOptions: () => ({ subpathImports: true }),
+      callback: vi.fn(),
+      emitWarning: vi.fn(),
+      emitError: vi.fn(),
+    };
+
+    esToolkitLoader.call(context, code);
+
+    expect(context.callback).toHaveBeenCalledWith(
+      null,
+      `import { chunk } from 'es-toolkit/array/chunk';`,
+      expect.anything()
+    );
+  });
+});
+
 describe('next build', () => {
   it('should replace Lodash with Turbopack', async () => {
     await using fixture = await createFixture('next');
     const original = await buildNext(fixture.root, '.next-original', []);
-    const replaced = await buildNext(fixture.root, '.next', [], { FIXTURE_OPTIONS: '{"onUnsupported":"error"}' });
+    const replaced = await buildNext(fixture.root, '.next', [], {
+      FIXTURE_OPTIONS: '{"subpathImports":true,"onUnsupported":"error"}',
+    });
 
     expect(original.exitCode, original.output).toBe(0);
     expect(original.code).toContain(LODASH_MARK);
@@ -26,7 +65,7 @@ describe('next build', () => {
     await using fixture = await createFixture('next');
     const original = await buildNext(fixture.root, '.next-original', ['--webpack']);
     const replaced = await buildNext(fixture.root, '.next', ['--webpack'], {
-      FIXTURE_OPTIONS: '{"onUnsupported":"error"}',
+      FIXTURE_OPTIONS: '{"subpathImports":true,"onUnsupported":"error"}',
     });
 
     expect(original.exitCode, original.output).toBe(0);

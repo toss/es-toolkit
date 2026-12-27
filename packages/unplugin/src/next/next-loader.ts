@@ -15,7 +15,7 @@ interface LoaderContext {
 }
 
 export default function esToolkitLoader(this: LoaderContext, code: string, map?: unknown) {
-  const { subpathImports = true, include, exclude, onUnsupported } = deserializeOptions(this.getOptions());
+  const { subpathImports = false, include, exclude, onUnsupported } = deserializeOptions(this.getOptions());
   const report = new LodashReport();
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
   const transformers = subpathImports ? [createSubpathTransformer(), lodashTransformer] : [lodashTransformer];

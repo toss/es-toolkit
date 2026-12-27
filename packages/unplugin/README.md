@@ -1,9 +1,8 @@
 # @es-toolkit/unplugin
 
-A bundler plugin for [es-toolkit](https://es-toolkit.dev). It does two things at build time:
+A bundler plugin for [es-toolkit](https://es-toolkit.dev). It replaces Lodash at build time. Imports and `require` calls of `lodash`, `lodash-es`, and `lodash.*` become `es-toolkit/compat/{function}`, in your code and in `node_modules`.
 
-- **Replaces Lodash.** Imports and `require` calls of `lodash`, `lodash-es`, and `lodash.*` become `es-toolkit/compat/{function}`, in your code and in `node_modules`.
-- **Rewrites es-toolkit imports to subpaths.** `import { chunk } from 'es-toolkit'` becomes `import { chunk } from 'es-toolkit/array/chunk'`, in your code only.
+It can also rewrite es-toolkit imports to subpaths. This is off by default. See [`subpathImports`](#subpathimports).
 
 ## Installation
 
@@ -119,9 +118,6 @@ Import the plugin from `@es-toolkit/unplugin/bun` or `@es-toolkit/unplugin/farm`
 | `export { isEqual } from 'lodash'`              | `export { default as isEqual } from 'es-toolkit/compat/isEqual'` |
 | `_.partial(fn, _, 2)`                           | `partial(fn, partial.placeholder, 2)`                            |
 | `fn(_)`, `_[name]`, or `{ ..._ }`               | `_` from `es-toolkit/compat`                                     |
-| `import { chunk } from 'es-toolkit'`            | `import { chunk } from 'es-toolkit/array/chunk'`                 |
-| `import { sum } from 'es-toolkit/math'`         | `import { sum } from 'es-toolkit/math/sum'`                      |
-| `import { isEqual } from 'es-toolkit/compat'`   | `import isEqual from 'es-toolkit/compat/isEqual'`                |
 
 When a file uses `_` as a value, as in `fn(_)`, all of `es-toolkit/compat` is bundled for it. The plugin lists these files at the end of the build.
 
@@ -129,20 +125,32 @@ When a file uses `_` as a value, as in `fn(_)`, all of `es-toolkit/compat` is bu
 
 ```js
 esToolkit({
-  subpathImports: true,
+  subpathImports: false,
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: { files: [/node_modules\/some-package/], functionNames: ['cloneDeep'] },
   onUnsupported: 'warn',
 });
 ```
 
-- `subpathImports` (`boolean`, defaults to `true`): Whether to rewrite es-toolkit imports to subpaths.
+- `subpathImports` (`boolean`, defaults to `false`): Whether to rewrite es-toolkit imports to subpaths. See [below](#subpathimports).
 - `include.files` (an array of globs and RegExps): Files where Lodash is replaced. All files are included by default.
 - `exclude.files` (an array of globs and RegExps): Files where Lodash is not replaced. It takes precedence over `include.files`.
 - `exclude.functionNames` (`string[]`, defaults to `[]`): Lodash functions that should stay in Lodash.
 - `onUnsupported` (`'warn'`, `'error'`, or `'ignore'`, defaults to `'warn'`): What to do when some code still needs Lodash. Use `'error'` to make sure that Lodash is gone from the bundle.
 
 `include` and `exclude` only affect Lodash. They do not affect `subpathImports`.
+
+### `subpathImports`
+
+With `subpathImports: true`, the plugin also rewrites es-toolkit imports in your code. It does not change `node_modules`.
+
+| Before                                        | After                                             |
+| --------------------------------------------- | ------------------------------------------------- |
+| `import { chunk } from 'es-toolkit'`          | `import { chunk } from 'es-toolkit/array/chunk'`  |
+| `import { sum } from 'es-toolkit/math'`       | `import { sum } from 'es-toolkit/math/sum'`       |
+| `import { isEqual } from 'es-toolkit/compat'` | `import isEqual from 'es-toolkit/compat/isEqual'` |
+
+It is off by default, because bundlers already remove the functions that you do not import, and rewriting the imports takes time in each build. Turn it on if you load es-toolkit with `require`, which bundlers often cannot tree-shake.
 
 ## Limitations
 
@@ -156,6 +164,6 @@ This code stays in Lodash, and the plugin reports it:
 Keep these in mind, too:
 
 - **The dev server of Vite runs Lodash as it is.** Lodash is only replaced in `vite build`, so check the result of a build before you deploy.
-- **Do not mock `es-toolkit` by its root path in Vitest.** With this plugin, your code imports `es-toolkit/array/chunk`, so `vi.mock('es-toolkit')` has no effect. Set `subpathImports: !process.env.VITEST` to keep the original imports in tests.
+- **Do not mock `es-toolkit` by its root path in Vitest** if you turn on `subpathImports`. Your code imports `es-toolkit/array/chunk`, so `vi.mock('es-toolkit')` has no effect. Set `subpathImports: !process.env.VITEST` to keep the original imports in tests.
 - **A function may be bundled twice** if it is imported with `import` in one place and with `require` in another. Lodash and `lodash-es` have the same problem.
 - **es-toolkit has to be found from the packages that use Lodash.** Yarn Plug'n'Play and other strict installations may refuse to load `es-toolkit` from a package that does not depend on it.

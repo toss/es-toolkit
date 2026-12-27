@@ -3,11 +3,15 @@ import { buildWithBun } from './builders/buildWithBun.ts';
 import { createFixture } from '../utils/createFixture.ts';
 
 describe('bun', () => {
-  it('should replace Lodash without changing the result, and map the code to its source', async () => {
+  it('should replace Lodash and rewrite es-toolkit imports without changing the result, and map the code to its source', async () => {
     await using fixture = await createFixture('app');
 
     const original = await buildWithBun({ root: fixture.root, entry: 'src/main.js', options: false });
-    const replaced = await buildWithBun({ root: fixture.root, entry: 'src/main.js', options: {} });
+    const replaced = await buildWithBun({
+      root: fixture.root,
+      entry: 'src/main.js',
+      options: { subpathImports: true },
+    });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveNoLodash();

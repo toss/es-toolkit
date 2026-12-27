@@ -22,11 +22,15 @@ const SUBPATHS = [
 const CONFIG = { logLevel: 'silent', configFile: false, build: { minify: false, outDir: 'out' } } as const;
 
 describe('vite', () => {
-  it('should replace Lodash without changing the result, and map the code to its source', async () => {
+  it('should replace Lodash and rewrite es-toolkit imports without changing the result, and map the code to its source', async () => {
     await using fixture = await createFixture('app');
 
     const original = await buildWithVite({ root: fixture.root, entry: 'src/main.js', options: false });
-    const replaced = await buildWithVite({ root: fixture.root, entry: 'src/main.js', options: {} });
+    const replaced = await buildWithVite({
+      root: fixture.root,
+      entry: 'src/main.js',
+      options: { subpathImports: true },
+    });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveNoLodash();
@@ -75,7 +79,9 @@ describe('the dev server of Vite 8', () => {
     await using fixture = await createFixture('dev');
     const esToolkit = await loadPlugin('vite');
 
-    const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', { plugins: [esToolkit()] });
+    const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
+      plugins: [esToolkit({ subpathImports: true })],
+    });
 
     expect(result).toHaveNoReload();
     expect(result.modules).toHaveOriginalLodash();
@@ -85,7 +91,7 @@ describe('the dev server of Vite 8', () => {
   it('should reload the page without the optimizer settings', async () => {
     await using fixture = await createFixture('dev');
     const esToolkit = await loadPlugin('vite');
-    const plugins = esToolkit().map(plugin => ({ ...plugin, config: undefined }));
+    const plugins = esToolkit({ subpathImports: true }).map(plugin => ({ ...plugin, config: undefined }));
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', { plugins });
 
@@ -99,7 +105,7 @@ describe('the dev server of Vite 8', () => {
     const seen: string[] = [];
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
-      plugins: [esToolkit()],
+      plugins: [esToolkit({ subpathImports: true })],
       optimizeDeps: {
         include: ['lodash/set'],
         rolldownOptions: { plugins: [{ name: 'user', transform: (_, id) => void seen.push(id) }] },
@@ -111,12 +117,12 @@ describe('the dev server of Vite 8', () => {
     expect(seen.some(id => id.endsWith('/src/main.js'))).toBe(true);
   });
 
-  it('should do nothing when `subpathImports` is off', async () => {
+  it('should do nothing by default', async () => {
     await using fixture = await createFixture('dev');
     const esToolkit = await loadPlugin('vite');
 
     const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
-      plugins: [esToolkit({ subpathImports: false })],
+      plugins: [esToolkit()],
     });
 
     expect(result).toHaveNoReload();
@@ -135,7 +141,9 @@ describe('the dev server of Vite 8', () => {
     await using fixture = await createFixture('dev-vue');
     const esToolkit = await loadPlugin('vite');
 
-    const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', { plugins: [vue(), esToolkit()] });
+    const result = await loadWithDevServer(vite, fixture.root, '/src/main.js', {
+      plugins: [vue(), esToolkit({ subpathImports: true })],
+    });
 
     expect(result).toHaveNoReload();
     // Vite adds `import 'es-toolkit'` to the script of a component when it scans, so it also finds the root.
@@ -149,7 +157,9 @@ describe('the dev server of Vite 7', () => {
     await using fixture = await createFixture('dev');
     const esToolkit = await loadPlugin('vite');
 
-    const result = await loadWithDevServer(vite7 as any, fixture.root, '/src/main.js', { plugins: [esToolkit()] });
+    const result = await loadWithDevServer(vite7 as any, fixture.root, '/src/main.js', {
+      plugins: [esToolkit({ subpathImports: true })],
+    });
 
     expect(result).toHaveNoReload();
     expect(result.modules).toHaveOriginalLodash();
@@ -161,7 +171,7 @@ describe('the dev server of Vite 7', () => {
     const esToolkit = await loadPlugin('vite');
 
     const result = await loadWithDevServer(vite7 as any, fixture.root, '/src/main.js', {
-      plugins: [vue(), esToolkit()],
+      plugins: [vue(), esToolkit({ subpathImports: true })],
     });
 
     expect(result).toHaveNoReload();

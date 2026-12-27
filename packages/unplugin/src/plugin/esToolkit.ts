@@ -15,10 +15,8 @@ import type { Options } from '../types/Options.ts';
  * Creates the plugin for every bundler. Each bundler also has its own entry point, such as
  * `@es-toolkit/unplugin/vite`.
  *
- * The plugin does two things:
- *
- * - It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`, in your code and in `node_modules`.
- * - It rewrites imports from `es-toolkit` to per-function subpaths, in your code.
+ * It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`, in your code and in `node_modules`. With
+ * `subpathImports: true`, it also rewrites imports from `es-toolkit` to per-function subpaths, in your code.
  *
  * @example
  * import { esToolkit } from '@es-toolkit/unplugin';
@@ -26,7 +24,7 @@ import type { Options } from '../types/Options.ts';
  * esToolkit.vite({ exclude: { functionNames: ['cloneDeep'] } });
  */
 export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnplugin((options = {}, { framework }) => {
-  const { subpathImports = true, include, exclude, onUnsupported } = options;
+  const { subpathImports = false, include, exclude, onUnsupported } = options;
   const report = new LodashReport();
   const subpathTransformers = subpathImports ? [createSubpathTransformer()] : [];
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
