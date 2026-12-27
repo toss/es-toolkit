@@ -36,11 +36,22 @@ describe('esbuild', () => {
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
+  });
 
-    await expect(
-      buildWithEsbuild({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })
-    ).rejects.toThrow();
-    await buildWithEsbuild({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+    const root = createFixture('app', 'esbuild-error');
+
+    const build = buildWithEsbuild({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).rejects.toThrow();
+  });
+
+  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+    const root = createFixture('app', 'esbuild-no-error');
+
+    const build = buildWithEsbuild({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).resolves.toBeDefined();
   });
 
   it('should not report anything with `ignore`', async () => {

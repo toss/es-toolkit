@@ -34,11 +34,22 @@ describe('rolldown', () => {
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
+  });
 
-    await expect(
-      buildWithRolldown({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })
-    ).rejects.toThrow();
-    await buildWithRolldown({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+    const root = createFixture('app', 'rolldown-error');
+
+    const build = buildWithRolldown({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).rejects.toThrow();
+  });
+
+  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+    const root = createFixture('app', 'rolldown-no-error');
+
+    const build = buildWithRolldown({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).resolves.toBeDefined();
   });
 
   it('should leave Lodash in excluded files', async () => {

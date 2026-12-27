@@ -36,11 +36,22 @@ describe('rspack', () => {
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
+  });
 
-    await expect(
-      buildWithRspack({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })
-    ).rejects.toThrow();
-    await buildWithRspack({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+    const root = createFixture('app', 'rspack-error');
+
+    const build = buildWithRspack({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).rejects.toThrow();
+  });
+
+  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+    const root = createFixture('app', 'rspack-no-error');
+
+    const build = buildWithRspack({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).resolves.toBeDefined();
   });
 
   it('should not hide Lodash from the report when it uses a persistent cache', async () => {

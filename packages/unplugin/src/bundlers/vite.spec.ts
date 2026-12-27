@@ -51,9 +51,22 @@ describe('vite', () => {
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
+  });
 
-    await expect(buildWithVite({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })).rejects.toThrow();
-    await buildWithVite({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+    const root = createFixture('app', 'vite-error');
+
+    const build = buildWithVite({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).rejects.toThrow();
+  });
+
+  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+    const root = createFixture('app', 'vite-no-error');
+
+    const build = buildWithVite({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).resolves.toBeDefined();
   });
 });
 
@@ -180,8 +193,8 @@ describe('vite build with Vue components', () => {
     const root = createFixture('dev-vue', 'vue-order');
     const esToolkit = await loadPlugin('vite');
 
-    await expect(
-      vite.build({ ...CONFIG, root, plugins: [esToolkit({ onUnsupported: 'error' }), vue()] })
-    ).rejects.toThrow('put this plugin after the one that compiles it');
+    const build = vite.build({ ...CONFIG, root, plugins: [esToolkit({ onUnsupported: 'error' }), vue()] });
+
+    await expect(build).rejects.toThrow('put this plugin after the one that compiles it');
   });
 });

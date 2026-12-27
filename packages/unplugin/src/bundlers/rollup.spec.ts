@@ -32,10 +32,21 @@ describe('rollup', () => {
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
+  });
 
-    await expect(
-      buildWithRollup({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } })
-    ).rejects.toThrow();
-    await buildWithRollup({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+  it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
+    const root = createFixture('app', 'rollup-error');
+
+    const build = buildWithRollup({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).rejects.toThrow();
+  });
+
+  it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
+    const root = createFixture('app', 'rollup-no-error');
+
+    const build = buildWithRollup({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+
+    await expect(build).resolves.toBeDefined();
   });
 });

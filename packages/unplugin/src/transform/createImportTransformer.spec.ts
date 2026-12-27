@@ -19,21 +19,29 @@ const OPTIONS: ReplaceImportsOptions = {
 describe('createImportTransformer', () => {
   it('should import each name from its replacement', () => {
     const transform = createImportTransformer(OPTIONS);
+    const code = `import { a, b as c } from 'library';`;
 
-    expect(transform({ id: '/app/main.js', code: `import { a, b as c } from 'library';` })?.code).toBe(
-      `import a from 'library/a'; import c from 'library/b';`
-    );
-    expect(transform({ id: '/app/main.js', code: `import * as library from 'library';\nlibrary.a();` })?.code).toBe(
-      `import __esToolkit_a from 'library/a';\n__esToolkit_a();`
-    );
+    const output = transform({ id: '/app/main.js', code });
+
+    expect(output?.code).toBe(`import a from 'library/a'; import c from 'library/b';`);
+  });
+
+  it('should import each member of a namespace from its replacement', () => {
+    const transform = createImportTransformer(OPTIONS);
+    const code = `import * as library from 'library';\nlibrary.a();`;
+
+    const output = transform({ id: '/app/main.js', code });
+
+    expect(output?.code).toBe(`import __esToolkit_a from 'library/a';\n__esToolkit_a();`);
   });
 
   it('should replace the path of a whole module', () => {
     const transform = createImportTransformer(OPTIONS);
+    const code = `import a from 'library/old';`;
 
-    expect(transform({ id: '/app/main.js', code: `import a from 'library/old';` })?.code).toBe(
-      `import a from 'library/new';`
-    );
+    const output = transform({ id: '/app/main.js', code });
+
+    expect(output?.code).toBe(`import a from 'library/new';`);
   });
 
   it('should pass the imports that stay to `onResult`', () => {
@@ -44,17 +52,21 @@ describe('createImportTransformer', () => {
         kept.push(...keptImports);
       },
     });
+    const code = `import { missing } from 'library';\nimport 'other';`;
 
-    expect(transform({ id: '/app/main.js', code: `import { missing } from 'library';\nimport 'other';` })).toBeNull();
+    const output = transform({ id: '/app/main.js', code });
+
+    expect(output).toBeNull();
     expect(kept).toEqual([{ source: 'library', name: 'missing', text: 'missing' }]);
   });
 
   it('should ignore the query of a module id', () => {
     const transform = createImportTransformer({ ...OPTIONS, include: { files: [/\.ts$/] } });
+    const code = `import { a } from 'library';`;
 
-    expect(transform({ id: '/app/main.ts?v=123', code: `import { a } from 'library';` })?.code).toBe(
-      `import a from 'library/a';`
-    );
+    const output = transform({ id: '/app/main.ts?v=123', code });
+
+    expect(output?.code).toBe(`import a from 'library/a';`);
   });
 
   it('should prefer `exclude.files` over `include.files`', () => {
@@ -63,7 +75,10 @@ describe('createImportTransformer', () => {
       include: { files: [/main/] },
       exclude: { files: [/main/] },
     });
+    const code = `import { a } from 'library';`;
 
-    expect(transform({ id: '/app/main.js', code: `import { a } from 'library';` })).toBeNull();
+    const output = transform({ id: '/app/main.js', code });
+
+    expect(output).toBeNull();
   });
 });

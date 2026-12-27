@@ -54,27 +54,35 @@ describe('next build', () => {
     expect(code).not.toContain(LODASH_MARK);
   });
 
-  it('should report code that needs Lodash', async () => {
-    const root = createFixture('next', 'next-report');
+  it('should report code that needs Lodash with Turbopack', async () => {
+    const root = createFixture('next', 'next-report-turbopack');
     const file = path.join(root, 'app/page.js');
 
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('_.isEqual([1], [1])', '_.chain([1]).value()'));
 
-    const error = { FIXTURE_OPTIONS: '{"onUnsupported":"error"}' };
-    const turbopack = await buildNext(root, '.next', [], DEFAULT_OPTIONS);
-    const turbopackError = await buildNext(root, '.next', [], error);
-    const webpack = await buildNext(root, '.next', ['--webpack'], DEFAULT_OPTIONS);
-    // This build reads the modules from the persistent cache of the previous one.
-    const webpackError = await buildNext(root, '.next', ['--webpack'], error);
+    const warned = await buildNext(root, '.next', [], DEFAULT_OPTIONS);
+    const failed = await buildNext(root, '.next', [], { FIXTURE_OPTIONS: '{"onUnsupported":"error"}' });
 
-    expect(turbopack.exitCode).toBe(0);
-    expect(turbopack.output).toContain('app/page.js: _.chain');
-    expect(turbopackError.exitCode).not.toBe(0);
-    expect(turbopackError.output).toContain('app/page.js: _.chain');
-    expect(webpack.exitCode).toBe(0);
-    expect(webpack.output).toContain('app/page.js: _.chain');
-    expect(webpackError.exitCode).not.toBe(0);
-    expect(webpackError.output).toContain('app/page.js: _.chain');
+    expect(warned.exitCode).toBe(0);
+    expect(warned.output).toContain('app/page.js: _.chain');
+    expect(failed.exitCode).not.toBe(0);
+    expect(failed.output).toContain('app/page.js: _.chain');
+  });
+
+  it('should report code that needs Lodash with webpack', async () => {
+    const root = createFixture('next', 'next-report-webpack');
+    const file = path.join(root, 'app/page.js');
+
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('_.isEqual([1], [1])', '_.chain([1]).value()'));
+
+    const warned = await buildNext(root, '.next', ['--webpack'], DEFAULT_OPTIONS);
+    // This build reads the modules from the persistent cache of the previous one.
+    const failed = await buildNext(root, '.next', ['--webpack'], { FIXTURE_OPTIONS: '{"onUnsupported":"error"}' });
+
+    expect(warned.exitCode).toBe(0);
+    expect(warned.output).toContain('app/page.js: _.chain');
+    expect(failed.exitCode).not.toBe(0);
+    expect(failed.output).toContain('app/page.js: _.chain');
   });
 });
 

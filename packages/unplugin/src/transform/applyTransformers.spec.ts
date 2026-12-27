@@ -5,36 +5,39 @@ import { createSubpathTransformer } from '../subpath/createSubpathTransformer.ts
 
 describe('applyTransformers', () => {
   it('should apply every transformer', () => {
+    const transformers = [createSubpathTransformer(), createLodashTransformer()];
     const code = `import { chunk } from 'es-toolkit';\nimport { map } from 'lodash';`;
 
-    const output = applyTransformers([createSubpathTransformer(), createLodashTransformer()], {
-      id: '/app/main.js',
-      code,
-    });
+    const output = applyTransformers(transformers, { id: '/app/main.js', code });
 
     expect(output?.code).toBe(
       `import { chunk } from 'es-toolkit/array/chunk';\nimport map from 'es-toolkit/compat/map';`
     );
   });
 
-  it('should only apply the transformers that it takes', () => {
+  it('should leave es-toolkit alone without the subpath transformer', () => {
+    const transformers = [createLodashTransformer()];
     const code = `import { chunk } from 'es-toolkit';\nimport { map } from 'lodash';`;
 
-    expect(applyTransformers([createLodashTransformer()], { id: '/app/main.js', code })?.code).toBe(
-      `import { chunk } from 'es-toolkit';\nimport map from 'es-toolkit/compat/map';`
-    );
-    expect(applyTransformers([createSubpathTransformer()], { id: '/app/main.js', code })?.code).toBe(
-      `import { chunk } from 'es-toolkit/array/chunk';\nimport { map } from 'lodash';`
-    );
+    const output = applyTransformers(transformers, { id: '/app/main.js', code });
+
+    expect(output?.code).toBe(`import { chunk } from 'es-toolkit';\nimport map from 'es-toolkit/compat/map';`);
+  });
+
+  it('should leave Lodash alone without the Lodash transformer', () => {
+    const transformers = [createSubpathTransformer()];
+    const code = `import { chunk } from 'es-toolkit';\nimport { map } from 'lodash';`;
+
+    const output = applyTransformers(transformers, { id: '/app/main.js', code });
+
+    expect(output?.code).toBe(`import { chunk } from 'es-toolkit/array/chunk';\nimport { map } from 'lodash';`);
   });
 
   it('should return a source map to the original code', () => {
+    const transformers = [createSubpathTransformer(), createLodashTransformer()];
     const code = `import { chunk } from 'es-toolkit';\nimport { map } from 'lodash';`;
 
-    const output = applyTransformers([createSubpathTransformer(), createLodashTransformer()], {
-      id: '/app/main.js',
-      code,
-    });
+    const output = applyTransformers(transformers, { id: '/app/main.js', code });
 
     expect(output?.map.sources).toEqual(['/app/main.js']);
     expect(output?.map.sourcesContent).toEqual([code]);
@@ -42,6 +45,10 @@ describe('applyTransformers', () => {
   });
 
   it('should return `null` when nothing changed', () => {
-    expect(applyTransformers([createSubpathTransformer()], { id: '/app/main.js', code: `foo();` })).toBeNull();
+    const transformers = [createSubpathTransformer()];
+
+    const output = applyTransformers(transformers, { id: '/app/main.js', code: `foo();` });
+
+    expect(output).toBeNull();
   });
 });

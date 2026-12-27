@@ -16,25 +16,37 @@ describe('withEsToolkit', () => {
     expect(config.turbopack).toEqual({ root: '/app', rules: { '*.svg': ['svg'], [SCRIPTS]: rule } });
   });
 
-  it('should add the rule after the rules of the user for the same files', () => {
+  it('should add the rule after the rule of the user for the same files', () => {
     const existing = { loaders: ['a'] };
 
-    expect(withEsToolkit({ turbopack: { rules: { [SCRIPTS]: existing } } }).turbopack?.rules?.[SCRIPTS]).toEqual([
-      existing,
-      rule,
-    ]);
-    expect(withEsToolkit({ turbopack: { rules: { [SCRIPTS]: ['a', existing] } } }).turbopack?.rules?.[SCRIPTS]).toEqual(
-      ['a', existing, rule]
-    );
+    const config = withEsToolkit({ turbopack: { rules: { [SCRIPTS]: existing } } });
+
+    expect(config.turbopack?.rules?.[SCRIPTS]).toEqual([existing, rule]);
+  });
+
+  it('should add the rule after the list of rules of the user for the same files', () => {
+    const existing = { loaders: ['a'] };
+
+    const config = withEsToolkit({ turbopack: { rules: { [SCRIPTS]: ['a', existing] } } });
+
+    expect(config.turbopack?.rules?.[SCRIPTS]).toEqual(['a', existing, rule]);
   });
 
   it('should add the webpack plugin to the result of the `webpack` function', () => {
     const { webpack } = withEsToolkit({ webpack: config => ({ ...config, name: 'user' }) });
+
     const result = webpack!({ plugins: ['a'] }, {} as never);
 
     expect(result.name).toBe('user');
     expect(result.plugins).toEqual(['a', { apply: expect.any(Function) }]);
-    expect(withEsToolkit().webpack!({ plugins: [] }, {} as never).plugins).toHaveLength(1);
+  });
+
+  it('should add the webpack plugin without a `webpack` function', () => {
+    const { webpack } = withEsToolkit();
+
+    const result = webpack!({ plugins: [] }, {} as never);
+
+    expect(result.plugins).toHaveLength(1);
   });
 
   it('should wrap a function', async () => {
