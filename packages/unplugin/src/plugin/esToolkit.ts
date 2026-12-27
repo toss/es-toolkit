@@ -18,20 +18,22 @@ import type { Options } from '../types/Options.ts';
  * Creates the plugin for every bundler. Each bundler also has its own entry point, such as
  * `@es-toolkit/unplugin/vite`.
  *
- * It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`. With `transform.modularizeImports: true`,
- * it also rewrites imports from `es-toolkit` to per-function subpaths. Both apply to your code and to `node_modules`.
+ * It replaces `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`, in your code and in `node_modules`. With
+ * `transform.modularizeImports: true`, it also rewrites imports from `es-toolkit` to per-function subpaths in your code.
  *
  * @example
  * import { esToolkit } from '@es-toolkit/unplugin';
  *
- * esToolkit.vite({ exclude: { functionNames: ['cloneDeep'] } });
+ * esToolkit.vite({ transform: { replaceLodash: { exclude: { functionNames: ['cloneDeep'] } } } });
  */
 export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnplugin((options = {}, { framework }) => {
-  const { transform: { replaceLodash = true, modularizeImports = false } = {}, include, exclude, checks } = options;
+  const { transform: { replaceLodash = true, modularizeImports = false } = {}, checks } = options;
+  const lodashOptions = replaceLodash === true ? {} : replaceLodash;
+  const subpathOptions = modularizeImports === true ? {} : modularizeImports;
   const report = new LodashReport();
   const cachedUsageById = new Map<string, LodashUsage>();
-  const subpathTransformers = modularizeImports ? [createSubpathTransformer({ include, exclude })] : [];
-  const lodashTransformers = replaceLodash ? [createLodashTransformer({ include, exclude, report })] : [];
+  const subpathTransformers = subpathOptions === false ? [] : [createSubpathTransformer(subpathOptions)];
+  const lodashTransformers = lodashOptions === false ? [] : [createLodashTransformer({ ...lodashOptions, report })];
 
   let scriptTransformers = [...subpathTransformers, ...lodashTransformers];
   let componentTransformers = scriptTransformers;
@@ -84,11 +86,11 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
     vite: {
       // Without this, Vite finds the subpaths only after the browser requests them, and reloads the page.
       config(_, { command }) {
-        if (command !== 'serve' || !modularizeImports) {
+        if (command !== 'serve' || subpathTransformers.length === 0) {
           return;
         }
 
-        const optimizerPlugin = createOptimizerPlugin({ include, exclude });
+        const optimizerPlugin = createOptimizerPlugin(subpathTransformers);
 
         if ((this as any)?.meta?.rolldownVersion != null) {
           return { optimizeDeps: { rolldownOptions: { plugins: [optimizerPlugin.rolldown()] } } };

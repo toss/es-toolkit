@@ -33,13 +33,17 @@ export default defineConfig({
 });
 ```
 
-일부 파일이나 함수를 Lodash에 그대로 두려면 `exclude`를 쓰세요. 모든 옵션은 [옵션](/ko/bundler-plugin#options)에서 볼 수 있어요.
+일부 파일이나 함수를 Lodash에 그대로 두려면 `transform.replaceLodash`의 `exclude`를 쓰세요. 모든 옵션은 [옵션](/ko/bundler-plugin#options)에서 볼 수 있어요.
 
 ```js
 esToolkit({
-  exclude: {
-    files: [/node_modules\/some-package/],
-    functionNames: ['cloneDeep'],
+  transform: {
+    replaceLodash: {
+      exclude: {
+        files: [/node_modules\/some-package/],
+        functionNames: ['cloneDeep'],
+      },
+    },
   },
 });
 ```
@@ -126,7 +130,7 @@ Lodash가 필요한 코드가 하나라도 남아 있으면 두 라이브러리�
 
 ### Lodash와 `es-toolkit/compat`의 차이
 
-Lodash의 일부 동작은 [`es-toolkit/compat`이 지원하지 않아요](/ko/compat/intro#design-principles). 의존성이 이런 동작에 기대고 있다면 `exclude.files`로 Lodash를 그대로 쓰게 하세요.
+Lodash의 일부 동작은 [`es-toolkit/compat`이 지원하지 않아요](/ko/compat/intro#design-principles). 의존성이 이런 동작에 기대고 있다면 `transform.replaceLodash`의 `exclude.files`로 Lodash를 그대로 쓰게 하세요.
 
 ### Vite 개발 서버와 Vitest
 

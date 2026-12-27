@@ -1,13 +1,7 @@
 import type { Options } from '../../types/Options.ts';
-import type { SerializedOptions } from '../types/SerializedOptions.ts';
 
-export function deserializeOptions({ include, exclude, ...options }: SerializedOptions): Options {
-  return {
-    ...options,
-    include: { files: include?.files?.map(x => (typeof x === 'string' ? x : new RegExp(x.source, x.flags))) },
-    exclude: {
-      files: exclude?.files?.map(x => (typeof x === 'string' ? x : new RegExp(x.source, x.flags))),
-      functionNames: exclude?.functionNames,
-    },
-  };
+export function deserializeOptions(options: unknown): Options {
+  return JSON.parse(JSON.stringify(options), (_, value) =>
+    typeof value?.source === 'string' && typeof value.flags === 'string' ? new RegExp(value.source, value.flags) : value
+  );
 }

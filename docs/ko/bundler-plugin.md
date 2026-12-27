@@ -77,7 +77,7 @@ import { sum } from 'es-toolkit';
 import { sum } from 'es-toolkit/math/sum';
 ```
 
-구체적으로는 `es-toolkit`, `es-toolkit/array` 같은 카테고리, `es-toolkit/compat`에서 가져오는 import를 바꿔요. 직접 쓴 코드와 `node_modules`에 모두 적용돼요.
+구체적으로는 `es-toolkit`, `es-toolkit/array` 같은 카테고리, `es-toolkit/compat`에서 가져오는 import를 바꿔요. 직접 쓴 코드에만 적용되고, `node_modules`는 바꾸지 않아요.
 
 | 바꾸기 전                                     | 바꾼 후                                                |
 | --------------------------------------------- | ------------------------------------------------------ |
@@ -264,21 +264,35 @@ export default withEsToolkit(
 ```js
 esToolkit({
   transform: { replaceLodash: true, modularizeImports: false },
-  include: { files: ['src/**', '**/node_modules/**'] },
-  exclude: {
-    files: ['src/legacy/**', /node_modules\/some-package/],
-    functionNames: ['cloneDeep'],
-  },
   checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `transform.replaceLodash` (`boolean`): Lodash를 `es-toolkit/compat`으로 대체할지 정해요. 기본값은 `true`예요.
-- `transform.modularizeImports` (`boolean`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `false`예요.
-- `include.files` (`Array<string | RegExp>`): 플러그인을 적용할 파일이에요. 기본으로 `node_modules`를 포함한 모든 파일이 대상이에요.
-- `exclude.files` (`Array<string | RegExp>`): 플러그인을 적용하지 않을 파일이에요. `include.files`보다 우선해요.
-- `exclude.functionNames` (`string[]`): import를 바꾸지 않고 그대로 둘 함수예요. 기본값은 `[]`예요.
+- `transform.replaceLodash` (`boolean | object`): Lodash를 `es-toolkit/compat`으로 대체할지 정해요. 기본값은 `true`이고, `node_modules`를 포함한 모든 파일에 적용돼요.
+- `transform.modularizeImports` (`boolean | object`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `false`예요. 켜면 직접 쓴 코드에만 적용되고, `node_modules`는 바꾸지 않아요.
 - `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): Lodash가 계속 필요한 코드가 있을 때 할 일이에요. `'warn'`은 그 코드를 목록으로 보여 주고, `'error'`는 빌드를 실패시키고, `'ignore'`는 아무것도 하지 않아요. 기본값은 `'warn'`이에요.
+
+`transform`의 각 옵션에 `true` 대신 객체를 넘기면, 적용할 범위를 정할 수 있어요.
+
+```js
+esToolkit({
+  transform: {
+    replaceLodash: {
+      exclude: {
+        files: ['src/legacy/**', /node_modules\/some-package/],
+        functionNames: ['cloneDeep'],
+      },
+    },
+    modularizeImports: {
+      include: { files: ['src/**'] },
+    },
+  },
+});
+```
+
+- `include.files` (`Array<string | RegExp>`): 적용할 파일이에요. 기본으로 모든 파일이 대상이에요.
+- `exclude.files` (`Array<string | RegExp>`): 적용하지 않을 파일이에요. `include.files`보다 우선해요. `modularizeImports`에서는 기본값이 `[/\/node_modules\//]`예요.
+- `exclude.functionNames` (`string[]`): import를 바꾸지 않고 그대로 둘 함수예요. 기본값은 `[]`예요.
 
 `files`에 넣은 문자열은 글롭 패턴이에요. 상대 경로는 번들러를 실행한 디렉터리를 기준으로 해요.
 
@@ -286,4 +300,4 @@ esToolkit({
 
 - `_.chain`처럼 `es-toolkit/compat`이 지원하지 않는 코드는 Lodash로 남고, 플러그인이 경고로 알려 줘요. 자세한 내용은 [번들러 플러그인으로 Lodash 대체하기](/ko/compat/bundler-plugin)를 참고하세요.
 - `es-toolkit`을 번들에 넣지 않는 라이브러리에서 `transform.modularizeImports`를 켠다면, 바뀐 경로도 포함되도록 Vite, Rollup, Rolldown의 `external`을 `/^es-toolkit/`으로 설정하세요. 라이브러리를 사용하는 서비스에도 `es-toolkit` 1.54.0 이상이 필요해요.
-- 의존성이 프로젝트와 다른 `es-toolkit`을 따로 설치해서 쓰면, 그 의존성의 `es-toolkit` import는 바꾸지 않아요. 오래된 버전에는 함수별 경로가 없을 수 있기 때문이에요.
+- 의존성이 프로젝트와 다른 `es-toolkit`을 따로 설치해서 쓰면, 그 의존성의 Lodash는 바꾸지 않고 경고로 알려 줘요. 오래된 버전에는 `es-toolkit/compat/isEqual` 같은 함수별 경로가 없을 수 있기 때문이에요.

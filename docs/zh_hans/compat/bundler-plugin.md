@@ -33,13 +33,17 @@ export default defineConfig({
 });
 ```
 
-如果要让部分文件或函数继续使用 Lodash，请使用 `exclude`。所有选项请参见[选项](/zh_hans/bundler-plugin#options)。
+如果要让部分文件或函数继续使用 Lodash，请使用 `transform.replaceLodash` 的 `exclude`。所有选项请参见[选项](/zh_hans/bundler-plugin#options)。
 
 ```js
 esToolkit({
-  exclude: {
-    files: [/node_modules\/some-package/],
-    functionNames: ['cloneDeep'],
+  transform: {
+    replaceLodash: {
+      exclude: {
+        files: [/node_modules\/some-package/],
+        functionNames: ['cloneDeep'],
+      },
+    },
   },
 });
 ```
@@ -126,7 +130,7 @@ esbuild 不会输出此警告。请从 `result.warnings` 中读取，或使用 `
 
 ### Lodash 与 `es-toolkit/compat` 的差异
 
-Lodash 的部分行为[不在 `es-toolkit/compat` 的支持范围内](/zh_hans/compat/intro#设计原则)。如果依赖包依赖这些行为，请通过 `exclude.files` 让它继续使用 Lodash。
+Lodash 的部分行为[不在 `es-toolkit/compat` 的支持范围内](/zh_hans/compat/intro#设计原则)。如果依赖包依赖这些行为，请通过 `transform.replaceLodash` 的 `exclude.files` 让它继续使用 Lodash。
 
 ### Vite 开发服务器和 Vitest
 

@@ -165,7 +165,10 @@ describe('farm', () => {
       `import { sortBy } from 'lodash';\nexport const sortPoints = points => sortBy(points);`
     );
 
-    await buildWithFarm({ ...input, options: { exclude: { functionNames: ['sortBy'] } } });
+    await buildWithFarm({
+      ...input,
+      options: { transform: { replaceLodash: { exclude: { functionNames: ['sortBy'] } } } },
+    });
     const replaced = await buildWithFarm({ ...input, options: {} });
 
     expect(replaced).toHaveNoLodash();

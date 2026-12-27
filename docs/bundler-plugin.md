@@ -77,7 +77,7 @@ If you turn on the `transform.modularizeImports` option, the plugin rewrites the
 import { sum } from 'es-toolkit/math/sum';
 ```
 
-The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It does so in your code and in `node_modules`.
+The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It does so in your code, and not in `node_modules`.
 
 | Before                                        | After                                                                      |
 | --------------------------------------------- | -------------------------------------------------------------------------- |
@@ -264,21 +264,35 @@ Put `esToolkit()` before `commonjs()`. `commonjs()` rewrites `require()` calls, 
 ```js
 esToolkit({
   transform: { replaceLodash: true, modularizeImports: false },
-  include: { files: ['src/**', '**/node_modules/**'] },
-  exclude: {
-    files: ['src/legacy/**', /node_modules\/some-package/],
-    functionNames: ['cloneDeep'],
-  },
   checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `transform.replaceLodash` (`boolean`): Whether to replace Lodash with `es-toolkit/compat`. Defaults to `true`.
-- `transform.modularizeImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`.
-- `include.files` (`Array<string | RegExp>`): Files to transform. By default, all files are included, and so are the ones in `node_modules`.
-- `exclude.files` (`Array<string | RegExp>`): Files that are not transformed. It takes precedence over `include.files`.
-- `exclude.functionNames` (`string[]`): Functions whose imports stay as they are. Defaults to `[]`.
+- `transform.replaceLodash` (`boolean | object`): Whether to replace Lodash with `es-toolkit/compat`. Defaults to `true`. It applies to all files, and so to the ones in `node_modules`.
+- `transform.modularizeImports` (`boolean | object`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`. It applies to your code, and not to `node_modules`.
 - `checks.unsupportedLodash` (`'warn' | 'error' | 'ignore'`): What to do when some code still needs Lodash. `'warn'` lists the code, `'error'` fails the build, and `'ignore'` does nothing. Defaults to `'warn'`.
+
+Pass an object instead of `true` to an option of `transform` to set where it applies.
+
+```js
+esToolkit({
+  transform: {
+    replaceLodash: {
+      exclude: {
+        files: ['src/legacy/**', /node_modules\/some-package/],
+        functionNames: ['cloneDeep'],
+      },
+    },
+    modularizeImports: {
+      include: { files: ['src/**'] },
+    },
+  },
+});
+```
+
+- `include.files` (`Array<string | RegExp>`): Files to transform. By default, all files are included.
+- `exclude.files` (`Array<string | RegExp>`): Files that are not transformed. It takes precedence over `include.files`. For `modularizeImports`, it defaults to `[/\/node_modules\//]`.
+- `exclude.functionNames` (`string[]`): Functions whose imports stay as they are. Defaults to `[]`.
 
 A string in `files` is a glob. If it is relative, it starts from the directory where you run the bundler.
 
@@ -286,4 +300,4 @@ A string in `files` is a glob. If it is relative, it starts from the directory w
 
 - Code that `es-toolkit/compat` does not support, such as `_.chain`, stays in Lodash, and the plugin warns you about it. See [Replacing Lodash with the Bundler Plugin](/compat/bundler-plugin) for details.
 - If you turn on `transform.modularizeImports` in a library that does not bundle `es-toolkit`, set `external` of Vite, Rollup, or Rolldown to `/^es-toolkit/`, so that it also matches the new paths. The apps that use your library also need `es-toolkit` 1.54.0 or later.
-- If a dependency has its own copy of `es-toolkit`, its `es-toolkit` imports are not rewritten, since an older version may not have the per-function entry points.
+- If a dependency has its own copy of `es-toolkit`, it keeps Lodash, and the plugin warns you about it. An older version may not have per-function entry points such as `es-toolkit/compat/isEqual`.

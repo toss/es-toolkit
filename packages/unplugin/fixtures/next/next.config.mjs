@@ -23,6 +23,8 @@ const config = {
 export default FIXTURE_OPTIONS
   ? withEsToolkit(config, {
       ...JSON.parse(FIXTURE_OPTIONS),
-      ...(FIXTURE_EXCLUDE && { exclude: { files: [new RegExp(FIXTURE_EXCLUDE)] } }),
+      ...(FIXTURE_EXCLUDE && {
+        transform: { replaceLodash: { exclude: { files: [new RegExp(FIXTURE_EXCLUDE)] } } },
+      }),
     })
   : config;

@@ -126,22 +126,36 @@ When a file uses `_` as a value, as in `fn(_)`, all of `es-toolkit/compat` is bu
 ```js
 esToolkit({
   transform: { replaceLodash: true, modularizeImports: false },
-  include: { files: ['src/**', '**/node_modules/**'] },
-  exclude: { files: [/node_modules\/some-package/], functionNames: ['cloneDeep'] },
   checks: { unsupportedLodash: 'warn' },
 });
 ```
 
-- `transform.replaceLodash` (`boolean`, defaults to `true`): Whether to replace Lodash with `es-toolkit/compat`.
-- `transform.modularizeImports` (`boolean`, defaults to `false`): Whether to rewrite es-toolkit imports to subpaths. See [below](#transformmodularizeimports).
-- `include.files` (an array of globs and RegExps): Files to transform. All files are included by default.
-- `exclude.files` (an array of globs and RegExps): Files that are not transformed. It takes precedence over `include.files`.
-- `exclude.functionNames` (`string[]`, defaults to `[]`): Functions whose imports stay as they are.
+- `transform.replaceLodash` (`boolean` or an object, defaults to `true`): Whether to replace Lodash with `es-toolkit/compat`. It applies to all files, and so to the ones in `node_modules`.
+- `transform.modularizeImports` (`boolean` or an object, defaults to `false`): Whether to rewrite es-toolkit imports to subpaths. It applies to your code, and not to `node_modules`. See [below](#transformmodularizeimports).
 - `checks.unsupportedLodash` (`'warn'`, `'error'`, or `'ignore'`, defaults to `'warn'`): What to do when some code still needs Lodash. Use `'error'` to make sure that Lodash is gone from the bundle.
+
+Pass an object instead of `true` to an option of `transform` to set where it applies.
+
+```js
+esToolkit({
+  transform: {
+    replaceLodash: {
+      exclude: { files: [/node_modules\/some-package/], functionNames: ['cloneDeep'] },
+    },
+    modularizeImports: {
+      include: { files: ['src/**'] },
+    },
+  },
+});
+```
+
+- `include.files` (an array of globs and RegExps): Files to transform. All files are included by default.
+- `exclude.files` (an array of globs and RegExps): Files that are not transformed. It takes precedence over `include.files`. For `modularizeImports`, it defaults to `[/\/node_modules\//]`.
+- `exclude.functionNames` (`string[]`, defaults to `[]`): Functions whose imports stay as they are.
 
 ### `transform.modularizeImports`
 
-With `transform.modularizeImports: true`, the plugin also rewrites es-toolkit imports, in your code and in `node_modules`. Packages that have their own copy of es-toolkit are not changed, since an older version may not have the subpaths.
+With `transform.modularizeImports: true`, the plugin also rewrites es-toolkit imports in your code. Files in `node_modules` are not changed.
 
 | Before                                        | After                                             |
 | --------------------------------------------- | ------------------------------------------------- |
@@ -165,4 +179,5 @@ Keep these in mind, too:
 - **The dev server of Vite runs Lodash as it is.** Lodash is only replaced in `vite build`, so check the result of a build before you deploy.
 - **Do not mock `es-toolkit` by its root path in Vitest** if you turn on `transform.modularizeImports`. Your code imports `es-toolkit/array/chunk`, so `vi.mock('es-toolkit')` has no effect. Set `transform.modularizeImports` to `!process.env.VITEST` to keep the original imports in tests.
 - **A function may be bundled twice** if it is imported with `import` in one place and with `require` in another. Lodash and `lodash-es` have the same problem.
+- **A package that has its own copy of es-toolkit keeps Lodash.** An older version may not have subpaths such as `es-toolkit/compat/isEqual`. The plugin reports these packages.
 - **es-toolkit has to be found from the packages that use Lodash.** Yarn Plug'n'Play and other strict installations may refuse to load `es-toolkit` from a package that does not depend on it.

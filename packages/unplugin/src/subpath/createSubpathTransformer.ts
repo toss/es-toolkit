@@ -1,6 +1,6 @@
-import { createPackageFilter } from './utils/createPackageFilter.ts';
 import { isPlaceholder } from '../compat/isPlaceholder.ts';
 import { loadManifest } from '../manifest/loadManifest.ts';
+import { createPackageFilter } from '../manifest/utils/createPackageFilter.ts';
 import { getPackageDirectory } from '../manifest/utils/getPackageDirectory.ts';
 import { createImportTransformer } from '../transform/createImportTransformer.ts';
 import type { Transformer } from '../transform/types/Transformer.ts';
@@ -16,8 +16,10 @@ interface SubpathTransformerOptions {
  * Creates a transformer that rewrites imports from `es-toolkit` to the subpath of each function.
  *
  * It rewrites `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. Names that es-toolkit
- * does not export, and functions in `exclude.functionNames`, stay at the original path. Packages that have their own
- * version of es-toolkit are never changed, since an older version may not have the subpaths.
+ * does not export, and functions in `exclude.functionNames`, stay at the original path.
+ *
+ * Files in `node_modules` are not changed, unless `exclude.files` is given. Packages that have their own version of
+ * es-toolkit are never changed, since an older version may not have the subpaths.
  *
  * @param {SubpathTransformerOptions} options - The files and the functions to rewrite.
  * @returns {Transformer} A function that takes a module, and returns the new code with its source map, or `null`
@@ -31,6 +33,9 @@ interface SubpathTransformerOptions {
  *
  * transform({ id: '/app/main.js', code: `import { chunk } from 'es-toolkit/compat';` })?.code;
  * // Returns: `import chunk from 'es-toolkit/compat/chunk';`
+ *
+ * transform({ id: '/app/node_modules/recharts/index.js', code: `import { chunk } from 'es-toolkit';` });
+ * // Returns: null
  */
 export function createSubpathTransformer({ include, exclude }: SubpathTransformerOptions = {}): Transformer {
   const manifest = loadManifest();
@@ -39,7 +44,7 @@ export function createSubpathTransformer({ include, exclude }: SubpathTransforme
 
   const transform = createImportTransformer({
     include,
-    exclude: { files: [...(exclude?.files ?? []), /\/node_modules\/es-toolkit\//] },
+    exclude: { files: [...(exclude?.files ?? [/\/node_modules\//]), /\/node_modules\/es-toolkit\//] },
     sourcePattern: /^es-toolkit(?:\/|$)/,
     isNamespace(source, name) {
       return manifest.has(source) && (name === '*' || (name === 'default' && source === 'es-toolkit/compat'));

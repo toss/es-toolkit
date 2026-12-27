@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import path from 'node:path';
 import { buildWithRolldown } from './builders/buildWithRolldown.ts';
 import { LODASH_MARK } from '../constants/marks.ts';
 import { createFixture } from '../utils/createFixture.ts';
@@ -70,11 +71,36 @@ describe('rolldown', () => {
     const { file, warnings } = await buildWithRolldown({
       root: fixture.root,
       entry: 'src/main.js',
-      options: { exclude: { files: [/fake-cjs-dep/] } },
+      options: { transform: { replaceLodash: { exclude: { files: [/fake-cjs-dep/] } } } },
     });
 
     expect(fs.readFileSync(file, 'utf8')).toContain(LODASH_MARK);
     expect(warnings.join('\n')).not.toContain('@es-toolkit/unplugin');
+  });
+
+  it('should leave Lodash in a dependency that has its own version of es-toolkit, and report it', async () => {
+    await using fixture = await createFixture('app');
+    const dependency = path.join(fixture.root, 'node_modules/fake-nested-dep');
+
+    fs.writeFileSync(
+      path.join(dependency, 'sortPoints.js'),
+      `import { sortBy } from 'lodash';\nexport const sortPoints = points => sortBy(points);`
+    );
+    fs.mkdirSync(path.join(dependency, 'node_modules/es-toolkit'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dependency, 'node_modules/es-toolkit/package.json'),
+      JSON.stringify({ name: 'es-toolkit', version: '1.30.0', main: 'index.js' })
+    );
+    fs.writeFileSync(path.join(dependency, 'node_modules/es-toolkit/index.js'), '');
+
+    const original = await buildWithRolldown({ root: fixture.root, entry: 'src/nested-dep.js', options: false });
+    const replaced = await buildWithRolldown({ root: fixture.root, entry: 'src/nested-dep.js', options: {} });
+
+    expect(replaced).toHaveSameResultAs(original);
+    expect(fs.readFileSync(replaced.file, 'utf8')).toContain(LODASH_MARK);
+    expect(replaced.warnings.join('\n')).toContain(
+      'node_modules/fake-nested-dep/sortPoints.js: (the package has its own version of es-toolkit)'
+    );
   });
 
   it('should leave excluded functions in Lodash without a report', async () => {
@@ -83,7 +109,10 @@ describe('rolldown', () => {
     const { file } = await buildWithRolldown({
       root: fixture.root,
       entry: 'src/main.js',
-      options: { exclude: { functionNames: ['merge'] }, checks: { unsupportedLodash: 'error' } },
+      options: {
+        transform: { replaceLodash: { exclude: { functionNames: ['merge'] } } },
+        checks: { unsupportedLodash: 'error' },
+      },
     });
 
     expect(fs.readFileSync(file, 'utf8')).toContain(LODASH_MARK);

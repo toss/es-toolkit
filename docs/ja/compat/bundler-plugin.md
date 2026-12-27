@@ -33,13 +33,17 @@ export default defineConfig({
 });
 ```
 
-一部のファイルや関数をLodashのまま残すには、`exclude`を使ってください。すべてのオプションは[オプション](/ja/bundler-plugin#options)にあります。
+一部のファイルや関数をLodashのまま残すには、`transform.replaceLodash`の`exclude`を使ってください。すべてのオプションは[オプション](/ja/bundler-plugin#options)にあります。
 
 ```js
 esToolkit({
-  exclude: {
-    files: [/node_modules\/some-package/],
-    functionNames: ['cloneDeep'],
+  transform: {
+    replaceLodash: {
+      exclude: {
+        files: [/node_modules\/some-package/],
+        functionNames: ['cloneDeep'],
+      },
+    },
   },
 });
 ```
@@ -126,7 +130,7 @@ Lodashが必要なコードが1つでも残っていると、両方のライブ�
 
 ### Lodashと`es-toolkit/compat`の違い
 
-Lodashの一部の動作は[`es-toolkit/compat`のサポート対象外](/ja/compat/intro#design-principles)です。依存パッケージがそのような動作に頼っている場合は、`exclude.files`でLodashのまま残してください。
+Lodashの一部の動作は[`es-toolkit/compat`のサポート対象外](/ja/compat/intro#design-principles)です。依存パッケージがそのような動作に頼っている場合は、`transform.replaceLodash`の`exclude.files`でLodashのまま残してください。
 
 ### Viteの開発サーバーとVitest
 

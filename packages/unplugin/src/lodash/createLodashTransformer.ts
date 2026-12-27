@@ -2,9 +2,12 @@ import type { LodashReport } from './LodashReport.ts';
 import { getLodashFunctionName } from './utils/getLodashFunctionName.ts';
 import { isPlaceholder } from '../compat/isPlaceholder.ts';
 import { loadManifest } from '../manifest/loadManifest.ts';
+import { createPackageFilter } from '../manifest/utils/createPackageFilter.ts';
+import { getPackageDirectory } from '../manifest/utils/getPackageDirectory.ts';
 import { createImportTransformer } from '../transform/createImportTransformer.ts';
 import type { Transformer } from '../transform/types/Transformer.ts';
 import type { FilePattern } from '../types/FilePattern.ts';
+import { toFilePath } from '../utils/toFilePath.ts';
 
 interface LodashTransformerOptions {
   include?: { files?: readonly FilePattern[] };
@@ -18,6 +21,9 @@ interface LodashTransformerOptions {
  * It rewrites `lodash`, `lodash-es`, `lodash/{function}`, and `lodash.{function}` to `es-toolkit/compat/{function}`.
  * Functions in `exclude.functionNames`, and code that `es-toolkit/compat` does not support, such as `_.chain`, stay in
  * Lodash. The files of Lodash and es-toolkit are never changed.
+ *
+ * Packages that have their own version of es-toolkit also keep Lodash, since an older version may not have
+ * `es-toolkit/compat/{function}`. They are added to the report.
  *
  * @param {LodashTransformerOptions} options - The files and the functions to replace, and the report that collects the
  * code that still needs Lodash.
@@ -37,12 +43,13 @@ export function createLodashTransformer({ include, exclude, report }: LodashTran
   const excludedFunctionNames = new Set(exclude?.functionNames);
   const compatSubpaths = new Map(loadManifest().get('es-toolkit/compat'));
   const nameByPackageName = new Map([...compatSubpaths.keys()].map(x => [`lodash.${x.toLowerCase()}`, x]));
+  const usesProjectPackage = createPackageFilter(getPackageDirectory());
 
   for (const name of excludedFunctionNames) {
     compatSubpaths.delete(name);
   }
 
-  return createImportTransformer({
+  const transform = createImportTransformer({
     include,
     exclude: { files: [...(exclude?.files ?? []), /\/node_modules\/(?:lodash|lodash-es|lodash\.\w+|es-toolkit)\//] },
     sourcePattern: /^lodash(?:-es)?(?:[./]|$)/,
@@ -81,4 +88,18 @@ export function createLodashTransformer({ include, exclude, report }: LodashTran
       report?.addModule(id, { keptLodash: [...keptLodash], usesCompatObject: replacedNamespaces.length > 0 });
     },
   });
+
+  return function transformLodash(module) {
+    const output = transform(module);
+
+    if (output == null || usesProjectPackage(toFilePath(module.id))) {
+      return output;
+    }
+
+    const keptLodash = ['(the package has its own version of es-toolkit)'];
+
+    report?.addModule(module.id, { keptLodash, usesCompatObject: false });
+
+    return null;
+  };
 }

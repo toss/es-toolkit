@@ -1,4 +1,3 @@
-import type { SerializedOptions } from './types/SerializedOptions.ts';
 import { deserializeOptions } from './utils/deserializeOptions.ts';
 import { ESToolkitUnpluginError } from '../errors/ESToolkitUnpluginError.ts';
 import { createLodashTransformer } from '../lodash/createLodashTransformer.ts';
@@ -8,18 +7,20 @@ import { applyTransformers } from '../transform/applyTransformers.ts';
 
 interface LoaderContext {
   resourcePath: string;
-  getOptions(): SerializedOptions;
+  getOptions(): unknown;
   callback(error: Error | null, code?: string, map?: unknown): void;
   emitWarning(warning: Error): void;
   emitError(error: Error): void;
 }
 
 export default function esToolkitLoader(this: LoaderContext, code: string, map?: unknown) {
-  const { transform, include, exclude, checks } = deserializeOptions(this.getOptions());
+  const { transform, checks } = deserializeOptions(this.getOptions());
   const { replaceLodash = true, modularizeImports = false } = transform ?? {};
+  const lodashOptions = replaceLodash === true ? {} : replaceLodash;
+  const subpathOptions = modularizeImports === true ? {} : modularizeImports;
   const report = new LodashReport();
-  const subpathTransformers = modularizeImports ? [createSubpathTransformer({ include, exclude })] : [];
-  const lodashTransformers = replaceLodash ? [createLodashTransformer({ include, exclude, report })] : [];
+  const subpathTransformers = subpathOptions === false ? [] : [createSubpathTransformer(subpathOptions)];
+  const lodashTransformers = lodashOptions === false ? [] : [createLodashTransformer({ ...lodashOptions, report })];
 
   const output = applyTransformers([...subpathTransformers, ...lodashTransformers], { id: this.resourcePath, code });
   const { errors, warnings } = report.getMessages(checks);

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { Fixture } from '@fixture-kit/core';
 import { createLodashTransformer } from './createLodashTransformer.ts';
 import { LodashReport } from './LodashReport.ts';
 
@@ -1335,6 +1337,59 @@ describe('createLodashTransformer', () => {
       const output = transform({ id: '/app/node_modules/.pnpm/lodash@4/node_modules/lodash/a.js', code });
 
       expect(output).toBeNull();
+    });
+
+    it('should leave Lodash in a dependency that has its own version of es-toolkit, and report it', async () => {
+      await using fixture = await Fixture.create({
+        node_modules: {
+          recharts: {
+            'index.js': '',
+            node_modules: {
+              'es-toolkit': {
+                'package.json': JSON.stringify({ name: 'es-toolkit', version: '1.30.0', main: 'index.js' }),
+                'index.js': '',
+              },
+            },
+          },
+        },
+      });
+
+      const report = new LodashReport();
+      const transform = createLodashTransformer({ report });
+      const id = path.join(fixture.root, 'node_modules/recharts/index.js');
+
+      const output = transform({ id, code: `import { map } from 'lodash';` });
+
+      expect(output).toBeNull();
+      expect(report.getModule(id)).toEqual({
+        keptLodash: ['(the package has its own version of es-toolkit)'],
+        usesCompatObject: false,
+      });
+    });
+
+    it('should not report a dependency that has its own version of es-toolkit, but does not use Lodash', async () => {
+      await using fixture = await Fixture.create({
+        node_modules: {
+          recharts: {
+            'index.js': '',
+            node_modules: {
+              'es-toolkit': {
+                'package.json': JSON.stringify({ name: 'es-toolkit', version: '1.30.0', main: 'index.js' }),
+                'index.js': '',
+              },
+            },
+          },
+        },
+      });
+
+      const report = new LodashReport();
+      const transform = createLodashTransformer({ report });
+      const id = path.join(fixture.root, 'node_modules/recharts/index.js');
+
+      const output = transform({ id, code: `import { map } from 'es-toolkit/compat';` });
+
+      expect(output).toBeNull();
+      expect(report.getModule(id)).toEqual({ keptLodash: [], usesCompatObject: false });
     });
 
     it('should not touch files outside of `include.files`', () => {

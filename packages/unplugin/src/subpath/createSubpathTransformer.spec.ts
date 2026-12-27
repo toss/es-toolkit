@@ -448,8 +448,17 @@ describe('createSubpathTransformer', () => {
   });
 
   describe('include and exclude', () => {
-    it('should rewrite the imports of a dependency', () => {
+    it('should not touch a dependency by default', () => {
       const transform = createSubpathTransformer();
+      const code = `import { chunk } from 'es-toolkit';`;
+
+      const output = transform({ id: '/app/node_modules/recharts/index.js', code });
+
+      expect(output).toBeNull();
+    });
+
+    it('should rewrite the imports of a dependency with `exclude.files: []`', () => {
+      const transform = createSubpathTransformer({ exclude: { files: [] } });
       const code = `import { chunk } from 'es-toolkit';`;
 
       const output = transform({ id: '/app/node_modules/recharts/index.js', code });
@@ -458,7 +467,7 @@ describe('createSubpathTransformer', () => {
     });
 
     it('should not touch es-toolkit itself', () => {
-      const transform = createSubpathTransformer();
+      const transform = createSubpathTransformer({ exclude: { files: [] } });
       const code = `import { chunk } from 'es-toolkit';`;
 
       const output = transform({ id: '/app/node_modules/es-toolkit/dist/index.js', code });
@@ -481,7 +490,7 @@ describe('createSubpathTransformer', () => {
         },
       });
 
-      const transform = createSubpathTransformer();
+      const transform = createSubpathTransformer({ exclude: { files: [] } });
       const code = `import { chunk } from 'es-toolkit';`;
 
       const output = transform({ id: path.join(fixture.root, 'node_modules/recharts/index.js'), code });

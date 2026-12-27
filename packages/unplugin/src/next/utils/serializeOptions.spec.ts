@@ -6,9 +6,10 @@ import type { Options } from '../../types/Options.ts';
 describe('serializeOptions', () => {
   it('should return options that survive JSON', () => {
     const options: Options = {
-      transform: { modularizeImports: false },
-      include: { files: ['src/**', /a\/b/i] },
-      exclude: { files: [/node_modules/], functionNames: ['map'] },
+      transform: {
+        replaceLodash: { include: { files: ['src/**', /a\/b/i] }, exclude: { functionNames: ['map'] } },
+        modularizeImports: { exclude: { files: [/node_modules/] } },
+      },
       checks: { unsupportedLodash: 'error' },
     };
 
