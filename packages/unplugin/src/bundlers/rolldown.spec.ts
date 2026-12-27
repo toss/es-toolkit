@@ -6,10 +6,10 @@ import { createFixture } from '../utils/createFixture.ts';
 
 describe('rolldown', () => {
   it('should replace Lodash without changing the result, and map the code to its source', async () => {
-    const root = createFixture('app', 'rolldown-main');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithRolldown({ root, entry: 'src/main.js', options: false });
-    const replaced = await buildWithRolldown({ root, entry: 'src/main.js', options: {} });
+    const original = await buildWithRolldown({ root: fixture.root, entry: 'src/main.js', options: false });
+    const replaced = await buildWithRolldown({ root: fixture.root, entry: 'src/main.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveNoLodash();
@@ -17,46 +17,46 @@ describe('rolldown', () => {
   });
 
   it('should use the default object of es-toolkit/compat when `_` is a value', async () => {
-    const root = createFixture('app', 'rolldown-value');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithRolldown({ root, entry: 'src/value.js', options: false });
-    const replaced = await buildWithRolldown({ root, entry: 'src/value.js', options: {} });
+    const original = await buildWithRolldown({ root: fixture.root, entry: 'src/value.js', options: false });
+    const replaced = await buildWithRolldown({ root: fixture.root, entry: 'src/value.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveCompatObject();
   });
 
   it('should keep Lodash for unsupported functions, and report them', async () => {
-    const root = createFixture('app', 'rolldown-kept');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithRolldown({ root, entry: 'src/kept.js', options: false });
-    const replaced = await buildWithRolldown({ root, entry: 'src/kept.js', options: {} });
+    const original = await buildWithRolldown({ root: fixture.root, entry: 'src/kept.js', options: false });
+    const replaced = await buildWithRolldown({ root: fixture.root, entry: 'src/kept.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
   });
 
   it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
-    const root = createFixture('app', 'rolldown-error');
+    await using fixture = await createFixture('app');
 
-    const build = buildWithRolldown({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+    const build = buildWithRolldown({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
 
     await expect(build).rejects.toThrow();
   });
 
   it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
-    const root = createFixture('app', 'rolldown-no-error');
+    await using fixture = await createFixture('app');
 
-    const build = buildWithRolldown({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+    const build = buildWithRolldown({ root: fixture.root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
 
     await expect(build).resolves.toBeDefined();
   });
 
   it('should leave Lodash in excluded files', async () => {
-    const root = createFixture('app', 'options-exclude');
+    await using fixture = await createFixture('app');
 
     const { file, warnings } = await buildWithRolldown({
-      root,
+      root: fixture.root,
       entry: 'src/main.js',
       options: { exclude: { files: [/fake-cjs-dep/] } },
     });
@@ -66,10 +66,10 @@ describe('rolldown', () => {
   });
 
   it('should leave excluded functions in Lodash without a report', async () => {
-    const root = createFixture('app', 'options-exclude-functions');
+    await using fixture = await createFixture('app');
 
     const { file } = await buildWithRolldown({
-      root,
+      root: fixture.root,
       entry: 'src/main.js',
       options: { exclude: { functionNames: ['merge'] }, onUnsupported: 'error' },
     });

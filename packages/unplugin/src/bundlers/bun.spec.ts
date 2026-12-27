@@ -4,10 +4,10 @@ import { createFixture } from '../utils/createFixture.ts';
 
 describe('bun', () => {
   it('should replace Lodash without changing the result, and map the code to its source', async () => {
-    const root = createFixture('app', 'bun-main');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithBun({ root, entry: 'src/main.js', options: false });
-    const replaced = await buildWithBun({ root, entry: 'src/main.js', options: {} });
+    const original = await buildWithBun({ root: fixture.root, entry: 'src/main.js', options: false });
+    const replaced = await buildWithBun({ root: fixture.root, entry: 'src/main.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveNoLodash();
@@ -15,37 +15,37 @@ describe('bun', () => {
   });
 
   it('should use the default object of es-toolkit/compat when `_` is a value', async () => {
-    const root = createFixture('app', 'bun-value');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithBun({ root, entry: 'src/value.js', options: false });
-    const replaced = await buildWithBun({ root, entry: 'src/value.js', options: {} });
+    const original = await buildWithBun({ root: fixture.root, entry: 'src/value.js', options: false });
+    const replaced = await buildWithBun({ root: fixture.root, entry: 'src/value.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveCompatObject();
   });
 
   it('should keep Lodash for unsupported functions, and report them', async () => {
-    const root = createFixture('app', 'bun-kept');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithBun({ root, entry: 'src/kept.js', options: false });
-    const replaced = await buildWithBun({ root, entry: 'src/kept.js', options: {} });
+    const original = await buildWithBun({ root: fixture.root, entry: 'src/kept.js', options: false });
+    const replaced = await buildWithBun({ root: fixture.root, entry: 'src/kept.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
   });
 
   it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
-    const root = createFixture('app', 'bun-error');
+    await using fixture = await createFixture('app');
 
-    const build = buildWithBun({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+    const build = buildWithBun({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
 
     await expect(build).rejects.toThrow();
   });
 
   it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
-    const root = createFixture('app', 'bun-no-error');
+    await using fixture = await createFixture('app');
 
-    const build = buildWithBun({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+    const build = buildWithBun({ root: fixture.root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
 
     await expect(build).resolves.toBeDefined();
   });

@@ -92,6 +92,7 @@
     }
   },
   "devDependencies": {
+    "@fixture-kit/core": "^1.1.0",
     "@types/node": "^24.10.9",
     "@types/picomatch": "^4.0.2",
     "es-toolkit": "workspace:^",

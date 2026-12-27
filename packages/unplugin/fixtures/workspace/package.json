@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@es-toolkit/unplugin": "file:unplugin.tgz",
     "@farmfe/core": "2.0.2",
+    "@fixture-kit/core": "1.1.0",
     "@jridgewell/trace-mapping": "0.3.31",
     "@rollup/plugin-commonjs": "29.1.2",
     "@rollup/plugin-node-resolve": "16.1.0",
@@ -14,6 +16,7 @@
     "@types/react": "19.3.4",
     "@vitejs/plugin-vue": "6.1.2",
     "bun": "1.3.14",
+    "es-toolkit": "file:es-toolkit.tgz",
     "esbuild": "0.28.2",
     "lodash": "4.18.1",
     "lodash-es": "4.18.1",

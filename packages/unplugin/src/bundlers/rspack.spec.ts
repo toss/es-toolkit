@@ -8,10 +8,10 @@ import { createFixture } from '../utils/createFixture.ts';
 
 describe('rspack', () => {
   it('should replace Lodash without changing the result, and map the code to its source', async () => {
-    const root = createFixture('app', 'rspack-main');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithRspack({ root, entry: 'src/main.js', options: false });
-    const replaced = await buildWithRspack({ root, entry: 'src/main.js', options: {} });
+    const original = await buildWithRspack({ root: fixture.root, entry: 'src/main.js', options: false });
+    const replaced = await buildWithRspack({ root: fixture.root, entry: 'src/main.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveNoLodash();
@@ -19,52 +19,52 @@ describe('rspack', () => {
   });
 
   it('should use the default object of es-toolkit/compat when `_` is a value', async () => {
-    const root = createFixture('app', 'rspack-value');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithRspack({ root, entry: 'src/value.js', options: false });
-    const replaced = await buildWithRspack({ root, entry: 'src/value.js', options: {} });
+    const original = await buildWithRspack({ root: fixture.root, entry: 'src/value.js', options: false });
+    const replaced = await buildWithRspack({ root: fixture.root, entry: 'src/value.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveCompatObject();
   });
 
   it('should keep Lodash for unsupported functions, and report them', async () => {
-    const root = createFixture('app', 'rspack-kept');
+    await using fixture = await createFixture('app');
 
-    const original = await buildWithRspack({ root, entry: 'src/kept.js', options: false });
-    const replaced = await buildWithRspack({ root, entry: 'src/kept.js', options: {} });
+    const original = await buildWithRspack({ root: fixture.root, entry: 'src/kept.js', options: false });
+    const replaced = await buildWithRspack({ root: fixture.root, entry: 'src/kept.js', options: {} });
 
     expect(replaced).toHaveSameResultAs(original);
     expect(replaced).toHaveKeptLodash();
   });
 
   it('should fail the build with `onUnsupported: "error"` when Lodash stays', async () => {
-    const root = createFixture('app', 'rspack-error');
+    await using fixture = await createFixture('app');
 
-    const build = buildWithRspack({ root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
+    const build = buildWithRspack({ root: fixture.root, entry: 'src/kept.js', options: { onUnsupported: 'error' } });
 
     await expect(build).rejects.toThrow();
   });
 
   it('should not fail the build with `onUnsupported: "error"` when all of Lodash is replaced', async () => {
-    const root = createFixture('app', 'rspack-no-error');
+    await using fixture = await createFixture('app');
 
-    const build = buildWithRspack({ root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
+    const build = buildWithRspack({ root: fixture.root, entry: 'src/main.js', options: { onUnsupported: 'error' } });
 
     await expect(build).resolves.toBeDefined();
   });
 
   it('should not hide Lodash from the report when it uses a persistent cache', async () => {
-    const root = createFixture('app', 'cache-rspack');
+    await using fixture = await createFixture('app');
     const esToolkit = await loadPlugin('rspack');
     const options = {
-      context: root,
+      context: fixture.root,
       mode: 'production' as const,
       entry: './src/kept.js',
-      output: { path: path.join(root, 'out') },
+      output: { path: path.join(fixture.root, 'out') },
       cache: {
         type: 'persistent' as const,
-        storage: { type: 'filesystem' as const, directory: path.join(root, 'cache') },
+        storage: { type: 'filesystem' as const, directory: path.join(fixture.root, 'cache') },
       },
     };
 

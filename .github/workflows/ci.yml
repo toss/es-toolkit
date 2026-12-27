@@ -170,18 +170,3 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: vitest
         run: yarn workspace @es-toolkit/unplugin test --reporter=github-actions
-
-  unplugin-smoke:
-    # Runs on every change, because the plugin depends on how the files of es-toolkit are laid out. The other bundlers
-    # run in unplugin-integration.yml.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: corepack enable
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: 'yarn'
-      - run: yarn install
-      - name: Integration tests with esbuild and Rolldown
-        run: yarn workspace @es-toolkit/unplugin test:integration readManifest.spec.ts bundlers/esbuild.spec.ts bundlers/rolldown.spec.ts

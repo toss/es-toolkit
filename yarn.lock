@@ -2406,6 +2406,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@es-toolkit/unplugin@workspace:packages/unplugin"
   dependencies:
+    "@fixture-kit/core": "npm:^1.1.0"
     "@jridgewell/remapping": "npm:^2.3.5"
     "@types/node": "npm:^24.10.9"
     "@types/picomatch": "npm:^4.0.2"

@@ -1,25 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import os from 'node:os';
-import path from 'node:path';
+import { Fixture } from '@fixture-kit/core';
 import { getPackageDirectory } from './getPackageDirectory.ts';
 import { readManifest } from './readManifest.ts';
 
 const require = createRequire(import.meta.url);
 
 describe('readManifest', () => {
-  it('should throw when the files are not laid out as expected', () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'es-toolkit-'));
+  it('should throw when the files are not laid out as expected', async () => {
+    await using fixture = await Fixture.create({
+      'package.json': JSON.stringify({ exports: {} }),
+      dist: {
+        'index.mjs': `export * from './chunk-abc.mjs';`,
+        compat: { 'index.mjs': '' },
+      },
+    });
 
-    fs.mkdirSync(path.join(directory, 'dist/compat'), { recursive: true });
-    fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ exports: {} }));
-    fs.writeFileSync(path.join(directory, 'dist/index.mjs'), `export * from './chunk-abc.mjs';`);
-    fs.writeFileSync(path.join(directory, 'dist/compat/index.mjs'), '');
-
-    expect(() => readManifest(directory)).toThrow('Could not find the functions of es-toolkit in');
-
-    fs.rmSync(directory, { recursive: true });
+    expect(() => readManifest(fixture.root)).toThrow('Could not find the functions of es-toolkit in');
   });
 
   it('should have every function of every published entry point, with the same value', () => {
