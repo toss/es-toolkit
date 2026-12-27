@@ -173,4 +173,3 @@ Wojciech Maj의 [`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vite-plu
 - 모든 함수를 `es-toolkit/compat` 대신 `es-toolkit/compat/isEqual` 같은 각각의 진입점에서 가져와요.
 - `_.partial(fn, _, 2)`처럼 `_`를 자리표시자로 쓰는 코드가 올바르게 동작해요.
 - `vite-plugin-es-toolkit`은 Vite 개발 서버에서도 직접 쓴 코드의 Lodash를 바꿔요. `@es-toolkit/unplugin`은 `vite build`에서만 바꿔요.
-- `es-toolkit` import도 함께 바꿔요. 끄려면 [`subpathImports`](/ko/bundler-plugin#options)를 `false`로 설정하세요.

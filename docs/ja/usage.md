@@ -126,4 +126,4 @@ import { debounce } from 'es-toolkit/function/debounce';
 chunk([1, 2, 3, 4, 5, 6], 3);
 ```
 
-バンドラーを使っている場合は、[バンドラープラグイン](./bundler-plugin.md)で `es-toolkit` からのインポートをビルド時にこのパスへ書き換えられます。
+バンドラーを使っている場合は、[バンドラープラグインの`subpathImports`オプション](./bundler-plugin.md#subpath-imports)で `es-toolkit` からのインポートをビルド時にこのパスへ書き換えられます。

@@ -1,13 +1,12 @@
 ---
-description: 빌드할 때 Lodash를 es-toolkit/compat으로 바꾸고, es-toolkit import를 함수별 경로로 바꾸는 플러그인
+description: 빌드할 때 Lodash를 es-toolkit/compat으로 바꾸고, 원하면 es-toolkit import도 함수별 경로로 바꾸는 플러그인
 ---
 
 # 번들러 플러그인
 
-`@es-toolkit/unplugin`은 소스 코드를 고치지 않고, 빌드할 때 두 가지 일을 하는 번들러 플러그인이에요.
+`@es-toolkit/unplugin`은 소스 코드를 고치지 않고, 빌드할 때 Lodash를 대체하는 번들러 플러그인이에요. 직접 쓴 코드와 `node_modules` 안의 `lodash`, `lodash-es`, `lodash.*`가 `es-toolkit/compat`으로 바뀌어요. 자세한 내용은 [Lodash 대체하기](/ko/compat/bundler-plugin)를 참고하세요.
 
-- **`es-toolkit` import를 바꿔요**: `import { chunk } from 'es-toolkit'`이 `import { chunk } from 'es-toolkit/array/chunk'`로 바뀌어요.
-- **Lodash를 대체해요**: 직접 쓴 코드와 `node_modules` 안의 `lodash`, `lodash-es`, `lodash.*`가 `es-toolkit/compat`으로 바뀌어요. 자세한 내용은 [Lodash 대체하기](/ko/compat/bundler-plugin)를 참고하세요.
+[`es-toolkit` import를 함수별 경로로 바꾸는 기능](#subpath-imports)도 있어요. 이 기능은 기본으로 꺼져 있어요.
 
 이 플러그인이 없어도 `es-toolkit`을 쓰는 데에는 문제가 없어요. 앱이나 의존성이 Lodash를 쓸 때, 또는 번들러가 트리 셰이킹을 하기 어려운 `require()`로 `es-toolkit`을 불러올 때 사용하세요.
 
@@ -170,7 +169,7 @@ export default defineConfig({
 
 Vue, Svelte, Astro 컴포넌트를 쓴다면 `plugins: [vue(), esToolkit()]`처럼 컴포넌트를 컴파일하는 플러그인 뒤에 `esToolkit()`을 두세요.
 
-개발 서버에서는 `es-toolkit` import만 바꾸고, Lodash는 바꾸지 않아요. [Lodash를 대체할 때의 한계](/ko/compat/bundler-plugin#limitations)를 참고하세요.
+개발 서버에서는 Lodash를 바꾸지 않아요. [Lodash를 대체할 때의 한계](/ko/compat/bundler-plugin#limitations)를 참고하세요.
 
 ### Next.js
 
@@ -195,7 +194,15 @@ export default withEsToolkit(
 
 `esToolkit()`을 `commonjs()`보다 앞에 두세요. `commonjs()`가 `require()` 호출을 바꾸고 나면 플러그인이 찾을 수 없어요.
 
-## 바뀌는 코드
+## `es-toolkit` import 바꾸기 {#subpath-imports}
+
+`subpathImports`를 `true`로 설정하면 `es-toolkit`의 함수를 각각의 진입점에서 가져와요.
+
+```js
+esToolkit({ subpathImports: true });
+```
+
+대부분의 빌드가 느려지고, 번들은 코드에서 `require()`를 쓸 때만 작아지기 때문에 기본으로 꺼져 있어요. [효과](#effect)를 참고하세요.
 
 `es-toolkit`, `es-toolkit/array` 같은 카테고리, `es-toolkit/compat`에서 가져오는 import를 바꿔요. 직접 쓴 코드에만 적용하고, `node_modules`는 바꾸지 않아요.
 
@@ -218,9 +225,9 @@ export default withEsToolkit(
 
 Lodash import가 어떻게 바뀌는지는 [Lodash 대체하기](/ko/compat/bundler-plugin#what-it-rewrites)를 참고하세요.
 
-## 효과
+## 효과 {#effect}
 
-여기서는 `es-toolkit` import를 바꿨을 때의 효과를 다뤄요. Lodash는 [Lodash를 대체했을 때의 효과](/ko/compat/bundler-plugin#effect)를 참고하세요.
+여기서는 `subpathImports: true`로 `es-toolkit` import를 바꿨을 때의 효과를 다뤄요. Lodash는 [Lodash를 대체했을 때의 효과](/ko/compat/bundler-plugin#effect)를 참고하세요.
 
 ### 번들 크기
 
@@ -252,8 +259,6 @@ Lodash import가 어떻게 바뀌는지는 [Lodash 대체하기](/ko/compat/bund
 | Rspack 2.3.7    | 26 ms → 60 ms         | 38 ms → 102 ms          |
 | esbuild 0.28.2  | 26 ms → 49 ms         | 34 ms → 81 ms           |
 
-Lodash만 대체하면 된다면 [`subpathImports: false`](#options)로 이 기능을 끌 수 있어요.
-
 ::: details 측정 방법
 
 - Apple M1 Max, macOS 27.2.1, Node.js 24.13.0, `es-toolkit` 1.54.0에서 측정했어요.
@@ -267,7 +272,7 @@ Lodash만 대체하면 된다면 [`subpathImports: false`](#options)로 이 기�
 
 ```js
 esToolkit({
-  subpathImports: true,
+  subpathImports: false,
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -277,7 +282,7 @@ esToolkit({
 });
 ```
 
-- `subpathImports` (`boolean`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `true`예요.
+- `subpathImports` (`boolean`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `false`예요.
 - `include.files` (`Array<string | RegExp>`): Lodash를 대체할 파일이에요. 기본으로 `node_modules`를 포함한 모든 파일이 대상이에요.
 - `exclude.files` (`Array<string | RegExp>`): Lodash를 대체하지 않을 파일이에요. `include.files`보다 우선해요.
 - `exclude.functionNames` (`string[]`): Lodash에 그대로 둘 함수예요. 기본값은 `[]`예요.
@@ -291,7 +296,7 @@ esToolkit({
 
 ### Vitest에서 `es-toolkit` 모킹하기
 
-Vitest는 Vite 설정에 있는 플러그인을 그대로 써요. 이 플러그인을 쓰면 코드가 `es-toolkit/array/chunk`를 가져오기 때문에 `vi.mock('es-toolkit')`이 효과가 없어요.
+Vitest는 Vite 설정에 있는 플러그인을 그대로 써요. `subpathImports`를 켜면 코드가 `es-toolkit/array/chunk`를 가져오기 때문에 `vi.mock('es-toolkit')`이 효과가 없어요.
 
 테스트에서는 `subpathImports`를 꺼서 원래 import를 유지하세요.
 
@@ -308,4 +313,4 @@ export default defineConfig({
 
 ### Vite 개발 서버의 요청 수 증가
 
-Vite 개발 서버는 진입점마다 파일을 하나씩 제공하기 때문에 브라우저가 보내는 요청이 늘어나요. 위의 두 앱에서는 함수가 10개일 때 5개에서 15개로, 40개일 때 205개에서 247개로 늘었어요.
+`subpathImports`를 켜면 Vite 개발 서버가 진입점마다 파일을 하나씩 제공하기 때문에 브라우저가 보내는 요청이 늘어나요. 위의 두 앱에서는 함수가 10개일 때 5개에서 15개로, 40개일 때 205개에서 247개로 늘었어요.

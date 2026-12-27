@@ -173,4 +173,3 @@ Wojciech Majさんの[`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vit
 - すべての関数を、`es-toolkit/compat`ではなく`es-toolkit/compat/isEqual`のような関数ごとのエントリーポイントからインポートします。
 - `_.partial(fn, _, 2)`のように、`_`をプレースホルダーとして使うコードが正しく動作します。
 - `vite-plugin-es-toolkit`は、Viteの開発サーバーでも自分のコードのLodashを置き換えます。`@es-toolkit/unplugin`が置き換えるのは`vite build`だけです。
-- `es-toolkit`のインポートも書き換えます。オフにするには、[`subpathImports`](/ja/bundler-plugin#options)を`false`に設定してください。

@@ -1,13 +1,12 @@
 ---
-description: ビルド時にLodashをes-toolkit/compatに置き換え、es-toolkitのインポートを関数ごとのパスに書き換えるプラグイン
+description: ビルド時にLodashをes-toolkit/compatに置き換え、必要に応じてes-toolkitのインポートも関数ごとのパスに書き換えるプラグイン
 ---
 
 # バンドラープラグイン
 
-`@es-toolkit/unplugin`は、ソースコードを変えずに、ビルド時に次の2つを行うバンドラープラグインです。
+`@es-toolkit/unplugin`は、ソースコードを変えずに、ビルド時にLodashを置き換えるバンドラープラグインです。自分のコードと`node_modules`の中の`lodash`、`lodash-es`、`lodash.*`が`es-toolkit/compat`になります。詳しくは[Lodashの置き換え](/ja/compat/bundler-plugin)をご覧ください。
 
-- **`es-toolkit`のインポートを書き換えます**: `import { chunk } from 'es-toolkit'`が`import { chunk } from 'es-toolkit/array/chunk'`になります。
-- **Lodashを置き換えます**: 自分のコードと`node_modules`の中の`lodash`、`lodash-es`、`lodash.*`が`es-toolkit/compat`になります。詳しくは[Lodashの置き換え](/ja/compat/bundler-plugin)をご覧ください。
+[`es-toolkit`のインポートを関数ごとのパスに書き換える機能](#subpath-imports)もあります。この機能はデフォルトでオフです。
 
 `es-toolkit`はこのプラグインがなくても問題なく使えます。アプリや依存パッケージがLodashを使っている場合や、バンドラーがツリーシェイキングしにくい`require()`で`es-toolkit`を読み込んでいる場合に使ってください。
 
@@ -170,7 +169,7 @@ export default defineConfig({
 
 Vue、Svelte、Astroのコンポーネントを書いている場合は、`plugins: [vue(), esToolkit()]`のように、コンポーネントをコンパイルするプラグインの後ろに`esToolkit()`を置いてください。
 
-開発サーバーでは`es-toolkit`のインポートだけを書き換え、Lodashは置き換えません。[Lodashを置き換えるときの制限](/ja/compat/bundler-plugin#limitations)をご覧ください。
+開発サーバーではLodashを置き換えません。[Lodashを置き換えるときの制限](/ja/compat/bundler-plugin#limitations)をご覧ください。
 
 ### Next.js
 
@@ -195,7 +194,15 @@ export default withEsToolkit(
 
 `esToolkit()`は`commonjs()`より前に置いてください。`commonjs()`が`require()`の呼び出しを書き換えると、プラグインが見つけられなくなります。
 
-## 書き換えられるコード
+## `es-toolkit`のインポートの書き換え {#subpath-imports}
+
+`subpathImports`を`true`に設定すると、`es-toolkit`の関数をそれぞれのエントリーポイントからインポートします。
+
+```js
+esToolkit({ subpathImports: true });
+```
+
+ほとんどのビルドが遅くなり、バンドルが小さくなるのはコードで`require()`を使っている場合だけなので、デフォルトではオフです。[効果](#effect)をご覧ください。
 
 `es-toolkit`、`es-toolkit/array`などのカテゴリ、`es-toolkit/compat`からのインポートを書き換えます。対象は自分のコードだけで、`node_modules`は書き換えません。
 
@@ -218,9 +225,9 @@ export default withEsToolkit(
 
 Lodashのインポートがどう書き換えられるかは、[Lodashの置き換え](/ja/compat/bundler-plugin#what-it-rewrites)をご覧ください。
 
-## 効果
+## 効果 {#effect}
 
-ここでは`es-toolkit`のインポートを書き換えた場合の効果を説明します。Lodashについては[Lodashを置き換えた場合の効果](/ja/compat/bundler-plugin#effect)をご覧ください。
+ここでは`subpathImports: true`で`es-toolkit`のインポートを書き換えた場合の効果を説明します。Lodashについては[Lodashを置き換えた場合の効果](/ja/compat/bundler-plugin#effect)をご覧ください。
 
 ### バンドルサイズ
 
@@ -252,8 +259,6 @@ Lodashのインポートがどう書き換えられるかは、[Lodashの置き�
 | Rspack 2.3.7    | 26 ms → 60 ms          | 38 ms → 102 ms           |
 | esbuild 0.28.2  | 26 ms → 49 ms          | 34 ms → 81 ms            |
 
-Lodashだけを置き換えたい場合は、[`subpathImports: false`](#options)でこの書き換えをオフにできます。
-
 ::: details 測定方法
 
 - Apple M1 Max、macOS 27.2.1、Node.js 24.13.0、`es-toolkit` 1.54.0で測定しました。
@@ -267,7 +272,7 @@ Lodashだけを置き換えたい場合は、[`subpathImports: false`](#options)
 
 ```js
 esToolkit({
-  subpathImports: true,
+  subpathImports: false,
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -277,7 +282,7 @@ esToolkit({
 });
 ```
 
-- `subpathImports` (`boolean`): `es-toolkit`のインポートを関数ごとのパスに書き換えるかどうかです。デフォルトは`true`です。
+- `subpathImports` (`boolean`): `es-toolkit`のインポートを関数ごとのパスに書き換えるかどうかです。デフォルトは`false`です。
 - `include.files` (`Array<string | RegExp>`): Lodashを置き換えるファイルです。デフォルトでは、`node_modules`の中も含むすべてのファイルが対象です。
 - `exclude.files` (`Array<string | RegExp>`): Lodashを置き換えないファイルです。`include.files`より優先されます。
 - `exclude.functionNames` (`string[]`): Lodashのまま残す関数です。デフォルトは`[]`です。
@@ -291,7 +296,7 @@ esToolkit({
 
 ### Vitestでの`es-toolkit`のモック
 
-VitestはViteの設定にあるプラグインをそのまま使います。このプラグインを使うと、コードは`es-toolkit/array/chunk`をインポートするため、`vi.mock('es-toolkit')`は効果がありません。
+VitestはViteの設定にあるプラグインをそのまま使います。`subpathImports`をオンにすると、コードは`es-toolkit/array/chunk`をインポートするため、`vi.mock('es-toolkit')`は効果がありません。
 
 テストでは`subpathImports`をオフにして、元のインポートを維持してください。
 
@@ -308,4 +313,4 @@ export default defineConfig({
 
 ### Vite開発サーバーのリクエストの増加
 
-Viteの開発サーバーはエントリーポイントごとにファイルを配信するため、ブラウザーが送るリクエストが増えます。上の2つのアプリでは、関数が10個のとき5件から15件に、40個のとき205件から247件に増えました。
+`subpathImports`をオンにすると、Viteの開発サーバーはエントリーポイントごとにファイルを配信するため、ブラウザーが送るリクエストが増えます。上の2つのアプリでは、関数が10個のとき5件から15件に、40個のとき205件から247件に増えました。

@@ -173,4 +173,3 @@ The result is different in these ways.
 - Every function is imported from its own entry point, such as `es-toolkit/compat/isEqual`, instead of `es-toolkit/compat`.
 - `_` works as a placeholder, as in `_.partial(fn, _, 2)`.
 - `vite-plugin-es-toolkit` also replaces the Lodash of your code in the dev server of Vite. `@es-toolkit/unplugin` only does so in `vite build`.
-- `es-toolkit` imports are rewritten, too. Set [`subpathImports`](/bundler-plugin#options) to `false` to turn it off.

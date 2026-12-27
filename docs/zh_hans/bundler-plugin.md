@@ -1,13 +1,12 @@
 ---
-description: 在构建时将 Lodash 替换为 es-toolkit/compat，并将 es-toolkit 的导入改写为按函数划分的路径
+description: 在构建时将 Lodash 替换为 es-toolkit/compat，并可选择将 es-toolkit 的导入改写为按函数划分的路径
 ---
 
 # 打包工具插件
 
-`@es-toolkit/unplugin` 是一个打包工具插件。它无需修改源代码，在构建时完成两件事。
+`@es-toolkit/unplugin` 是一个打包工具插件。它无需修改源代码，在构建时替换 Lodash。你的代码和 `node_modules` 中的 `lodash`、`lodash-es`、`lodash.*` 会变成 `es-toolkit/compat`。详情请参见[替换 Lodash](/zh_hans/compat/bundler-plugin)。
 
-- **改写 `es-toolkit` 的导入**：`import { chunk } from 'es-toolkit'` 会变成 `import { chunk } from 'es-toolkit/array/chunk'`。
-- **替换 Lodash**：你的代码和 `node_modules` 中的 `lodash`、`lodash-es`、`lodash.*` 会变成 `es-toolkit/compat`。详情请参见[替换 Lodash](/zh_hans/compat/bundler-plugin)。
+它还可以[将 `es-toolkit` 的导入改写为按函数划分的路径](#subpath-imports)。此功能默认关闭。
 
 没有这个插件，`es-toolkit` 也能正常使用。当你的应用或依赖包使用 Lodash，或者你的代码通过 `require()` 加载 `es-toolkit`（打包工具很难对其进行 tree-shaking）时，可以使用它。
 
@@ -170,7 +169,7 @@ export default defineConfig({
 
 如果你编写 Vue、Svelte 或 Astro 组件，请将 `esToolkit()` 放在编译组件的插件之后，例如 `plugins: [vue(), esToolkit()]`。
 
-开发服务器只改写 `es-toolkit` 的导入，不会替换 Lodash。请参见[替换 Lodash 时的限制](/zh_hans/compat/bundler-plugin#limitations)。
+开发服务器不会替换 Lodash。请参见[替换 Lodash 时的限制](/zh_hans/compat/bundler-plugin#limitations)。
 
 ### Next.js
 
@@ -195,7 +194,15 @@ export default withEsToolkit(
 
 请将 `esToolkit()` 放在 `commonjs()` 之前。`commonjs()` 会改写 `require()` 调用，之后插件就无法找到它们。
 
-## 改写的代码
+## 改写 `es-toolkit` 的导入 {#subpath-imports}
+
+将 `subpathImports` 设置为 `true` 后，`es-toolkit` 的每个函数都会从各自的入口点导入。
+
+```js
+esToolkit({ subpathImports: true });
+```
+
+由于它会让大多数构建变慢，并且只有代码使用 `require()` 时包体积才会变小，因此默认关闭。请参见[效果](#effect)。
 
 插件会改写从 `es-toolkit`、`es-toolkit/array` 等分类以及 `es-toolkit/compat` 的导入。它只处理你自己的代码，不处理 `node_modules`。
 
@@ -218,9 +225,9 @@ export default withEsToolkit(
 
 关于 Lodash 导入的改写规则，请参见[替换 Lodash](/zh_hans/compat/bundler-plugin#what-it-rewrites)。
 
-## 效果
+## 效果 {#effect}
 
-本节介绍改写 `es-toolkit` 导入的效果。关于 Lodash，请参见[替换 Lodash 的效果](/zh_hans/compat/bundler-plugin#effect)。
+本节介绍通过 `subpathImports: true` 改写 `es-toolkit` 导入的效果。关于 Lodash，请参见[替换 Lodash 的效果](/zh_hans/compat/bundler-plugin#effect)。
 
 ### 包体积
 
@@ -252,8 +259,6 @@ export default withEsToolkit(
 | Rspack 2.3.7    | 26 ms → 60 ms           | 38 ms → 102 ms            |
 | esbuild 0.28.2  | 26 ms → 49 ms           | 34 ms → 81 ms             |
 
-如果只需要替换 Lodash，可以通过 [`subpathImports: false`](#options) 关闭这项改写。
-
 ::: details 测量方法
 
 - 测量环境为 Apple M1 Max、macOS 27.2.1、Node.js 24.13.0 和 `es-toolkit` 1.54.0。
@@ -267,7 +272,7 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  subpathImports: true,
+  subpathImports: false,
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -277,7 +282,7 @@ esToolkit({
 });
 ```
 
-- `subpathImports`（`boolean`）：是否将 `es-toolkit` 的导入改写为按函数划分的路径。默认为 `true`。
+- `subpathImports`（`boolean`）：是否将 `es-toolkit` 的导入改写为按函数划分的路径。默认为 `false`。
 - `include.files`（`Array<string | RegExp>`）：需要替换 Lodash 的文件。默认包含所有文件，也包括 `node_modules` 中的文件。
 - `exclude.files`（`Array<string | RegExp>`）：不替换 Lodash 的文件。优先于 `include.files`。
 - `exclude.functionNames`（`string[]`）：保留在 Lodash 中的函数。默认为 `[]`。
@@ -291,7 +296,7 @@ esToolkit({
 
 ### 在 Vitest 中模拟 `es-toolkit`
 
-Vitest 会使用 Vite 配置中的插件。使用此插件后，你的代码导入的是 `es-toolkit/array/chunk`，因此 `vi.mock('es-toolkit')` 不起作用。
+Vitest 会使用 Vite 配置中的插件。启用 `subpathImports` 后，你的代码导入的是 `es-toolkit/array/chunk`，因此 `vi.mock('es-toolkit')` 不起作用。
 
 请在测试中关闭 `subpathImports`，以保留原来的导入。
 
@@ -308,4 +313,4 @@ export default defineConfig({
 
 ### Vite 开发服务器的请求增多
 
-Vite 开发服务器会将每个入口点作为单独的文件提供，因此浏览器发送的请求会增多。在上面的两个应用中，使用 10 个函数时请求数从 5 个增加到 15 个，使用 40 个函数时从 205 个增加到 247 个。
+启用 `subpathImports` 后，Vite 开发服务器会将每个入口点作为单独的文件提供，因此浏览器发送的请求会增多。在上面的两个应用中，使用 10 个函数时请求数从 5 个增加到 15 个，使用 40 个函数时从 205 个增加到 247 个。

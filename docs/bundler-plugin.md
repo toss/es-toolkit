@@ -1,13 +1,12 @@
 ---
-description: Replace Lodash with es-toolkit/compat and rewrite es-toolkit imports to per-function entry points at build time
+description: Replace Lodash with es-toolkit/compat at build time, and optionally rewrite es-toolkit imports to per-function entry points
 ---
 
 # Bundler Plugin
 
-`@es-toolkit/unplugin` is a bundler plugin that does two things at build time, without changing your source code.
+`@es-toolkit/unplugin` is a bundler plugin that replaces Lodash at build time, without changing your source code. `lodash`, `lodash-es`, and `lodash.*` become `es-toolkit/compat`, in your code and in `node_modules`. See [Replacing Lodash](/compat/bundler-plugin) for details.
 
-- **Rewrites `es-toolkit` imports**: `import { chunk } from 'es-toolkit'` becomes `import { chunk } from 'es-toolkit/array/chunk'`.
-- **Replaces Lodash**: `lodash`, `lodash-es`, and `lodash.*` become `es-toolkit/compat`, in your code and in `node_modules`. See [Replacing Lodash](/compat/bundler-plugin) for details.
+It can also [rewrite `es-toolkit` imports](#subpath-imports) to per-function entry points. This is off by default.
 
 `es-toolkit` works well without this plugin. Use it when your app or its dependencies use Lodash, or when your code loads `es-toolkit` with `require()`, which bundlers cannot tree-shake well.
 
@@ -170,7 +169,7 @@ export default defineConfig({
 
 If you write Vue, Svelte, or Astro components, put `esToolkit()` after the plugin that compiles them, as in `plugins: [vue(), esToolkit()]`.
 
-The dev server rewrites `es-toolkit` imports, but it does not replace Lodash. See [the limitations of replacing Lodash](/compat/bundler-plugin#limitations).
+The dev server does not replace Lodash. See [the limitations of replacing Lodash](/compat/bundler-plugin#limitations).
 
 ### Next.js
 
@@ -195,7 +194,15 @@ export default withEsToolkit(
 
 Put `esToolkit()` before `commonjs()`. `commonjs()` rewrites `require()` calls, and the plugin cannot find them after that.
 
-## What it rewrites
+## Rewriting `es-toolkit` imports {#subpath-imports}
+
+Set `subpathImports` to `true` to import each function of `es-toolkit` from its own entry point.
+
+```js
+esToolkit({ subpathImports: true });
+```
+
+It is off by default, since it makes most builds slower, and the bundle only gets smaller when your code uses `require()`. See [Effect](#effect).
 
 The plugin rewrites imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`. It only does so in your own code, not in `node_modules`.
 
@@ -218,9 +225,9 @@ These imports are not rewritten. They work as they do without the plugin.
 
 For the rules of Lodash imports, see [Replacing Lodash](/compat/bundler-plugin#what-it-rewrites).
 
-## Effect
+## Effect {#effect}
 
-This section is about rewriting `es-toolkit` imports. For Lodash, see [the effect of replacing Lodash](/compat/bundler-plugin#effect).
+This section is about rewriting `es-toolkit` imports with `subpathImports: true`. For Lodash, see [the effect of replacing Lodash](/compat/bundler-plugin#effect).
 
 ### Bundle size
 
@@ -252,8 +259,6 @@ This is the build time of an app that imports 10 functions in 1 file, and an app
 | Rspack 2.3.7    | 26 ms → 60 ms          | 38 ms → 102 ms            |
 | esbuild 0.28.2  | 26 ms → 49 ms          | 34 ms → 81 ms             |
 
-If you only need to replace Lodash, you can turn this rewriting off with [`subpathImports: false`](#options).
-
 ::: details How we measured
 
 - Apple M1 Max, macOS 27.2.1, Node.js 24.13.0, and `es-toolkit` 1.54.0.
@@ -267,7 +272,7 @@ If you only need to replace Lodash, you can turn this rewriting off with [`subpa
 
 ```js
 esToolkit({
-  subpathImports: true,
+  subpathImports: false,
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -277,7 +282,7 @@ esToolkit({
 });
 ```
 
-- `subpathImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `true`.
+- `subpathImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`.
 - `include.files` (`Array<string | RegExp>`): Files where Lodash is replaced. By default, all files are included, and so are the ones in `node_modules`.
 - `exclude.files` (`Array<string | RegExp>`): Files where Lodash is not replaced. It takes precedence over `include.files`.
 - `exclude.functionNames` (`string[]`): Lodash functions that stay in Lodash. Defaults to `[]`.
@@ -291,7 +296,7 @@ A string in `files` is a glob. If it is relative, it starts from the directory w
 
 ### Mocking `es-toolkit` in Vitest
 
-Vitest uses the plugins in your Vite config. With this plugin, your code imports `es-toolkit/array/chunk`, so `vi.mock('es-toolkit')` has no effect.
+Vitest uses the plugins in your Vite config. With `subpathImports: true`, your code imports `es-toolkit/array/chunk`, so `vi.mock('es-toolkit')` has no effect.
 
 Turn off `subpathImports` in tests to keep the original imports.
 
@@ -308,4 +313,4 @@ export default defineConfig({
 
 ### More requests in the dev server of Vite
 
-The dev server of Vite serves each entry point as its own file, so the browser sends more requests. In the apps above, the number of requests went from 5 to 15 with 10 functions, and from 205 to 247 with 40 functions.
+With `subpathImports: true`, the dev server of Vite serves each entry point as its own file, so the browser sends more requests. In the apps above, the number of requests went from 5 to 15 with 10 functions, and from 205 to 247 with 40 functions.

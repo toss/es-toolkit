@@ -173,4 +173,3 @@ Wojciech Maj 的 [`vite-plugin-es-toolkit`](https://github.com/wojtekmaj/vite-pl
 - 所有函数都从各自的入口点（例如 `es-toolkit/compat/isEqual`）导入，而不是从 `es-toolkit/compat` 导入。
 - 将 `_` 用作占位符的代码（例如 `_.partial(fn, _, 2)`）能够正确运行。
 - `vite-plugin-es-toolkit` 在 Vite 开发服务器中也会替换你代码中的 Lodash，而 `@es-toolkit/unplugin` 只在 `vite build` 中替换。
-- `es-toolkit` 的导入也会被改写。如需关闭，请将 [`subpathImports`](/zh_hans/bundler-plugin#options) 设置为 `false`。
