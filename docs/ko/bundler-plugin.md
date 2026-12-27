@@ -263,7 +263,7 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  transform: { modularizeImports: false },
+  transform: { replaceLodash: true, modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -273,6 +273,7 @@ esToolkit({
 });
 ```
 
+- `transform.replaceLodash` (`boolean`): Lodash를 `es-toolkit/compat`으로 대체할지 정해요. 기본값은 `true`예요.
 - `transform.modularizeImports` (`boolean`): `es-toolkit` import를 함수별 경로로 바꿀지 정해요. 기본값은 `false`예요.
 - `include.files` (`Array<string | RegExp>`): 플러그인을 적용할 파일이에요. 기본으로 `node_modules`를 포함한 모든 파일이 대상이에요.
 - `exclude.files` (`Array<string | RegExp>`): 플러그인을 적용하지 않을 파일이에요. `include.files`보다 우선해요.

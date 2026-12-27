@@ -263,7 +263,7 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  transform: { modularizeImports: false },
+  transform: { replaceLodash: true, modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -273,6 +273,7 @@ esToolkit({
 });
 ```
 
+- `transform.replaceLodash` (`boolean`): Lodashを`es-toolkit/compat`に置き換えるかどうかです。デフォルトは`true`です。
 - `transform.modularizeImports` (`boolean`): `es-toolkit`のインポートを関数ごとのパスに書き換えるかどうかです。デフォルトは`false`です。
 - `include.files` (`Array<string | RegExp>`): プラグインを適用するファイルです。デフォルトでは、`node_modules`の中も含むすべてのファイルが対象です。
 - `exclude.files` (`Array<string | RegExp>`): プラグインを適用しないファイルです。`include.files`より優先されます。

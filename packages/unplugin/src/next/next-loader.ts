@@ -16,13 +16,12 @@ interface LoaderContext {
 
 export default function esToolkitLoader(this: LoaderContext, code: string, map?: unknown) {
   const { transform, include, exclude, checks } = deserializeOptions(this.getOptions());
+  const { replaceLodash = true, modularizeImports = false } = transform ?? {};
   const report = new LodashReport();
-  const lodashTransformer = createLodashTransformer({ include, exclude, report });
-  const transformers = transform?.modularizeImports
-    ? [createSubpathTransformer({ include, exclude }), lodashTransformer]
-    : [lodashTransformer];
+  const subpathTransformers = modularizeImports ? [createSubpathTransformer({ include, exclude })] : [];
+  const lodashTransformers = replaceLodash ? [createLodashTransformer({ include, exclude, report })] : [];
 
-  const output = applyTransformers(transformers, { id: this.resourcePath, code });
+  const output = applyTransformers([...subpathTransformers, ...lodashTransformers], { id: this.resourcePath, code });
   const { errors, warnings } = report.getMessages(checks);
 
   for (const error of errors) {

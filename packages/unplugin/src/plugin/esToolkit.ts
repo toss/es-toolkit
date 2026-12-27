@@ -27,13 +27,13 @@ import type { Options } from '../types/Options.ts';
  * esToolkit.vite({ exclude: { functionNames: ['cloneDeep'] } });
  */
 export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnplugin((options = {}, { framework }) => {
-  const { transform, include, exclude, checks } = options;
+  const { transform: { replaceLodash = true, modularizeImports = false } = {}, include, exclude, checks } = options;
   const report = new LodashReport();
   const cachedUsageById = new Map<string, LodashUsage>();
-  const subpathTransformers = transform?.modularizeImports ? [createSubpathTransformer({ include, exclude })] : [];
-  const lodashTransformer = createLodashTransformer({ include, exclude, report });
+  const subpathTransformers = modularizeImports ? [createSubpathTransformer({ include, exclude })] : [];
+  const lodashTransformers = replaceLodash ? [createLodashTransformer({ include, exclude, report })] : [];
 
-  let scriptTransformers = [...subpathTransformers, lodashTransformer];
+  let scriptTransformers = [...subpathTransformers, ...lodashTransformers];
   let componentTransformers = scriptTransformers;
 
   const scriptPlugin: UnpluginOptions = {
@@ -84,7 +84,7 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
     vite: {
       // Without this, Vite finds the subpaths only after the browser requests them, and reloads the page.
       config(_, { command }) {
-        if (command !== 'serve' || !transform?.modularizeImports) {
+        if (command !== 'serve' || !modularizeImports) {
           return;
         }
 
@@ -101,8 +101,8 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
       },
       configResolved({ command }) {
         if (command === 'serve') {
-          scriptTransformers = scriptTransformers.filter(x => x !== lodashTransformer);
-          componentTransformers = componentTransformers.filter(x => x !== lodashTransformer);
+          scriptTransformers = scriptTransformers.filter(x => !lodashTransformers.includes(x));
+          componentTransformers = componentTransformers.filter(x => !lodashTransformers.includes(x));
         }
       },
     },

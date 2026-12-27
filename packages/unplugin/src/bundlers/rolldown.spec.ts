@@ -88,4 +88,18 @@ describe('rolldown', () => {
 
     expect(fs.readFileSync(file, 'utf8')).toContain(LODASH_MARK);
   });
+
+  it('should leave Lodash alone with `transform.replaceLodash: false`', async () => {
+    await using fixture = await createFixture('app');
+
+    const original = await buildWithRolldown({ root: fixture.root, entry: 'src/kept.js', options: false });
+    const output = await buildWithRolldown({
+      root: fixture.root,
+      entry: 'src/kept.js',
+      options: { transform: { replaceLodash: false } },
+    });
+
+    expect(fs.readFileSync(output.file, 'utf8')).toBe(fs.readFileSync(original.file, 'utf8'));
+    expect(output.warnings).toEqual([]);
+  });
 });

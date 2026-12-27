@@ -125,13 +125,14 @@ When a file uses `_` as a value, as in `fn(_)`, all of `es-toolkit/compat` is bu
 
 ```js
 esToolkit({
-  transform: { modularizeImports: false },
+  transform: { replaceLodash: true, modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: { files: [/node_modules\/some-package/], functionNames: ['cloneDeep'] },
   checks: { unsupportedLodash: 'warn' },
 });
 ```
 
+- `transform.replaceLodash` (`boolean`, defaults to `true`): Whether to replace Lodash with `es-toolkit/compat`.
 - `transform.modularizeImports` (`boolean`, defaults to `false`): Whether to rewrite es-toolkit imports to subpaths. See [below](#transformmodularizeimports).
 - `include.files` (an array of globs and RegExps): Files to transform. All files are included by default.
 - `exclude.files` (an array of globs and RegExps): Files that are not transformed. It takes precedence over `include.files`.

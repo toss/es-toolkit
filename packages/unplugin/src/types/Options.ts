@@ -9,6 +9,13 @@ export interface Options {
    */
   transform?: {
     /**
+     * Whether to replace `lodash`, `lodash-es`, and `lodash.*` with `es-toolkit/compat`.
+     *
+     * @default true
+     */
+    replaceLodash?: boolean;
+
+    /**
      * Whether to rewrite imports from `es-toolkit`, its categories such as `es-toolkit/array`, and `es-toolkit/compat`
      * to per-function subpaths. Packages that have their own version of `es-toolkit` are not changed.
      *

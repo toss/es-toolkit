@@ -263,7 +263,7 @@ export default withEsToolkit(
 
 ```js
 esToolkit({
-  transform: { modularizeImports: false },
+  transform: { replaceLodash: true, modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -273,6 +273,7 @@ esToolkit({
 });
 ```
 
+- `transform.replaceLodash`（`boolean`）：是否将 Lodash 替换为 `es-toolkit/compat`。默认为 `true`。
 - `transform.modularizeImports`（`boolean`）：是否将 `es-toolkit` 的导入改写为按函数划分的路径。默认为 `false`。
 - `include.files`（`Array<string | RegExp>`）：应用插件的文件。默认包含所有文件，也包括 `node_modules` 中的文件。
 - `exclude.files`（`Array<string | RegExp>`）：不应用插件的文件。优先于 `include.files`。

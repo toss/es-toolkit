@@ -263,7 +263,7 @@ Put `esToolkit()` before `commonjs()`. `commonjs()` rewrites `require()` calls, 
 
 ```js
 esToolkit({
-  transform: { modularizeImports: false },
+  transform: { replaceLodash: true, modularizeImports: false },
   include: { files: ['src/**', '**/node_modules/**'] },
   exclude: {
     files: ['src/legacy/**', /node_modules\/some-package/],
@@ -273,6 +273,7 @@ esToolkit({
 });
 ```
 
+- `transform.replaceLodash` (`boolean`): Whether to replace Lodash with `es-toolkit/compat`. Defaults to `true`.
 - `transform.modularizeImports` (`boolean`): Whether to rewrite `es-toolkit` imports to per-function entry points. Defaults to `false`.
 - `include.files` (`Array<string | RegExp>`): Files to transform. By default, all files are included, and so are the ones in `node_modules`.
 - `exclude.files` (`Array<string | RegExp>`): Files that are not transformed. It takes precedence over `include.files`.

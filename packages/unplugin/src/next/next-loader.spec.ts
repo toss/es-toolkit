@@ -43,6 +43,21 @@ describe('esToolkitLoader', () => {
       expect.anything()
     );
   });
+
+  it('should leave Lodash alone with `transform.replaceLodash: false`', () => {
+    const code = `import { map } from 'lodash';`;
+    const context = {
+      resourcePath: '/app/main.js',
+      getOptions: () => ({ transform: { replaceLodash: false } }),
+      callback: vi.fn(),
+      emitWarning: vi.fn(),
+      emitError: vi.fn(),
+    };
+
+    esToolkitLoader.call(context, code);
+
+    expect(context.callback).toHaveBeenCalledWith(null, code, undefined);
+  });
 });
 
 describe('next build', () => {
