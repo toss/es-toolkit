@@ -200,6 +200,31 @@ describe(`es-toolkit's package tarball`, () => {
     }
   });
 
+  it('serves the compat version of capitalize from es-toolkit/compat/capitalize', { timeout: 120_000 }, async () => {
+    await using fixture = await installPackage(tarball.path);
+
+    const cjsResult = await runScript(
+      fixture,
+      'capitalize.cjs',
+      `
+  const capitalize = require('es-toolkit/compat/capitalize');
+  console.log(JSON.stringify([capitalize(), capitalize(null), capitalize(123), capitalize('fRED')]));
+        `
+    );
+
+    const esmResult = await runScript(
+      fixture,
+      'capitalize.mjs',
+      `
+  import capitalize from 'es-toolkit/compat/capitalize';
+  console.log(JSON.stringify([capitalize(), capitalize(null), capitalize(123), capitalize('fRED')]));
+        `
+    );
+
+    expect(cjsResult).toEqual(['', '', '123', 'Fred']);
+    expect(esmResult).toEqual(['', '', '123', 'Fred']);
+  });
+
   it('does not expose internal modules through blocked subpaths', { timeout: 120_000 }, async () => {
     await using fixture = await installPackage(tarball.path);
     const packageDir = packageDirOf(fixture);
