@@ -3,7 +3,11 @@ import path from 'node:path';
 import type { BuildInput } from './types/BuildInput.ts';
 import { getOutputDirectory } from './utils/getOutputDirectory.ts';
 
-export async function buildWithFarm(input: BuildInput) {
+interface FarmBuildInput extends BuildInput {
+  persistentCache?: boolean;
+}
+
+export async function buildWithFarm(input: FarmBuildInput) {
   const directory = getOutputDirectory(input);
   const script = path.join(import.meta.dirname, 'scripts/build-with-farm.mjs');
 

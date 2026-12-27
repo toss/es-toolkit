@@ -1,12 +1,15 @@
 import { createUnplugin, type UnpluginInstance, type UnpluginOptions } from 'unplugin';
 import { addCachedModules } from './utils/addCachedModules.ts';
+import { addFarmCachedModules } from './utils/addFarmCachedModules.ts';
 import { createEsbuildOptions } from './utils/createEsbuildOptions.ts';
+import { createFarmCachePlugin } from './utils/createFarmCachePlugin.ts';
 import { createOptimizerPlugin } from './utils/createOptimizerPlugin.ts';
 import { saveUsageToModule } from './utils/saveUsageToModule.ts';
 import { showMessages } from './utils/showMessages.ts';
 import { IMPORT_HINT } from '../constants/patterns.ts';
 import { createLodashTransformer } from '../lodash/createLodashTransformer.ts';
 import { LodashReport } from '../lodash/LodashReport.ts';
+import type { LodashUsage } from '../lodash/types/LodashUsage.ts';
 import { createSubpathTransformer } from '../subpath/createSubpathTransformer.ts';
 import { applyTransformers } from '../transform/applyTransformers.ts';
 import type { Options } from '../types/Options.ts';
@@ -26,6 +29,7 @@ import type { Options } from '../types/Options.ts';
 export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnplugin((options = {}, { framework }) => {
   const { subpathImports = false, include, exclude, onUnsupported } = options;
   const report = new LodashReport();
+  const cachedUsageById = new Map<string, LodashUsage>();
   const subpathTransformers = subpathImports ? [createSubpathTransformer()] : [];
   const lodashTransformer = createLodashTransformer({ include, exclude, report });
 
@@ -48,6 +52,10 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
     buildEnd() {
       if (framework === 'esbuild') {
         return;
+      }
+
+      if (framework === 'farm') {
+        addFarmCachedModules(this, cachedUsageById, report);
       }
 
       const messages = report.getMessages(onUnsupported);
@@ -120,6 +128,10 @@ export const esToolkit: UnpluginInstance<Options | undefined, true> = createUnpl
       },
     },
   };
+
+  if (framework === 'farm') {
+    return [createFarmCachePlugin({ options, report, cachedUsageById }), scriptPlugin, componentPlugin];
+  }
 
   return [scriptPlugin, componentPlugin];
 });

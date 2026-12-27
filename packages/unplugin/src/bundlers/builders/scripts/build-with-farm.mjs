@@ -2,7 +2,7 @@ import path from 'node:path';
 import esToolkit from '@es-toolkit/unplugin/farm';
 import { build } from '@farmfe/core';
 
-const { root, entry, options, directory } = JSON.parse(process.argv[2]);
+const { root, entry, options, directory, persistentCache = false } = JSON.parse(process.argv[2]);
 const warnings = [];
 
 console.warn = message => warnings.push(message);
@@ -22,7 +22,7 @@ await build({
     sourcemap: 'all',
     minify: false,
     presetEnv: false,
-    persistentCache: false,
+    persistentCache,
   },
 });
 

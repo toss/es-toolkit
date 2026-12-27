@@ -38,10 +38,14 @@ export class LodashReport {
     return this.usageById.get(id);
   }
 
+  getModules() {
+    return [...this.usageById];
+  }
+
   getMessages(onUnsupported: Options['onUnsupported'] = 'warn') {
     const errors: string[] = [];
     const warnings: string[] = [];
-    const modules = [...this.usageById];
+    const modules = this.getModules();
     const keptModules = modules.filter(([, x]) => x.keptLodash.length > 0);
     const compatObjectModules = modules.filter(([, x]) => x.usesCompatObject);
 
