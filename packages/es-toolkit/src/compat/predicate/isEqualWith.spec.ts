@@ -25,8 +25,6 @@ describe('isEqualWith', () => {
       [object1.b, object2.b, 'b', object1.b, object2.b],
     ];
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
     isEqualWith(object1, object2, function () {
       const length = arguments.length;
       // eslint-disable-next-line prefer-rest-params
@@ -138,8 +136,6 @@ describe('isEqualWith', () => {
         if (index) {
           expected.length = 2;
         }
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-expect-error
         isEqualWith(pair[0], pair[1], function () {
           const length = arguments.length;
           // eslint-disable-next-line prefer-rest-params

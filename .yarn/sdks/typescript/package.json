@@ -1,6 +1,6 @@
 {
   "name": "typescript",
-  "version": "5.8.2-sdk",
+  "version": "6.0.3-sdk",
   "main": "./lib/typescript.js",
   "type": "commonjs",
   "bin": {

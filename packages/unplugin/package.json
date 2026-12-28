@@ -104,7 +104,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsdown": "^0.23.1",
-    "typescript": "^5.8.2",
+    "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vitest": "^4.1.10"
   }
