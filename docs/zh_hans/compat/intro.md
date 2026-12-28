@@ -20,7 +20,7 @@ chunk([1, 2, 3, 4], 0);
 
 从现有代码中移除 Lodash 时，推荐按以下顺序操作：
 
-1. 将 `lodash` / `lodash-es` 的 import 路径替换为 `es-toolkit/compat`。调用代码可以保持不变。
+1. 将 `lodash` / `lodash-es` 的 import 路径替换为 `es-toolkit/compat`。调用代码可以保持不变。如果不方便修改 import，或者依赖包使用了 Lodash，可以通过[打包工具插件](/zh_hans/compat/bundler-plugin)在构建时替换。
 2. 慢慢整理调用代码，并将 import 切换为 [`es-toolkit`](/zh_hans/intro)。完成迁移后，你将获得更小的包体积和更快的运行速度。
 
 ## 单独导入函数

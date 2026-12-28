@@ -12,6 +12,6 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", ".scripts/**/*", "**/*.spec.ts"],
+  "include": ["src", ".scripts/**/*", "**/*.spec.ts", "tests/node.d.ts"],
   "exclude": ["tests/types/**/*"]
 }

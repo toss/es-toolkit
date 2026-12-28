@@ -39,11 +39,10 @@ jobs:
           # snapshot update can be pushed back to it. Forks and pushes use the
           # default ref.
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref || '' }}
-      - run: corepack enable
+      - uses: yarnpkg/setup-action@c9778d0717d1b46cf29f06ae5ae5ad41c1bb1c1a # main, 2025-12-25
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: 'yarn'
       - run: yarn install
       - name: Check bundle size snapshots
         id: check
