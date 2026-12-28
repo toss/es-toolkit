@@ -74,6 +74,27 @@ describe('pullAt', () => {
     expect(result).toEqual([10, 50]);
   });
 
+  it('should truncate negative fractional indices before counting from the end', () => {
+    const array = [10, 20, 30];
+
+    expect(pullAt(array, [-1.5])).toEqual([30]);
+    expect(array).toEqual([10, 20]);
+  });
+
+  it('should remove each normalized index only once', () => {
+    const array = [10, 20, 30, 40];
+
+    expect(pullAt(array, [1.7, 1, NaN, 0])).toEqual([20, 20, 10, 10]);
+    expect(array).toEqual([30, 40]);
+  });
+
+  it('should not remove elements for out-of-range negative indices', () => {
+    const array = [10, 20, 30];
+
+    expect(pullAt(array, [-4, -1])).toEqual([undefined, 30]);
+    expect(array).toEqual([10, 20]);
+  });
+
   it('should work with objects', () => {
     const foo = { foo: 1 };
     const bar = { foo: 2 };
