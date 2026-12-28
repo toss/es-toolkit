@@ -232,4 +232,25 @@ describe('merge', () => {
     const partial: Partial<{ a: { x: number } }> = {};
     expectTypeOf(merge(partial, { a: { x: 1 } }).a.x).toEqualTypeOf<number>();
   });
+
+  it('should keep circular references in the source instead of overflowing the stack', () => {
+    const source: any = { x: 1 };
+    source.self = source;
+
+    const result = merge({}, source);
+
+    expect(result.x).toBe(1);
+    expect(result.self).toBe(result);
+    expect(result).not.toBe(source);
+  });
+
+  it('should keep circular references inside nested arrays', () => {
+    const source: any = { items: [1] };
+    source.items.push(source);
+
+    const result = merge({}, source);
+
+    expect(result.items[0]).toBe(1);
+    expect(result.items[1]).toBe(result);
+  });
 });

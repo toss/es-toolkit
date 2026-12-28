@@ -9,7 +9,7 @@ describe('merge bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'merge');
-    expect(bundleSize).toMatchInlineSnapshot(`533`);
+    expect(bundleSize).toMatchInlineSnapshot(`641`);
   });
 
   it('es-toolkit/compat', async () => {

@@ -55,7 +55,18 @@ export function mergeWith<T extends Record<PropertyKey, any>, S extends Record<P
   source: S,
   merge: (targetValue: any, sourceValue: any, key: string, target: T, source: S) => any
 ): T & S {
-  const sourceKeys = Object.keys(source) as Array<keyof T>;
+  return mergeWithInto(target, source, merge, new Map());
+}
+
+function mergeWithInto(
+  target: Record<PropertyKey, any>,
+  source: Record<PropertyKey, any>,
+  merge: (targetValue: any, sourceValue: any, key: string, target: any, source: any) => any,
+  stack: Map<object, Record<PropertyKey, any>>
+): Record<PropertyKey, any> {
+  stack.set(source, target);
+
+  const sourceKeys = Object.keys(source) as Array<keyof typeof target>;
 
   for (let i = 0; i < sourceKeys.length; i++) {
     const key = sourceKeys[i];
@@ -71,16 +82,27 @@ export function mergeWith<T extends Record<PropertyKey, any>, S extends Record<P
 
     if (merged !== undefined) {
       target[key] = merged;
-    } else if (isMergeableValue(sourceValue) && isMergeableValue(targetValue)) {
-      target[key] = mergeWith<any, S[keyof T]>(targetValue, sourceValue, merge);
-    } else if (Array.isArray(sourceValue)) {
-      target[key] = mergeWith<any, S[keyof T]>([], sourceValue, merge);
-    } else if (isPlainObject(sourceValue)) {
-      target[key] = mergeWith<any, S[keyof T]>({}, sourceValue, merge);
+    } else if (
+      (isMergeableValue(sourceValue) && isMergeableValue(targetValue)) ||
+      Array.isArray(sourceValue) ||
+      isPlainObject(sourceValue)
+    ) {
+      if (stack.has(sourceValue)) {
+        // The source refers back to an object that is still being merged, so reuse its result instead of recursing forever.
+        target[key] = stack.get(sourceValue);
+      } else if (isMergeableValue(sourceValue) && isMergeableValue(targetValue)) {
+        target[key] = mergeWithInto(targetValue, sourceValue, merge, stack);
+      } else if (Array.isArray(sourceValue)) {
+        target[key] = mergeWithInto([], sourceValue, merge, stack);
+      } else {
+        target[key] = mergeWithInto({}, sourceValue, merge, stack);
+      }
     } else if (targetValue === undefined || sourceValue !== undefined) {
       target[key] = sourceValue;
     }
   }
+
+  stack.delete(source);
 
   return target;
 }

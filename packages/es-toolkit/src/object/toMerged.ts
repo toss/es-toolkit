@@ -50,13 +50,38 @@ export function toMerged<T extends Record<PropertyKey, any>, S extends Record<Pr
   target: T,
   source: S
 ): T & S {
-  return mergeWith(cloneDeep(target), source, function mergeRecursively(targetValue, sourceValue) {
-    if (isMergeableValue(sourceValue) && isMergeableValue(targetValue)) {
-      return mergeWith(clone(targetValue), sourceValue, mergeRecursively);
-    } else if (Array.isArray(sourceValue)) {
-      return mergeWith([], sourceValue, mergeRecursively);
-    } else if (isPlainObject(sourceValue)) {
-      return mergeWith({}, sourceValue, mergeRecursively);
+  const clonedTarget = cloneDeep(target);
+  const stack = new Map<object, unknown>();
+  stack.set(source, clonedTarget);
+
+  function mergeRecursively(targetValue: any, sourceValue: any): any {
+    if (
+      (isMergeableValue(sourceValue) && isMergeableValue(targetValue)) ||
+      Array.isArray(sourceValue) ||
+      isPlainObject(sourceValue)
+    ) {
+      if (stack.has(sourceValue)) {
+        // The source refers back to an object that is still being merged, so reuse its result instead of recursing forever.
+        return stack.get(sourceValue);
+      }
+
+      let nextTarget: any;
+      if (isMergeableValue(sourceValue) && isMergeableValue(targetValue)) {
+        nextTarget = clone(targetValue);
+      } else if (Array.isArray(sourceValue)) {
+        nextTarget = [];
+      } else {
+        nextTarget = {};
+      }
+
+      stack.set(sourceValue, nextTarget);
+      const result = mergeWith(nextTarget, sourceValue, mergeRecursively);
+      stack.delete(sourceValue);
+      return result;
     }
-  });
+  }
+
+  const result = mergeWith(clonedTarget, source, mergeRecursively);
+  stack.delete(source);
+  return result;
 }

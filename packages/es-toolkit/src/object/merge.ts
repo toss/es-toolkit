@@ -49,6 +49,16 @@ export function merge<T extends Record<PropertyKey, any>, S extends Record<Prope
 ): Merge<T, S>;
 
 export function merge(target: Record<PropertyKey, any>, source: Record<PropertyKey, any>): Record<PropertyKey, any> {
+  return mergeInto(target, source, new Map());
+}
+
+function mergeInto(
+  target: Record<PropertyKey, any>,
+  source: Record<PropertyKey, any>,
+  stack: Map<object, Record<PropertyKey, any>>
+): Record<PropertyKey, any> {
+  stack.set(source, target);
+
   const sourceKeys = Object.keys(source) as Array<keyof typeof source>;
 
   for (let i = 0; i < sourceKeys.length; i++) {
@@ -61,14 +71,21 @@ export function merge(target: Record<PropertyKey, any>, source: Record<PropertyK
     const sourceValue = source[key];
     const targetValue = target[key];
 
-    if (Array.isArray(sourceValue)) {
-      target[key] = merge(isMergeableValue(targetValue) ? targetValue : [], sourceValue);
-    } else if (isPlainObject(sourceValue)) {
-      target[key] = merge(isMergeableValue(targetValue) ? targetValue : {}, sourceValue);
+    if (Array.isArray(sourceValue) || isPlainObject(sourceValue)) {
+      if (stack.has(sourceValue)) {
+        // The source refers back to an object that is still being merged, so reuse its result instead of recursing forever.
+        target[key] = stack.get(sourceValue);
+      } else if (Array.isArray(sourceValue)) {
+        target[key] = mergeInto(isMergeableValue(targetValue) ? targetValue : [], sourceValue, stack);
+      } else {
+        target[key] = mergeInto(isMergeableValue(targetValue) ? targetValue : {}, sourceValue, stack);
+      }
     } else if (targetValue === undefined || sourceValue !== undefined) {
       target[key] = sourceValue;
     }
   }
+
+  stack.delete(source);
 
   return target;
 }
