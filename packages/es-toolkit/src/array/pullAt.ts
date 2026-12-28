@@ -18,9 +18,19 @@ import { at } from './at.ts';
  */
 export function pullAt<T>(arr: T[], indicesToRemove: readonly number[]): T[] {
   const removed = at(arr, indicesToRemove);
-  const indices = new Set(indicesToRemove.map(index => (index < 0 ? index + arr.length : index)).sort((x, y) => y - x));
+  const indices = new Set<number>();
 
-  for (const index of indices) {
+  // Match at() before deduplicating indices or changing the array length.
+  for (const index of indicesToRemove) {
+    const integer = Math.trunc(index) || 0;
+    const normalized = integer < 0 ? arr.length + integer : integer;
+
+    if (normalized >= 0 && normalized < arr.length) {
+      indices.add(normalized);
+    }
+  }
+
+  for (const index of Array.from(indices).sort((a, b) => b - a)) {
     arr.splice(index, 1);
   }
 
