@@ -1,0 +1,15 @@
+{
+  "name": "typescript-version-tests",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@types/lodash": "4.17.20",
+    "@types/node": "24.10.9",
+    "es-toolkit": "file:es-toolkit.tgz",
+    "typescript-5.6": "npm:typescript@5.6.3",
+    "typescript-5.9": "npm:typescript@5.9.3",
+    "typescript-6.0": "npm:typescript@6.0.3",
+    "typescript-7.1": "npm:typescript@7.1.2",
+    "vitest": "4.0.17"
+  }
+}

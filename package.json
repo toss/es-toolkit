@@ -6,7 +6,7 @@
     "url": "https://github.com/toss/es-toolkit.git"
   },
   "license": "MIT",
-  "packageManager": "yarn@4.12.0",
+  "packageManager": "yarn@6.0.0-rc.25",
   "workspaces": [
     "packages/*",
     "packages/es-toolkit/benchmarks",
@@ -33,12 +33,17 @@
     "markdownlint-cli2": "^0.24.2",
     "oxfmt": "^0.76.0",
     "packlint": "^0.2.4",
-    "typescript": "^5.8.2",
+    "typescript": "^6.0.3",
     "vercel": "^54.4.1"
   },
   "dependenciesMeta": {
     "vitepress-plugin-sandpack@1.1.4": {
       "unplugged": true
     }
+  },
+  "resolutions": {
+    "request/form-data": "^2.5.7",
+    "vitepress/vite": "^6.4.6",
+    "@vercel/fun/tar": "^7.5.24"
   }
 }
