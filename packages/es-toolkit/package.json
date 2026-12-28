@@ -86,6 +86,7 @@
   "scripts": {
     "bench": "yarn workspace benchmarks bench",
     "build": "tsdown && ./.scripts/postbuild.sh && node ./.scripts/generate-unplugin-manifest.mjs",
+    "check:typescript-versions": "node ./.scripts/check-typescript-versions.mjs",
     "gen:benchmark": "node ./.scripts/generate-benchmark.mjs",
     "gen:bundle-size": "node ./.scripts/generate-bundle-size.mjs",
     "lint": "oxlint && oxlint -c .oxlintrc.compat.json src/compat",
