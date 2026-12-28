@@ -287,4 +287,20 @@ describe('orderBy', () => {
     // `desc` reverses the priority order: `undefined` (higher priority) comes first
     expect(orderBy([{ a: null }, { a: { b: null } }], ['a.b'], ['desc'])).toEqual([{ a: null }, { a: { b: null } }]);
   });
+
+  it('should support `_.matches` shorthands', () => {
+    const users = [
+      { name: 'fred', active: true, profile: { role: 'user' } },
+      { name: 'barney', active: false, profile: { role: 'admin' } },
+      { name: 'pebbles', active: true, profile: { role: 'admin' } },
+    ];
+
+    expect(orderBy(users, { active: true })).toEqual([users[1], users[0], users[2]]);
+    expect(orderBy(users, [{ profile: { role: 'admin' } }, 'name'])).toEqual([users[0], users[1], users[2]]);
+    expect(orderBy(users, ['active', { profile: { role: 'admin' } }], ['desc', 'desc'])).toEqual([
+      users[2],
+      users[0],
+      users[1],
+    ]);
+  });
 });

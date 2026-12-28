@@ -212,4 +212,15 @@ describe('sortBy', () => {
     expect(sortBy([3, 1, 2], 'b')).toEqual([3, 1, 2]);
     expect(sortBy(['c', 'a', 'b'], 'x')).toEqual(['c', 'a', 'b']);
   });
+
+  it('should support `_.matches` shorthands', () => {
+    const users = [
+      { name: 'fred', active: true, profile: { role: 'user' } },
+      { name: 'barney', active: false, profile: { role: 'admin' } },
+      { name: 'pebbles', active: true, profile: { role: 'admin' } },
+    ];
+
+    expect(sortBy(users, { active: true })).toEqual([users[1], users[0], users[2]]);
+    expect(sortBy(users, [{ profile: { role: 'admin' } }, 'name'])).toEqual([users[0], users[1], users[2]]);
+  });
 });
