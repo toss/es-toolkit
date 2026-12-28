@@ -19942,11 +19942,11 @@
         }
       }
     },
-    "typescript@npm:^5.8.2": {
-      "checksum": "61efa49b4d7e4741503ddbbc16e186098fc325f829ff4dbe025e73859229b4f6ece0ddb598193358acfe0e049f8feee6171430682750b5a9d0bdc293ab6ab045",
+    "typescript@npm:^6.0.3": {
+      "checksum": "fa02786c8364afa7ed5fd194ea101f5e7d0ec7cd18cb82d9c07eee8ee731b552e03d0199acd2c75e9e02e3e92a344fb58843c9047c26aaefad0ced50b0ece37f",
       "resolution": {
-        "resolution": "typescript@npm:5.8.2",
-        "version": "5.8.2",
+        "resolution": "typescript@npm:6.0.3",
+        "version": "6.0.3",
         "bin": {
           "tsc": "bin/tsc",
           "tsserver": "bin/tsserver"
@@ -19964,11 +19964,11 @@
         }
       }
     },
-    "typescript@patch:typescript%40npm%3A%5E5.8.2#<builtin>": {
+    "typescript@patch:typescript%40npm%3A%5E6.0.3#<builtin>": {
       "checksum": null,
       "resolution": {
-        "resolution": "typescript@patch:typescript%40npm%3A5.8.2#<builtin>&checksum=794343709b38fa2bda6fba140153ca2f2a3a19c87e96198fc70af6ad8b94ae00f2ad0a67d10282e87b9b1322a8322f9137f2d0877b8245a2af96d92d21a23f61",
-        "version": "5.8.2",
+        "resolution": "typescript@patch:typescript%40npm%3A6.0.3#<builtin>&checksum=794343709b38fa2bda6fba140153ca2f2a3a19c87e96198fc70af6ad8b94ae00f2ad0a67d10282e87b9b1322a8322f9137f2d0877b8245a2af96d92d21a23f61",
+        "version": "6.0.3",
         "bin": {
           "tsc": "bin/tsc",
           "tsserver": "bin/tsserver"

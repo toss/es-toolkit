@@ -33,7 +33,7 @@
     "markdownlint-cli2": "^0.24.2",
     "oxfmt": "^0.76.0",
     "packlint": "^0.2.4",
-    "typescript": "^5.8.2",
+    "typescript": "^6.0.3",
     "vercel": "^54.4.1"
   },
   "dependenciesMeta": {
