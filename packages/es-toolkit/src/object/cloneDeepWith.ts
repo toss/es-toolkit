@@ -156,7 +156,11 @@ export function cloneDeepWithImpl<T>(
   }
 
   if (isBuffer(valueToClone)) {
-    return (valueToClone as any).subarray() as T;
+    // `Buffer.prototype.slice` and `subarray` share memory with the original, unlike `Uint8Array.prototype.slice`.
+    const result = Uint8Array.prototype.slice.call(valueToClone);
+    stack.set(valueToClone, result);
+
+    return result as T;
   }
 
   if (isTypedArray(valueToClone)) {
