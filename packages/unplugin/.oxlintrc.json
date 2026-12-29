@@ -1,0 +1,27 @@
+{
+  // It does not extend the config of es-toolkit, whose rules keep the code working in old browsers. This runs in Node.js.
+  "plugins": ["eslint", "typescript", "import", "vitest"],
+  "options": { "typeAware": true },
+  "categories": { "correctness": "error" },
+  "env": { "builtin": true, "node": true },
+  // The bundlers in these files are only installed by the integration tests.
+  "ignorePatterns": [
+    "dist/**",
+    "fixtures/**",
+    "src/bundlers/*.spec.ts",
+    "src/next/next-loader.spec.ts",
+    "src/bundlers/{matchers,builders,utils}/**"
+  ],
+  "rules": {
+    "no-implicit-coercion": "error",
+    "curly": ["error", "all"],
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "import/no-cycle": ["error", { "ignoreTypes": true }],
+    "import/extensions": ["error", "always", { "ignorePackages": true }],
+    "typescript/array-type": ["error", { "default": "array-simple" }],
+    // The type-aware linter does not read packages from Yarn PnP, so types from dependencies look like `any`.
+    "typescript/no-redundant-type-constituents": "off",
+    "typescript/no-unused-vars": ["error", { "ignoreRestSiblings": true, "caughtErrors": "none" }],
+    "vitest/expect-expect": "error"
+  }
+}

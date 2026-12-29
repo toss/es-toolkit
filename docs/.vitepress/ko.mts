@@ -11,6 +11,7 @@ const labels: SidebarLabels = {
     performance: '성능',
     browserSupport: '브라우저 지원',
     environmentSupport: '브라우저 및 Node.js 지원',
+    bundlerPlugin: '번들러 플러그인',
     aiIntegration: 'AI 활용',
   },
   categories: {
