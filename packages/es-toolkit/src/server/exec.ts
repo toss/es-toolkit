@@ -124,6 +124,9 @@ function handleStdin(process: ChildProcess, options: ExecOptions) {
   }
 
   if (typeof options.stdin === 'string') {
+    // The command can exit before it reads all of its stdin, and writing the rest then fails with EPIPE.
+    // The exit code already tells how the command went, and without a listener the error would crash Node.js.
+    process.stdin?.on('error', () => {});
     process.stdin?.end(options.stdin);
   }
 }

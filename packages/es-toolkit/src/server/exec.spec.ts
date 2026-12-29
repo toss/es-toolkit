@@ -67,6 +67,21 @@ describe('exec', () => {
     expect(result.exitCode).toBe(0);
   });
 
+  it('resolves when the command exits without reading its stdin', async () => {
+    const result = await exec(process.execPath, ['-e', "process.stdout.write('done')"], {
+      stdin: 'a'.repeat(1024 * 1024),
+    });
+
+    expect(result.stdout).toBe('done');
+    expect(result.exitCode).toBe(0);
+  });
+
+  it('throws ExecError when the command fails without reading its stdin', async () => {
+    await expect(
+      exec(process.execPath, ['-e', 'process.exit(1)'], { stdin: 'a'.repeat(1024 * 1024) })
+    ).rejects.toBeInstanceOf(ExecError);
+  });
+
   it.skipIf(process.platform === 'win32')('runs a relative command from the working directory', async () => {
     const cwd = mkdtempSync(join(tmpdir(), 'es-toolkit-exec-'));
 
