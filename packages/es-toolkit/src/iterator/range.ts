@@ -56,7 +56,7 @@ export function range(start: number, end?: number, step = 1): IteratorObject<num
   let current = start;
 
   return iterator(function () {
-    if (step > 0 ? current >= finalEnd : current <= finalEnd) {
+    if (!(step > 0 ? current < finalEnd : current > finalEnd)) {
       return { value: undefined, done: true };
     }
 

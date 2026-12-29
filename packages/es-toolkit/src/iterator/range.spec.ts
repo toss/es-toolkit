@@ -23,6 +23,14 @@ describe('range', () => {
     expect(range(5, 5).toArray()).toEqual([]);
   });
 
+  it('yields nothing when start or end is NaN', () => {
+    expect(range(NaN).toArray()).toEqual([]);
+    expect(range(NaN, 5).toArray()).toEqual([]);
+    expect(range(0, NaN, -1).toArray()).toEqual([]);
+    expect(range(NaN, -5, -1).toArray()).toEqual([]);
+    expect(range(NaN, NaN).toArray()).toEqual([]);
+  });
+
   it('is lazy and bounded by take over an unbounded range', () => {
     expect(range(0, Infinity).take(3).toArray()).toEqual([0, 1, 2]);
   });
