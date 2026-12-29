@@ -13,4 +13,8 @@ describe('xorBy', () => {
     expect(xorBy([], [1, 2, 3], identity)).toEqual([1, 2, 3]);
     expect(xorBy([1, 2, 3], [], identity)).toEqual([1, 2, 3]);
   });
+
+  it('should pass only the item argument to the mapper', () => {
+    expect(xorBy(['1', '2', '3'], ['2', '3'], parseInt)).toEqual(['1']);
+  });
 });

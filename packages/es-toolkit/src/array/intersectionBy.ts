@@ -37,7 +37,7 @@ export function intersectionBy<T, U>(
   mapper: (item: T | U) => unknown
 ): T[] {
   const result: T[] = [];
-  const mappedSecondSet = new Set(secondArr.map(mapper));
+  const mappedSecondSet = new Set(secondArr.map(item => mapper(item)));
 
   for (let i = 0; i < firstArr.length; i++) {
     const item = firstArr[i];
