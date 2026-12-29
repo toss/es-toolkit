@@ -5,6 +5,6 @@ describe('fp/dropRight bundle size', () => {
   it('es-toolkit/fp', async () => {
     expect(
       await getBundleSizeFromScript('import { dropRight } from "es-toolkit/fp"; console.log(dropRight)')
-    ).toMatchInlineSnapshot(`142`);
+    ).toMatchInlineSnapshot(`144`);
   });
 });

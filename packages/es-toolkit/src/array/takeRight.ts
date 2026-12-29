@@ -20,7 +20,7 @@
  * takeRight([1, 2, 3], 5);
  */
 export function takeRight<T>(arr: readonly T[], count: number): T[] {
-  if (!(count > 0) || arr.length === 0) {
+  if (!(count >= 1) || arr.length === 0) {
     return [];
   }
   return arr.slice(-count);
