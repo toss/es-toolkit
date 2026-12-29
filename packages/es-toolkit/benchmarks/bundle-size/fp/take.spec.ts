@@ -5,7 +5,7 @@ describe('fp/take bundle size', () => {
   it('es-toolkit/fp', async () => {
     expect(
       await getBundleSizeFromScript('import { take } from "es-toolkit/fp"; console.log(take)')
-    ).toMatchInlineSnapshot(`413`);
+    ).toMatchInlineSnapshot(`425`);
   });
 
   it('lodash/fp/take', async () => {
