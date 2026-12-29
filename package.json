@@ -6,7 +6,7 @@
     "url": "https://github.com/toss/es-toolkit.git"
   },
   "license": "MIT",
-  "packageManager": "yarn@4.12.0",
+  "packageManager": "yarn@6.0.0-rc.25",
   "workspaces": [
     "packages/*",
     "packages/es-toolkit/benchmarks",
@@ -19,13 +19,13 @@
     "build": "yarn workspace es-toolkit build",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "yarn workspace es-toolkit lint && yarn workspace docs lint",
+    "lint": "yarn workspaces foreach -A run lint",
     "lint:docs": "markdownlint-cli2 \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
     "lint:docs:fix": "markdownlint-cli2 --fix \"docs/{,ko/,ja/,zh_hans/}{,compat/,fp/}reference/**/*.md\"",
-    "lint:fix": "yarn workspace es-toolkit lint:fix && yarn workspace docs lint:fix",
+    "lint:fix": "yarn workspaces foreach -A run lint:fix",
     "packlint": "packlint sort -R",
-    "test": "yarn workspace es-toolkit test && yarn workspace docs test",
-    "typecheck": "yarn workspace es-toolkit typecheck"
+    "test": "yarn workspaces foreach -A --exclude @es-toolkit/unplugin run test",
+    "typecheck": "yarn workspaces foreach -A run typecheck"
   },
   "devDependencies": {
     "@types/broken-link-checker": "0.7.3",
@@ -33,12 +33,17 @@
     "markdownlint-cli2": "^0.24.2",
     "oxfmt": "^0.76.0",
     "packlint": "^0.2.4",
-    "typescript": "^5.8.2",
+    "typescript": "^6.0.3",
     "vercel": "^54.4.1"
   },
   "dependenciesMeta": {
     "vitepress-plugin-sandpack@1.1.4": {
       "unplugged": true
     }
+  },
+  "resolutions": {
+    "request/form-data": "^2.5.7",
+    "vitepress/vite": "^6.4.6",
+    "@vercel/fun/tar": "^7.5.24"
   }
 }

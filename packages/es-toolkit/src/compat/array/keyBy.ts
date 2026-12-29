@@ -1,5 +1,6 @@
 import { reduce } from './reduce.ts';
 import { identity } from '../../function/identity.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import type { ValueIterateeCustom } from '../_internal/ValueIterateeCustom.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { isObjectLike } from '../predicate/isObjectLike.ts';
@@ -89,7 +90,7 @@ export function keyBy<T>(
     collection as ArrayLike<T>,
     (result, value) => {
       const key = keyFn(value);
-      result[key] = value;
+      assignOwnValue(result, key, value);
       return result;
     },
     {} as Record<string, T>

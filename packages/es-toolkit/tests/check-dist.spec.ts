@@ -133,6 +133,21 @@ describe(`es-toolkit's package tarball`, () => {
     expect(blocked).toEqual(BLOCKED_ENTRYPOINTS);
   });
 
+  it('contains neither coverage reports nor source files', { timeout: 120_000 }, async () => {
+    await using fixture = await installPackage(tarball.path);
+    const packageDir = packageDirOf(fixture);
+
+    const srcEntries = await fs.promises.readdir(path.join(packageDir, 'src'), {
+      recursive: true,
+      withFileTypes: true,
+    });
+    const srcFiles = srcEntries.filter(entry => entry.isFile()).map(entry => entry.name);
+    const sourceFiles = srcFiles.filter(name => !name.endsWith('.d.ts'));
+
+    expect(fs.existsSync(path.join(packageDir, 'coverage'))).toBe(false);
+    expect(sourceFiles).toEqual([]);
+  });
+
   it('can be required and imported from every entrypoint', { timeout: 120_000 }, async () => {
     await using fixture = await installPackage(tarball.path);
     const packageDir = packageDirOf(fixture);
@@ -198,6 +213,31 @@ describe(`es-toolkit's package tarball`, () => {
         esmExports[specifier]
       );
     }
+  });
+
+  it('serves the compat version of capitalize from es-toolkit/compat/capitalize', { timeout: 120_000 }, async () => {
+    await using fixture = await installPackage(tarball.path);
+
+    const cjsResult = await runScript(
+      fixture,
+      'capitalize.cjs',
+      `
+  const capitalize = require('es-toolkit/compat/capitalize');
+  console.log(JSON.stringify([capitalize(), capitalize(null), capitalize(123), capitalize('fRED')]));
+        `
+    );
+
+    const esmResult = await runScript(
+      fixture,
+      'capitalize.mjs',
+      `
+  import capitalize from 'es-toolkit/compat/capitalize';
+  console.log(JSON.stringify([capitalize(), capitalize(null), capitalize(123), capitalize('fRED')]));
+        `
+    );
+
+    expect(cjsResult).toEqual(['', '', '123', 'Fred']);
+    expect(esmResult).toEqual(['', '', '123', 'Fred']);
   });
 
   it('does not expose internal modules through blocked subpaths', { timeout: 120_000 }, async () => {

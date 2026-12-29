@@ -99,13 +99,8 @@ for func in invert; do
 done
 
 # String functions
-for func in camelCase deburr endsWith escape escapeRegExp kebabCase lowerCase lowerFirst pad padEnd padStart repeat replace snakeCase split startCase startsWith template templateSettings toLower toUpper trim trimEnd trimStart truncate unescape upperCase upperFirst words; do
+for func in camelCase capitalize deburr endsWith escape escapeRegExp kebabCase lowerCase lowerFirst pad padEnd padStart repeat replace snakeCase split startCase startsWith template templateSettings toLower toUpper trim trimEnd trimStart truncate unescape upperCase upperFirst words; do
     create_compat_export "string" "$func"
-done
-
-# String reexports (from main src)
-for func in capitalize; do
-    create_compat_reexport "string" "$func"
 done
 
 # Predicate functions
