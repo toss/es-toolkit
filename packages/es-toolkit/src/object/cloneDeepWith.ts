@@ -1,3 +1,4 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import { getSymbols } from '../compat/_internal/getSymbols.ts';
 import { getTag } from '../compat/_internal/getTag.ts';
 import {
@@ -269,22 +270,15 @@ export function copyProperties<T>(
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     const descriptor = Object.getOwnPropertyDescriptor(target, key);
 
     if (descriptor == null || descriptor.writable) {
-      const clonedValue = cloneDeepWithImpl(source[key], key, objectToClone, stack, cloneValue);
-
-      if (key === '__proto__') {
-        // Assigning to `__proto__` would set the prototype of `target` instead of creating an own property.
-        Object.defineProperty(target, key, {
-          value: clonedValue,
-          writable: true,
-          enumerable: true,
-          configurable: true,
-        });
-      } else {
-        target[key] = clonedValue;
-      }
+      target[key] = cloneDeepWithImpl(source[key], key, objectToClone, stack, cloneValue);
     }
   }
 }

@@ -1,4 +1,5 @@
 import { isPrimitive } from '../../predicate/isPrimitive.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { getSymbols } from '../_internal/getSymbols.ts';
 import { getTag } from '../_internal/getTag.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
@@ -317,19 +318,7 @@ function copyProperties<T>(
     const descriptor = Object.getOwnPropertyDescriptor(target, key);
 
     if (descriptor == null || descriptor.writable) {
-      const clonedValue = cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer);
-
-      if (key === '__proto__') {
-        // Assigning to `__proto__` would set the prototype of `target` instead of creating an own property.
-        Object.defineProperty(target, key, {
-          value: clonedValue,
-          writable: true,
-          enumerable: true,
-          configurable: true,
-        });
-      } else {
-        target[key] = clonedValue;
-      }
+      assignOwnValue(target, key, cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer));
     }
   }
 }
