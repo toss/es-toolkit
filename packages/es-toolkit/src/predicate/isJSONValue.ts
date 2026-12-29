@@ -29,9 +29,25 @@ import { isPlainObject } from './isPlainObject.ts';
  * console.log(isJSONValue(() => {})); // false
  */
 export function isJSONValue(value: unknown): value is Record<string, any> | any[] | string | number | boolean | null {
+  return isJSONValueAt(value, 0);
+}
+
+/**
+ * A circular reference makes the depth grow without end. So the arrays and
+ * objects on the current path are tracked only below this depth, and a
+ * normal value pays no extra cost.
+ */
+const MAX_UNTRACKED_DEPTH = 1000;
+
+/**
+ * `path` holds the arrays and objects below `MAX_UNTRACKED_DEPTH` that
+ * contain `value`. A value that is already on the path is a circular
+ * reference, which JSON cannot hold.
+ */
+function isJSONValueAt(value: unknown, depth: number, path?: Set<object>): boolean {
   switch (typeof value) {
     case 'object': {
-      return value === null || isJSONArray(value) || isJSONObject(value);
+      return value === null || isJSONArrayAt(value, depth, path) || isJSONObjectAt(value, depth, path);
     }
     case 'number': {
       // `JSON.stringify` turns `NaN` and `Infinity` into `null`.
@@ -62,11 +78,33 @@ export function isJSONValue(value: unknown): value is Record<string, any> | any[
  * console.log(isJSONArray("not an array")); // false
  */
 export function isJSONArray(value: unknown): value is any[] {
+  return isJSONArrayAt(value, 0);
+}
+
+function isJSONArrayAt(value: unknown, depth: number, path?: Set<object>): boolean {
   if (!Array.isArray(value)) {
     return false;
   }
 
-  return value.every(item => isJSONValue(item));
+  if (depth > MAX_UNTRACKED_DEPTH) {
+    path ??= new Set();
+
+    if (path.has(value)) {
+      return false;
+    }
+
+    path.add(value);
+  }
+
+  for (let i = 0; i < value.length; i++) {
+    if (!isJSONValueAt(value[i], depth + 1, path)) {
+      return false;
+    }
+  }
+
+  path?.delete(value);
+
+  return true;
 }
 
 /**
@@ -83,8 +121,22 @@ export function isJSONArray(value: unknown): value is any[] {
  * isJSONObject(123); // false
  */
 export function isJSONObject(obj: unknown): obj is Record<string, any> {
+  return isJSONObjectAt(obj, 0);
+}
+
+function isJSONObjectAt(obj: unknown, depth: number, path?: Set<object>): boolean {
   if (!isPlainObject(obj)) {
     return false;
+  }
+
+  if (depth > MAX_UNTRACKED_DEPTH) {
+    path ??= new Set();
+
+    if (path.has(obj)) {
+      return false;
+    }
+
+    path.add(obj);
   }
 
   const keys = Reflect.ownKeys(obj);
@@ -97,10 +149,12 @@ export function isJSONObject(obj: unknown): obj is Record<string, any> {
       return false;
     }
 
-    if (!isJSONValue(value)) {
+    if (!isJSONValueAt(value, depth + 1, path)) {
       return false;
     }
   }
+
+  path?.delete(obj);
 
   return true;
 }
