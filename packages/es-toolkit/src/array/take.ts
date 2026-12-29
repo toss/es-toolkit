@@ -21,5 +21,5 @@
  * take([1, 2, 3], 5);
  */
 export function take<T>(arr: readonly T[], count: number): T[] {
-  return arr.slice(0, count);
+  return arr.slice(0, Math.max(count, 0));
 }

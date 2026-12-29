@@ -27,4 +27,8 @@ describe('takeRight', () => {
     expect(takeRight([1, 2, 3], -1)).toEqual([]);
     expect(takeRight([1, 2, 3], -5)).toEqual([]);
   });
+
+  it('handles NaN counts', () => {
+    expect(takeRight([1, 2, 3], NaN)).toEqual([]);
+  });
 });
