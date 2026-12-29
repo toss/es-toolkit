@@ -1,6 +1,10 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { omitBy } from './omitBy';
 
+interface Item {
+  name: string;
+}
+
 describe('omitBy', () => {
   it('should omit properties based on the predicate function', () => {
     const obj = { a: 1, b: 'omit', c: 3 };
@@ -65,5 +69,27 @@ describe('omitBy', () => {
       expectTypeOf(key).toEqualTypeOf<'a' | 'b'>();
       return false;
     });
+  });
+
+  it('should keep the original type for objects with a string index signature', () => {
+    const obj: Record<string, Item> = { a: { name: 'a' }, b: { name: 'b' } };
+    const result = omitBy(obj, item => item.name.startsWith('a'));
+    expectTypeOf(result).toEqualTypeOf<Record<string, Item>>();
+  });
+
+  it('should keep the original type for objects with a number index signature', () => {
+    const obj: Record<number, Item> = { 1: { name: 'a' }, 2: { name: 'b' } };
+    const result = omitBy(obj, item => item.name.startsWith('a'));
+    expectTypeOf(result).toEqualTypeOf<Record<number, Item>>();
+
+    // The result can be passed back to anything accepting the original type.
+    const processItems = (items: Record<number, Item>) => items;
+    expect(processItems(result)).toEqual({ 2: { name: 'b' } });
+  });
+
+  it('should return a partial type for objects with known keys', () => {
+    const obj = { a: 1, b: 'omit' };
+    const result = omitBy(obj, value => typeof value === 'string');
+    expectTypeOf(result).toEqualTypeOf<Partial<{ a: number; b: string }>>();
   });
 });
