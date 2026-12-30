@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Creates a new object with the keys sorted.
  *
@@ -23,6 +25,11 @@ export function sortKeys<T extends Record<string, any>>(object: T, compareKeys?:
 
   for (let i = 0; i < sortedKeys.length; i++) {
     const key = sortedKeys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     result[key] = object[key];
   }
 

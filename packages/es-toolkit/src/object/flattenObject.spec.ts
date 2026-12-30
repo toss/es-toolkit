@@ -321,4 +321,20 @@ describe('flattenObject', function () {
       });
     });
   });
+
+  it('skips an own `__proto__` key instead of using its value as the prototype', () => {
+    const emptyObject = flattenObject(JSON.parse('{ "a": 1, "__proto__": {} }'));
+    const preservedArray = flattenObject(JSON.parse('{ "a": 1, "__proto__": [1] }'), { preserveArrays: true });
+
+    expect(Object.keys(emptyObject)).toEqual(['a']);
+    expect(Object.getPrototypeOf(emptyObject)).toBe(Object.prototype);
+    expect(Object.keys(preservedArray)).toEqual(['a']);
+    expect(Object.getPrototypeOf(preservedArray)).toBe(Object.prototype);
+  });
+
+  it('keeps flattened keys that only contain `__proto__` as a segment', () => {
+    const result = flattenObject(JSON.parse('{ "__proto__": { "a": 1 }, "b": { "__proto__": 2 } }'));
+
+    expect(result).toEqual({ '__proto__.a': 1, 'b.__proto__': 2 });
+  });
 });

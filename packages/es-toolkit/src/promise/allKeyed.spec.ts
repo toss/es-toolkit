@@ -79,4 +79,12 @@ describe('allKeyed', () => {
     expect(result.second).toBe(2);
     expect(result.third).toBe(3);
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', async () => {
+    const result: any = await allKeyed(JSON.parse('{ "a": 1, "__proto__": { "isAdmin": true } }'));
+
+    expect(Object.keys(result)).toEqual(['a']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });

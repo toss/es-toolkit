@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Resolves an object of promises concurrently, returning an object with the same keys and resolved values.
  *
@@ -42,7 +44,13 @@ export async function allKeyed<T extends Record<string, unknown>>(
   const result = {} as { [K in keyof T]: Awaited<T[K]> };
 
   for (let i = 0; i < keys.length; i++) {
-    result[keys[i]] = values[i] as Awaited<T[(typeof keys)[number]]>;
+    const key = keys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
+    result[key] = values[i] as Awaited<T[keyof T]>;
   }
 
   return result;

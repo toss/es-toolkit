@@ -1,3 +1,4 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import { limitAsync } from '../promise/limitAsync.ts';
 
 interface MapKeysAsyncOptions {
@@ -37,7 +38,13 @@ export async function mapKeysAsync<T extends Record<PropertyKey, any>, K extends
   await Promise.all(
     keys.map(async key => {
       const value = object[key];
-      result[await getNewKey(value, key, object)] = value;
+      const newKey = await getNewKey(value, key, object);
+
+      if (isUnsafeProperty(newKey)) {
+        return;
+      }
+
+      result[newKey] = value;
     })
   );
 
