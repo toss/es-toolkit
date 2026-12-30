@@ -236,4 +236,13 @@ describe('pickBy', () => {
   it('should work with an `arguments` object', () => {
     expect(pickBy(args, stubTrue)).toEqual({ 0: 1, 1: 2, 2: 3 });
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype, like lodash', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const result: any = pickBy(source, stubTrue);
+
+    expect(Object.keys(result)).toEqual(['x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });

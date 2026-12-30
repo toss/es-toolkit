@@ -1,4 +1,5 @@
 import { keysIn } from './keysIn.ts';
+import { isUnsafeProperty } from '../../_internal/isUnsafeProperty.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
 import type { ValueKeyIteratee } from '../_internal/ValueKeyIteratee.ts';
 import { identity } from '../function/identity.ts';
@@ -92,7 +93,7 @@ export function omitBy<T, S extends T>(
     const key = (isSymbol(keys[i]) ? keys[i] : keys[i].toString()) as keyof T;
     const value = object[key as keyof typeof object];
 
-    if (!predicate(value, key, object)) {
+    if (!predicate(value, key, object) && !isUnsafeProperty(key)) {
       result[key] = value;
     }
   }

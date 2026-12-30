@@ -1,5 +1,5 @@
 import { identity } from '../../function/identity.ts';
-import { mapKeys as mapKeysToolkit } from '../../object/mapKeys.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import type { ListIteratee } from '../_internal/ListIteratee.ts';
 import type { ObjectIteratee } from '../_internal/ObjectIteratee.ts';
 import { iteratee } from '../util/iteratee.ts';
@@ -58,5 +58,15 @@ export function mapKeys(object: any, getNewKey: ListIteratee<any> = identity): R
     return {};
   }
 
-  return mapKeysToolkit(object, iteratee(getNewKey));
+  const getKey = iteratee(getNewKey);
+  const result: Record<string, any> = {};
+  const keys = Object.keys(object);
+
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    const value = object[key];
+    assignOwnValue(result, getKey(value, key, object), value);
+  }
+
+  return result;
 }
