@@ -62,8 +62,11 @@ describe('cartesianProduct', () => {
 
   it('does not read ahead when take stops at the last combination for a value', () => {
     const first = [1, 2].values();
+    const second = ['a', 'b'].values();
 
-    expect(cartesianProduct(first, ['a', 'b'].values()).take(2).toArray()).toEqual([
+    const tuples = cartesianProduct(first, second).take(2).toArray();
+
+    expect(tuples).toEqual([
       [1, 'a'],
       [1, 'b'],
     ]);
@@ -75,8 +78,11 @@ describe('cartesianProduct', () => {
       yield 1;
       throw new Error('second read');
     }
+    const first = source();
+    const second = ['a'].values();
 
-    const product = cartesianProduct(source(), ['a'].values());
+    const product = cartesianProduct(first, second);
+
     expect(product.next()).toEqual({ value: [1, 'a'], done: false });
     expect(() => product.next()).toThrow('second read');
   });
