@@ -58,9 +58,8 @@ export function truncate(string?: string, options?: TruncateOptions): string {
   let strArray: string[] | undefined = undefined;
   const unicode = regexMultiByte.test(string);
   if (unicode) {
-    // Split into the symbols Lodash counts, so a cut never lands inside an emoji sequence.
-    // The first `length + 1` are enough to tell whether the string is longer and where to cut it.
-    strArray = unicodeToArray(string, length + 1);
+    // Split into the symbols Lodash counts, so a cut never lands inside an emoji sequence
+    strArray = unicodeToArray(string);
     i = strArray.length;
   }
 
