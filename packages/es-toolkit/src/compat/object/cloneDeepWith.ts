@@ -1,4 +1,5 @@
 import { isPrimitive } from '../../predicate/isPrimitive.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { getSymbols } from '../_internal/getSymbols.ts';
 import { getTag } from '../_internal/getTag.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
@@ -317,7 +318,7 @@ function copyProperties<T>(
     const descriptor = Object.getOwnPropertyDescriptor(target, key);
 
     if (descriptor == null || descriptor.writable) {
-      target[key] = cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer);
+      assignOwnValue(target, key, cloneDeepWithImpl(source[key], key, objectToClone, stack, customizer));
     }
   }
 }

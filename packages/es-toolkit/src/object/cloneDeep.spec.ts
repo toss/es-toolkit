@@ -504,4 +504,13 @@ describe('cloneDeep', () => {
     expect(cloned).not.toBe(arr);
     expect(cloned).toBeInstanceOf(Int32Array);
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const cloned = cloneDeep(source);
+
+    expect(Object.keys(cloned)).toEqual(['x']);
+    expect(Object.getPrototypeOf(cloned)).toBe(Object.prototype);
+    expect(cloned.isAdmin).toBeUndefined();
+  });
 });

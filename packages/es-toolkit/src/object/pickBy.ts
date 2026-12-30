@@ -1,3 +1,4 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import type { ObjectKeys } from '../types/ObjectKeys.ts';
 
 /**
@@ -28,6 +29,11 @@ export function pickBy<T extends Record<string, any>>(
   const keys = Object.keys(obj) as Array<ObjectKeys<T>>;
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     const objectKey = key as keyof T;
     const value = obj[objectKey];
 

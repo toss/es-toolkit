@@ -1,3 +1,4 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import { getSymbols } from '../compat/_internal/getSymbols.ts';
 import { getTag } from '../compat/_internal/getTag.ts';
 import {
@@ -269,6 +270,11 @@ export function copyProperties<T>(
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     const descriptor = Object.getOwnPropertyDescriptor(target, key);
 
     if (descriptor == null || descriptor.writable) {

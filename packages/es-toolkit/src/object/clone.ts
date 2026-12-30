@@ -75,9 +75,8 @@ export function clone<T>(obj: T): T {
     }
 
     newError.stack = obj.stack;
-    Object.assign(newError, obj);
 
-    return newError;
+    return assignProperties(newError, obj, prototype);
   }
 
   if (typeof File !== 'undefined' && obj instanceof File) {
@@ -86,9 +85,19 @@ export function clone<T>(obj: T): T {
   }
 
   if (typeof obj === 'object') {
-    const newObject = Object.create(prototype);
-    return Object.assign(newObject, obj);
+    return assignProperties(Object.create(prototype), obj, prototype);
   }
 
   return obj;
+}
+
+function assignProperties<T extends object>(target: T, source: any, prototype: object): T {
+  Object.assign(target, source);
+
+  // `Object.assign` sets the prototype from an own `__proto__` key. Restore it so that the key is skipped.
+  if (Object.hasOwn(source, '__proto__')) {
+    Object.setPrototypeOf(target, prototype);
+  }
+
+  return target;
 }

@@ -32,4 +32,13 @@ describe('pick', () => {
 
     expect(Reflect.ownKeys(result)).toEqual([]);
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const result: any = pick(source, ['x', '__proto__']);
+
+    expect(Object.keys(result)).toEqual(['x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });
