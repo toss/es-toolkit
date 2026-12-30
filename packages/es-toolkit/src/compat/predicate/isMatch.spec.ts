@@ -437,4 +437,24 @@ describe('isMatch', () => {
     expect(isMatch({ a: new RangeError('x') }, { a: error })).toBe(false);
     expect(isMatch({ a: { anything: 1 } }, { a: error })).toBe(false);
   });
+
+  it('should compare nested dates by value like lodash', () => {
+    const date = new Date('2026-01-01');
+
+    expect(isMatch({ a: new Date('2026-01-01'), b: 1 }, { a: date })).toBe(true);
+    expect(isMatch({ a: { b: new Date('2026-01-01') } }, { a: { b: date } })).toBe(true);
+    expect(isMatch({ a: [new Date('2026-01-01')] }, { a: [date] })).toBe(true);
+    expect(isMatch({ a: new Date('2026-01-02') }, { a: date })).toBe(false);
+    expect(isMatch({ a: new Date(NaN) }, { a: new Date(NaN) })).toBe(true);
+    expect(isMatch({ a: date.getTime() }, { a: date })).toBe(false);
+    expect(isMatch({ a: {} }, { a: date })).toBe(false);
+    expect(isMatch({ a: null }, { a: date })).toBe(false);
+  });
+
+  it('should compare nested regular expressions by source and flags like lodash', () => {
+    expect(isMatch({ a: /x/gi }, { a: /x/gi })).toBe(true);
+    expect(isMatch({ a: /x/g }, { a: /x/i })).toBe(false);
+    expect(isMatch({ a: /y/ }, { a: /x/ })).toBe(false);
+    expect(isMatch({ a: { source: 'x', flags: '' } }, { a: /x/ })).toBe(false);
+  });
 });
