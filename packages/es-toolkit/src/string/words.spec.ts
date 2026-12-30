@@ -91,4 +91,15 @@ describe('words', () => {
   it('should match accented letters', () => {
     expect(words('Lunedì 18 Set')).toEqual(['Lunedì', '18', 'Set']);
   });
+
+  it('should keep combining marks attached to the letters they modify', () => {
+    expect(words('हिन्दी भाषा')).toEqual(['हिन्दी', 'भाषा']);
+    expect(words('ที่นี่')).toEqual(['ที่นี่']);
+  });
+
+  it('should split decomposed strings at the same places as composed ones', () => {
+    for (const str of ['café', 'CAFÉ', 'CaféÉtoile', 'HTTPÉtoile', 'ÉTÉété2É']) {
+      expect(words(str.normalize('NFD'))).toEqual(words(str.normalize('NFC')).map(word => word.normalize('NFD')));
+    }
+  });
 });
