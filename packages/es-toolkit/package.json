@@ -59,7 +59,7 @@
   "files": [
     "NOTICE",
     "dist",
-    "compat",
+    "/compat",
     "*.d.ts",
     "array.js",
     "bigint.js",
@@ -85,7 +85,8 @@
   ],
   "scripts": {
     "bench": "yarn workspace benchmarks bench",
-    "build": "tsdown && ./.scripts/postbuild.sh",
+    "build": "tsdown && ./.scripts/postbuild.sh && node ./.scripts/generate-unplugin-manifest.mjs",
+    "check:typescript-versions": "node ./.scripts/check-typescript-versions.mjs",
     "gen:benchmark": "node ./.scripts/generate-benchmark.mjs",
     "gen:bundle-size": "node ./.scripts/generate-bundle-size.mjs",
     "lint": "oxlint && oxlint -c .oxlintrc.compat.json src/compat",
@@ -117,7 +118,7 @@
     "tsdown": "^0.23.1",
     "tslib": "^2.6.3",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.2",
+    "typescript": "^6.0.3",
     "vitest": "^4.1.10"
   },
   "publishConfig": {

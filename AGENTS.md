@@ -21,12 +21,12 @@ es-toolkit is a zero-dependency library and ships with no runtime dependencies.
 
 - **Primary environment**: Node.js v24 (see `.nvmrc` for the exact version)
 - **Recommended editor**: Visual Studio Code
-- **Package manager**: Yarn v4, installed via [Corepack](https://yarnpkg.com/getting-started/install). See [the package manager section in CONTRIBUTING.md](./.github/CONTRIBUTING.md#package-manager) for details.
+- **Package manager**: Yarn v6, installed via [Yarn Switch](https://v6.yarnpkg.com/concepts/switch). See [the package manager section in CONTRIBUTING.md](./.github/CONTRIBUTING.md#package-manager) for details.
 
 To get started:
 
 ```bash
-corepack enable
+curl -sS https://repo.yarnpkg.com/install | bash # Install Yarn Switch, then restart your terminal
 yarn install
 ```
 
@@ -39,7 +39,7 @@ yarn vitest run src/array/chunk   # Run tests for a specific function
 yarn tsc --noEmit                 # Typecheck
 
 # In the repository root
-yarn lint                         # oxlint on es-toolkit and docs (type-aware, see packages/es-toolkit/.oxlintrc.json)
+yarn lint                         # oxlint on every workspace (type-aware, see .oxlintrc.json in each one)
 yarn format                       # oxfmt on the whole repository
 yarn lint:docs                    # Compare reference doc translations with the English pages
 ```
@@ -56,6 +56,9 @@ packages/es-toolkit/            The `es-toolkit` package
     {category}/index.ts         Per-category barrel re-exports
   benchmarks/                   Vitest benchmark suite
   tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
+packages/unplugin/              The `@es-toolkit/unplugin` bundler plugin
+  src/                          Implementation and tests. Build es-toolkit first with `yarn workspace es-toolkit build`
+  fixtures/                     Apps for the bundler tests, which install the packed packages with npm (`yarn workspace @es-toolkit/unplugin test:integration`)
 docs/
   reference/{category}/{fn}.md          English reference docs
   ko/reference/{category}/{fn}.md       Korean reference docs
@@ -148,7 +151,7 @@ Do not edit `CHANGELOG.md` in a pull request. Maintainers update it at every rel
 
 ## Adding dependencies
 
-es-toolkit is a **zero-dependency** library. Do not add anything to `dependencies` or `peerDependencies`. Only `devDependencies` are acceptable, and even there, prefer to avoid new packages unless they are clearly necessary for tooling.
+es-toolkit is a **zero-dependency** library. Do not add anything to `dependencies` or `peerDependencies`. This does not apply to `packages/unplugin`, which runs at build time. Only `devDependencies` are acceptable, and even there, prefer to avoid new packages unless they are clearly necessary for tooling.
 
 ## Changelog
 
