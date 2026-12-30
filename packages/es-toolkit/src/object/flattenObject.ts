@@ -1,3 +1,4 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import { isPlainObject } from '../predicate/isPlainObject.ts';
 
 interface FlattenObjectOptions {
@@ -77,6 +78,10 @@ function flattenObjectImpl(
 
     if (Array.isArray(value) && !preserveArrays && value.length > 0) {
       Object.assign(result, flattenObjectImpl(value, prefixedKey, delimiter, preserveArrays));
+      continue;
+    }
+
+    if (isUnsafeProperty(prefixedKey)) {
       continue;
     }
 

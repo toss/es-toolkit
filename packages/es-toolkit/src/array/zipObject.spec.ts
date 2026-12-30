@@ -9,4 +9,12 @@ describe('zipObject', () => {
 
     expect(zipObject(['a', 'b'], [1, 2, 3])).toEqual({ a: 1, b: 2 });
   });
+
+  it('should skip a `__proto__` key instead of using it as the prototype', () => {
+    const result: any = zipObject(['__proto__', 'a'], [{ isAdmin: true }, 1]);
+
+    expect(Object.keys(result)).toEqual(['a']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });
