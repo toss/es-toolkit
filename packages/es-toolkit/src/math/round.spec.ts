@@ -99,6 +99,11 @@ describe('round function', () => {
     expect(round(NaN, -325)).toBeNaN();
   });
 
+  it('keeps tiny numbers when the precision is beyond what a double can hold', () => {
+    expect(round(1e-320, 400)).toBe(1e-320);
+    expect(round(1.234e-300, 309)).toBe(1.234e-300);
+  });
+
   it('handles edge cases where precision is not integer', () => {
     const value = 1.2345;
     const precision = 3.1;

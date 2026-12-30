@@ -20,24 +20,18 @@ export function round(value: number, precision = 0): number {
   if (!Number.isInteger(precision)) {
     throw new Error('Precision must be an integer.');
   }
-  if (!Number.isFinite(value) || value === 0) {
-    return value;
-  }
-
-  const multiplier = Math.pow(10, precision);
-
-  if (precision <= 0) {
-    if (multiplier === 0) {
-      return value < 0 ? -0 : 0;
-    }
-
-    return Math.round(value * multiplier) / multiplier;
-  }
-
+  // `10 ** precision` underflows to 0 below -323, and `0 / 0` would be `NaN`. Even the smallest
+  // double scales every finite value below 0.5, so they still round to zero.
+  const multiplier = Math.max(Math.pow(10, precision), Number.MIN_VALUE);
   const scaled = value * multiplier;
 
-  // Doubles at or above 2^52 have no fractional part left to round.
-  if (Math.abs(scaled) >= 2 ** 52) {
+  if (precision <= 0) {
+    return Math.round(scaled) / multiplier;
+  }
+
+  // Doubles at or above 2^52 have no fractional part left to round. The comparison is negated so
+  // that `0 * Infinity`, which is `NaN` when `10 ** precision` overflows, also returns `value`.
+  if (!(Math.abs(scaled) < 2 ** 52)) {
     return value;
   }
 
