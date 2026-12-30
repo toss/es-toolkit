@@ -1,6 +1,7 @@
 import { cloneDeepWith } from './cloneDeepWith.ts';
 import { keysIn } from './keysIn.ts';
 import { unset } from './unset.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
 import { isDeepKey } from '../_internal/isDeepKey.ts';
 import type { Many } from '../_internal/Many.ts';
@@ -108,7 +109,7 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
           const arrayLikeKeys = Array.from(keys as PropertyKey[]);
 
           for (let j = 0; j < arrayLikeKeys.length; j++) {
-            unset(result, arrayLikeKeys[j]);
+            unsetKey(result, arrayLikeKeys[j]);
           }
         }
 
@@ -117,13 +118,23 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
       case 'string':
       case 'symbol':
       case 'number': {
-        unset(result, keys);
+        unsetKey(result, keys);
         break;
       }
     }
   }
 
   return result;
+}
+
+function unsetKey(object: any, key: PropertyKey): void {
+  // `unset` never deletes `__proto__`, but deleting it here only removes the own key copied by `cloneInOmit`.
+  if (key === '__proto__') {
+    delete object[key];
+    return;
+  }
+
+  unset(object, key);
 }
 
 function cloneInOmit<T extends object>(obj: T, keys: Array<Many<PropertyKey>>): Partial<T> {
@@ -142,7 +153,7 @@ function shallowCloneInOmit<T extends object>(obj: T): Partial<T> {
 
   for (let i = 0; i < keysToCopy.length; i++) {
     const key = keysToCopy[i];
-    result[key] = obj[key];
+    assignOwnValue(result, key, obj[key]);
   }
 
   return result;
@@ -154,13 +165,17 @@ function deepCloneInOmit<T extends object>(obj: T): Partial<T> {
 
   for (let i = 0; i < keysToCopy.length; i++) {
     const key = keysToCopy[i];
-    result[key] = cloneDeepWith(obj[key], valueToClone => {
-      if (isPlainObject(valueToClone)) {
-        return undefined;
-      }
+    assignOwnValue(
+      result,
+      key,
+      cloneDeepWith(obj[key], valueToClone => {
+        if (isPlainObject(valueToClone)) {
+          return undefined;
+        }
 
-      return valueToClone;
-    });
+        return valueToClone;
+      })
+    );
   }
 
   return result;

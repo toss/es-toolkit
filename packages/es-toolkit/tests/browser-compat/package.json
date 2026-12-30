@@ -22,7 +22,7 @@
     "babel-loader": "^9.2.1",
     "core-js": "^3.50.0",
     "terser": "^5.49.2",
-    "typescript": "^5.8.2",
+    "typescript": "^6.0.3",
     "vite": "^7.3.4",
     "webpack": "^5.97.1",
     "webpack-cli": "^5.1.4"

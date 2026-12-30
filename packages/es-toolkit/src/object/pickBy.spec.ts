@@ -66,4 +66,13 @@ describe('pickBy', () => {
       return true;
     });
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const result: any = pickBy(source, () => true);
+
+    expect(Object.keys(result)).toEqual(['x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });

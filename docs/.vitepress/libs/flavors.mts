@@ -81,6 +81,7 @@ export const flavors = [
       { labelKey: 'introduction', slug: 'intro' },
       { labelKey: 'installation', slug: 'usage' },
       { labelKey: 'bundleSize', slug: 'bundle-size' },
+      { labelKey: 'bundlerPlugin', slug: 'bundler-plugin' },
       { labelKey: 'performance', slug: 'performance' },
       { labelKey: 'browserSupport', slug: 'browser-support' },
       { labelKey: 'aiIntegration', slug: 'ai-integration' },
@@ -135,6 +136,7 @@ export const flavors = [
     guideItems: [
       { labelKey: 'introduction', slug: 'intro' },
       { labelKey: 'environmentSupport', slug: 'environment-support' },
+      { labelKey: 'bundlerPlugin', slug: 'bundler-plugin' },
     ],
     categories: ['array', 'function', 'math', 'object', 'predicate', 'string', 'util'],
     sections: [],

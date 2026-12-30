@@ -28,8 +28,6 @@ describe('isMatchWith', () => {
       [object1.b.b, object2.b.b, 'b', object1.b, object2.b],
     ];
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
     isMatchWith(object1, object2, function () {
       // eslint-disable-next-line prefer-rest-params
       argsList.push(Array.prototype.slice.call(arguments, 0, -1));
@@ -85,8 +83,6 @@ describe('isMatchWith', () => {
   it('should provide `stack` to `customizer`', () => {
     let actual: unknown;
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
     isMatchWith({ a: 1 }, { a: 1 }, function (...args: unknown[]) {
       actual = last(args);
     });
@@ -135,8 +131,6 @@ describe('isMatchWith', () => {
 
           const minimumExpectedCalls = 2;
 
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-expect-error
           isMatchWith({ a: pair[0] }, { a: pair[1] }, function (...args: unknown[]) {
             argsList.push(args.slice(0, -1));
           });

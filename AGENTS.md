@@ -21,12 +21,12 @@ es-toolkit is a zero-dependency library and ships with no runtime dependencies.
 
 - **Primary environment**: Node.js v24 (see `.nvmrc` for the exact version)
 - **Recommended editor**: Visual Studio Code
-- **Package manager**: Yarn v4, installed via [Corepack](https://yarnpkg.com/getting-started/install). See [the package manager section in CONTRIBUTING.md](./.github/CONTRIBUTING.md#package-manager) for details.
+- **Package manager**: Yarn v6, installed via [Yarn Switch](https://v6.yarnpkg.com/concepts/switch). See [the package manager section in CONTRIBUTING.md](./.github/CONTRIBUTING.md#package-manager) for details.
 
 To get started:
 
 ```bash
-corepack enable
+curl -sS https://repo.yarnpkg.com/install | bash # Install Yarn Switch, then restart your terminal
 yarn install
 ```
 
@@ -39,7 +39,7 @@ yarn vitest run src/array/chunk   # Run tests for a specific function
 yarn tsc --noEmit                 # Typecheck
 
 # In the repository root
-yarn lint                         # oxlint on es-toolkit and docs (type-aware, see packages/es-toolkit/.oxlintrc.json)
+yarn lint                         # oxlint on every workspace (type-aware, see .oxlintrc.json in each one)
 yarn format                       # oxfmt on the whole repository
 yarn lint:docs                    # Compare reference doc translations with the English pages
 ```
@@ -56,6 +56,9 @@ packages/es-toolkit/            The `es-toolkit` package
     {category}/index.ts         Per-category barrel re-exports
   benchmarks/                   Vitest benchmark suite
   tests/types/                  Type tests comparing `es-toolkit/compat` with `@types/lodash` (run with `yarn workspace type-tests test`)
+packages/unplugin/              The `@es-toolkit/unplugin` bundler plugin
+  src/                          Implementation and tests. Build es-toolkit first with `yarn workspace es-toolkit build`
+  fixtures/                     Apps for the bundler tests, which install the packed packages with npm (`yarn workspace @es-toolkit/unplugin test:integration`)
 docs/
   reference/{category}/{fn}.md          English reference docs
   ko/reference/{category}/{fn}.md       Korean reference docs
@@ -92,6 +95,51 @@ For the full text, see [Section 1 of CONTRIBUTING.md](./.github/CONTRIBUTING.md#
 - In tests, call the function directly inside `it()` instead of using `it.each()`, `test.for()`, or `describe.each()`. ESLint enforces this in `*.spec.ts` files.
 
 For the full text, see [Section 2 of CONTRIBUTING.md](./.github/CONTRIBUTING.md#2-coding-conventions).
+
+The rules below apply to new code in every package, including tests and scripts. Where they differ from the code around them, don't rewrite that code just to follow them.
+
+### Functions and flow
+
+- Write a file so it reads top to bottom: the exported or entry function first, then its private helpers in the order they are called.
+- Keep one flow in one function, even when it is long. Don't break a `switch` or a sequence of steps into many small functions, and don't fold three or four similar blocks into a callback or a config object; repeat them.
+- Don't write private helpers shorter than six lines; write the expression where it is used. Split a function only when the result has named parts (one function per part), when recursion needs extra arguments (`{fn}Impl`), when two or more files use it, or for one I/O step worth a name.
+- Don't declare functions inside functions, and don't let a helper capture the outer function's variables; pass state as arguments. The exception is a factory that builds and returns one function, like `debounce`.
+- Private helpers don't take behavior as callback parameters. Return a value and let the caller branch on it.
+- Helpers compute and return values. The entry function writes files, logs, and accumulates results. A function that returns a value doesn't also change outside state.
+- Use `function` declarations. Use arrow functions only for short callbacks passed as arguments, like `x => x.name`.
+- Return, `continue`, or `throw` early instead of using `else`. Compare with `== null` and `!= null`. Put a blank line after each step (a group of declarations, an `if` block, an `await`), and wrap `case` bodies in braces.
+- Use `for...of` or an indexed `for` instead of `forEach`, too. Collect results with `push`.
+- Check a missing or invalid value once, where it comes in, and return or throw. After that, work with the narrowed type instead of repeating `!= null` checks or passing `T | null` to the next function.
+- Don't cover a case that can't happen with a default like `?? ''`; throw an `Error` that says what should have been there. Use a default only when its absence is normal, such as an option the user left out.
+- Keep a module-level constant only when two or more places use it. Otherwise write the value where it is used, or name it with a local variable.
+- Throw `new Error(...)` with a template string that names what is missing and where. If every error a package throws needs the same treatment, make one error class named after the package instead of a `create...Error()` function.
+- Prefer `await` to synchronous calls such as `execFileSync` and `readFileSync`, in tests and scripts too.
+- Write multi-line strings with `dedent` instead of joining an array of lines with `'\n'`.
+
+### Names and types
+
+- A name says what the function returns: `toX` converts to X, `getX` reads X, `createX` or `generateX` builds X, and `isX`, `hasX`, `areX` return booleans. Name maps `{value}By{key}`, like `docById`. Avoid `...Of` and `print...` names, and verbs without an object such as `keep` or `move`.
+- Don't abbreviate (`pendingArgs`, `resolvedPath`), and put units in names (`debounceMs`).
+- A generic name like `Transformer`, `Handler`, or `Context` must have the signature that the name suggests. If the code does a specific job, put the job in the name (`LodashTransformer`).
+- Don't put a bare noun flag like `lodash: boolean` in a `scope`, `options`, or `context` object, and don't pass flags down through layers. Leave the piece out of the list instead of switching it off. Keep the logic of one concern in one folder, and keep domain words out of the generic layer.
+- A lower layer defines its own options type, and the upper layer extends it. A lower layer never imports the upper layer's types.
+- When two values travel together through three or more function signatures, make them one interface (`interface ModuleEntity { id: string; code: string }`). Two values of the same kind being compared, like `isEqual(a, b)`, stay separate.
+- Group options that share a prefix into objects (`exclude.files`, `exclude.functionNames`), and use the same shape in public options, internal options, tests, and docs.
+
+### Comments
+
+- Don't write JSDoc for non-exported declarations, local variables, or constants. A JSDoc that only restates the name is worse than none; exported functions get JSDoc that describes the behavior with an `@example`.
+- A line comment states one fact that the code can't show, and only when removing it would lead the next person to a bug. Don't describe layers, folders, or file paths in comments; names and folders do that.
+
+### Tests
+
+- Name suites after the function (`describe('chunk')`), and tests `it('should ...')`.
+- Build what a test needs inside each `it`. Don't use `beforeEach`, `afterEach`, `beforeAll`, or `afterAll`. When something needs cleanup, get it from a function that returns a disposable object and hold it with `using` or `await using`.
+- Create temporary files and directories with `@fixture-kit/core` (`await using fixture = await Fixture.create({ ... })`), not with `fs.mkdtemp` and `fs.rm`.
+- Separate arranging, acting, and asserting with blank lines.
+- Give each distinct input its own `it`, and say in its title what is different, so that a failing test's name tells which case broke.
+- Assign the result to a variable before `expect` when the expression has a call with arguments, a property access, or spans lines. A short call like `expect(chunk([1, 2, 3], 2))` can stay inline.
+- To share assertions, add a matcher with `expect.extend`, one matcher per file, instead of writing `expectX()` or `assertX()` helpers.
 
 ## Development workflow
 
@@ -148,7 +196,7 @@ Do not edit `CHANGELOG.md` in a pull request. Maintainers update it at every rel
 
 ## Adding dependencies
 
-es-toolkit is a **zero-dependency** library. Do not add anything to `dependencies` or `peerDependencies`. Only `devDependencies` are acceptable, and even there, prefer to avoid new packages unless they are clearly necessary for tooling.
+es-toolkit is a **zero-dependency** library. Do not add anything to `dependencies` or `peerDependencies`. This does not apply to `packages/unplugin`, which runs at build time. Only `devDependencies` are acceptable, and even there, prefer to avoid new packages unless they are clearly necessary for tooling.
 
 ## Changelog
 
