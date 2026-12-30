@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Creates a new object composed of the picked object properties.
  *
@@ -21,7 +23,7 @@ export function pick<T extends Record<string, any>, K extends keyof T>(obj: T, k
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
 
-    if (Object.hasOwn(obj, key)) {
+    if (Object.hasOwn(obj, key) && !isUnsafeProperty(key)) {
       result[key] = obj[key];
     }
   }

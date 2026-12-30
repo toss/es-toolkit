@@ -1,4 +1,5 @@
 import { keysIn } from './keysIn.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { eq } from '../util/eq.ts';
 
 /**
@@ -148,7 +149,7 @@ function assignInImpl(object: any, source: any): any {
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
     if (!(key in object) || !eq(object[key], source[key])) {
-      object[key] = source[key];
+      assignOwnValue(object, key, source[key]);
     }
   }
 }

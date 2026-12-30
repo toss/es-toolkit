@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Creates a new object with the same keys as the given object, but with values generated
  * by running each own enumerable property of the object through the iteratee function.
@@ -25,6 +27,11 @@ export function mapValues<T extends object, K extends keyof T, V>(
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i] as K;
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     const value = object[key];
 
     result[key] = getNewValue(value, key, object);

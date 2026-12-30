@@ -151,4 +151,13 @@ describe('compat/pick', () => {
     expect(pick({ a: { b: 1, c: 2 } }, [path])).toEqual({ a: { b: 1 } });
     expect(pick({ a: { b: 1 }, 'a.b': 2 }, path)).toEqual({ 'a.b': 2 });
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype, like lodash', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const result: any = pick(source, ['x', '__proto__']);
+
+    expect(Object.keys(result)).toEqual(['x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });

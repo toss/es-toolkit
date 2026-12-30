@@ -163,4 +163,26 @@ describe('omit', () => {
     const object = { a: { '': 1, b: 2 }, '': { c: 3, d: 4 } };
     expect(omit(object, ['a.', '.c'])).toEqual({ a: { b: 2 }, '': { d: 4 } });
   });
+
+  it('should keep an own `__proto__` key instead of using it as the prototype, like lodash', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+    const result: any = omit(source, 'y');
+
+    expect(Object.keys(result)).toEqual(['__proto__', 'x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(result, '__proto__')?.value).toEqual({ isAdmin: true });
+  });
+
+  it('should omit an own `__proto__` key without changing the prototype, like lodash', () => {
+    const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
+
+    for (const path of ['__proto__', ['__proto__']]) {
+      const result: any = omit(source, path);
+
+      expect(Object.keys(result)).toEqual(['x']);
+      expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+      expect(result.isAdmin).toBeUndefined();
+    }
+  });
 });

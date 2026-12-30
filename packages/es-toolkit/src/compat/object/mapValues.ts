@@ -1,6 +1,6 @@
 import { identity } from '../../function/identity.ts';
-import { mapValues as mapValuesToolkit } from '../../object/mapValues.ts';
 import type { ArrayIterator } from '../_internal/ArrayIterator.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import type { ObjectIterator } from '../_internal/ObjectIterator.ts';
 import type { StringIterator } from '../_internal/StringIterator.ts';
 import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
@@ -172,5 +172,14 @@ export function mapValues(object: any, getNewValue: ValueIteratee<any> = identit
     return {};
   }
 
-  return mapValuesToolkit(object, iteratee(getNewValue));
+  const getValue = iteratee(getNewValue);
+  const result: Record<string, any> = {};
+  const keys = Object.keys(object);
+
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    assignOwnValue(result, key, getValue(object[key], key, object));
+  }
+
+  return result;
 }
