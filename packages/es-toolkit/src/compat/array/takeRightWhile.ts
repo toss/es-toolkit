@@ -1,6 +1,5 @@
 import { identity } from '../../function/identity.ts';
 import type { ListIteratee } from '../_internal/ListIteratee.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { iteratee as createIteratee } from '../util/iteratee.ts';
 
@@ -94,7 +93,7 @@ export function takeRightWhile<T>(
     return [];
   }
 
-  const array = toArray(_array);
+  const array = Array.from(_array);
   const shouldTake = createIteratee(predicate ?? identity);
 
   let index = array.length - 1;

@@ -1,5 +1,4 @@
 import type { ListIteratee } from '../_internal/ListIteratee.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { identity } from '../function/identity.ts';
 import { negate } from '../function/negate.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
@@ -95,7 +94,7 @@ export function takeWhile<T>(
     return [];
   }
 
-  const _array = toArray(array);
+  const _array = Array.from(array);
   const index = _array.findIndex(negate(iteratee(predicate ?? identity)));
 
   return index === -1 ? _array : _array.slice(0, index);

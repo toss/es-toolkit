@@ -97,4 +97,12 @@ describe('dropWhile', () => {
     expect(dropWhile([1, 2, 0], null)).toEqual([0]);
     expect(dropWhile([1, 2, 0], undefined)).toEqual([0]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = dropWhile(array, value => value === 1);
+
+    expect(result).toStrictEqual([undefined, 3]);
+  });
 });

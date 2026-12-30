@@ -1,5 +1,4 @@
 import { dropRight as dropRightToolkit } from '../../array/dropRight.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { toInteger } from '../util/toInteger.ts';
 
@@ -44,5 +43,5 @@ export function dropRight<T>(array: ArrayLike<T> | null | undefined, itemsCount 
   }
   itemsCount = guard ? 1 : toInteger(itemsCount);
 
-  return dropRightToolkit(toArray(array), itemsCount);
+  return dropRightToolkit(Array.from(array), itemsCount);
 }

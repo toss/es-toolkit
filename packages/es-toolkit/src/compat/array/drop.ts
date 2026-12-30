@@ -1,5 +1,4 @@
 import { drop as dropToolkit } from '../../array/drop.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { toInteger } from '../util/toInteger.ts';
 
@@ -27,5 +26,5 @@ export function drop<T>(array: ArrayLike<T> | null | undefined, itemsCount = 1, 
   }
   itemsCount = guard ? 1 : toInteger(itemsCount);
 
-  return dropToolkit(toArray(array), itemsCount);
+  return dropToolkit(Array.from(array), itemsCount);
 }

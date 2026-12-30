@@ -45,4 +45,12 @@ describe('take', () => {
   it('should work as an iteratee for methods like `_.map`', () => {
     expect([[1, 2], [3, 4], [5]].map(take)).toEqual([[1], [3], [5]]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = take(array, 2);
+
+    expect(result).toStrictEqual([1, undefined]);
+  });
 });

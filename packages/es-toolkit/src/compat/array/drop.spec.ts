@@ -60,4 +60,12 @@ describe('drop', () => {
     expect(drop([1, 2, 3])).toEqual([2, 3]);
     expect(drop([1, 2, 3], undefined)).toEqual([2, 3]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = drop(array);
+
+    expect(result).toStrictEqual([undefined, 3]);
+  });
 });

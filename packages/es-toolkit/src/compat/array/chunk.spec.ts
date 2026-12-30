@@ -70,4 +70,12 @@ describe('chunk', () => {
     expect(chunk([], Infinity)).toEqual([]);
     expect(chunk({ length: 0 }, Infinity)).toEqual([]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = chunk(array);
+
+    expect(result).toStrictEqual([[1], [undefined], [3]]);
+  });
 });

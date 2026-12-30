@@ -1,7 +1,6 @@
 import { dropWhile as dropWhileToolkit } from '../../array/dropWhile.ts';
 import { identity } from '../../function/identity.ts';
 import type { ListIteratee } from '../_internal/ListIteratee.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { property } from '../object/property.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { matches } from '../predicate/matches.ts';
@@ -35,7 +34,7 @@ export function dropWhile<T>(array: ArrayLike<T> | null | undefined, predicate?:
     return [];
   }
 
-  return dropWhileImpl(toArray(array), predicate ?? identity);
+  return dropWhileImpl(Array.from(array), predicate ?? identity);
 }
 
 function dropWhileImpl<T>(arr: readonly T[], predicate: ListIteratee<T>): T[] {

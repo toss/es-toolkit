@@ -59,4 +59,12 @@ describe('takeRightWhile', () => {
     expect(takeRightWhile('hello', char => char !== 'h')).toEqual(['e', 'l', 'l', 'o']);
     expect(takeRightWhile('hello')).toEqual(['h', 'e', 'l', 'l', 'o']);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = takeRightWhile(array, () => true);
+
+    expect(result).toStrictEqual([1, undefined, 3]);
+  });
 });

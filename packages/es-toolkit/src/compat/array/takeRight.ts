@@ -1,5 +1,4 @@
 import { takeRight as takeRightToolkit } from '../../array/takeRight.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { toInteger } from '../util/toInteger.ts';
 
@@ -57,5 +56,5 @@ export function takeRight<T>(arr: ArrayLike<T> | null | undefined, count = 1, gu
     return [];
   }
 
-  return takeRightToolkit(toArray(arr), count);
+  return takeRightToolkit(Array.from(arr), count);
 }

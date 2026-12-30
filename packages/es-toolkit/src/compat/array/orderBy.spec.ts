@@ -287,4 +287,12 @@ describe('orderBy', () => {
     // `desc` reverses the priority order: `undefined` (higher priority) comes first
     expect(orderBy([{ a: null }, { a: { b: null } }], ['a.b'], ['desc'])).toEqual([{ a: null }, { a: { b: null } }]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = orderBy(array);
+
+    expect(result).toStrictEqual([1, 3, undefined]);
+  });
 });

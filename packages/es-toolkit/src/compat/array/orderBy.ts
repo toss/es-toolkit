@@ -219,7 +219,7 @@ export function orderBy<T = any>(collection: any, criteria?: any, orders?: any, 
   });
 
   // Array.prototype.sort() always shifts the `undefined` values to the end of the array. So we have to prevent it by using a wrapper object.
-  const preparedCollection = (collection as T[]).map(item => ({
+  const preparedCollection = Array.from(collection as T[], item => ({
     original: item,
     criteria: preparedCriteria.map((criterion: any) => getValueByCriterion(criterion, item)),
   }));

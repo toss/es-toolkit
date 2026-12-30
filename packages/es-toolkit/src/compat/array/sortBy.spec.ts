@@ -212,4 +212,12 @@ describe('sortBy', () => {
     expect(sortBy([3, 1, 2], 'b')).toEqual([3, 1, 2]);
     expect(sortBy(['c', 'a', 'b'], 'x')).toEqual(['c', 'a', 'b']);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = sortBy(array);
+
+    expect(result).toStrictEqual([1, 3, undefined]);
+  });
 });

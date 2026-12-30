@@ -1,5 +1,4 @@
 import { take as takeToolkit } from '../../array/take.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { toInteger } from '../util/toInteger.ts';
 
@@ -58,5 +57,5 @@ export function take<T>(arr: ArrayLike<T> | null | undefined, count = 1, guard?:
     return [];
   }
 
-  return takeToolkit(toArray(arr), count);
+  return takeToolkit(Array.from(arr), count);
 }

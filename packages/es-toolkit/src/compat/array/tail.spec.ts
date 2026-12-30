@@ -47,4 +47,12 @@ describe('tail', () => {
     expect(tail('123')).toEqual(['2', '3']);
     expect(tail(args)).toEqual([2, 3]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = tail(array);
+
+    expect(result).toStrictEqual([undefined, 3]);
+  });
 });

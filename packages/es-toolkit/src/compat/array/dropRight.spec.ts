@@ -60,4 +60,12 @@ describe('dropRight', () => {
   it('should support default itemsCount', () => {
     expect(dropRight([1, 2, 3, 4, 5])).toEqual([1, 2, 3, 4]);
   });
+
+  it('should treat sparse array holes as `undefined`', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const array = [1, , 3];
+    const result = dropRight(array);
+
+    expect(result).toStrictEqual([1, undefined]);
+  });
 });
