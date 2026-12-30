@@ -1,5 +1,5 @@
-import { setProperty } from '../../_internal/setProperty.ts';
 import { isPrimitive } from '../../predicate/isPrimitive.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { getTag } from '../_internal/getTag.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
 import {
@@ -217,7 +217,7 @@ function isCloneableObject(object: any): boolean {
 function copyOwnProperties(target: any, source: any): void {
   for (const key in source) {
     if (hasOwn(source, key)) {
-      setProperty(target, key, source[key]);
+      assignOwnValue(target, key, source[key]);
     }
   }
 }
@@ -237,7 +237,7 @@ function cloneStringObjectProperties(target: any, source: any): void {
 
   for (const key in source) {
     if (hasOwn(source, key) && (Number.isNaN(Number(key)) || Number(key) >= stringLength)) {
-      setProperty(target, key, source[key]);
+      assignOwnValue(target, key, source[key]);
     }
   }
 }

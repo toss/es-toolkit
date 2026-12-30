@@ -37,12 +37,11 @@ describe('mapKeys', () => {
     expect(mapKeys({ a: 1, b: 2, c: 3 }, value => value)).toEqual({ 1: 1, 2: 2, 3: 3 });
   });
 
-  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
-    const mapped = mapKeys({ a: { isAdmin: true } }, () => '__proto__');
+  it('should skip a `__proto__` key instead of using it as the prototype', () => {
+    const result: any = mapKeys({ a: { isAdmin: true }, b: 1 }, (_value, key) => (key === 'a' ? '__proto__' : key));
 
-    expect(Object.keys(mapped)).toEqual(['__proto__']);
-    expect(Object.getPrototypeOf(mapped)).toBe(Object.prototype);
-    expect((mapped as any).isAdmin).toBeUndefined();
-    expect(Object.getOwnPropertyDescriptor(mapped, '__proto__')?.value).toEqual({ isAdmin: true });
+    expect(Object.keys(result)).toEqual(['b']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
   });
 });

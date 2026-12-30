@@ -53,7 +53,7 @@ describe('zipObject', () => {
     expect(zipObject(['a', 'b'], null)).toEqual({ a: undefined, b: undefined });
   });
 
-  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+  it('should keep an own `__proto__` key instead of using it as the prototype, like lodash', () => {
     const result: any = zipObject(['__proto__', 'x'], [{ isAdmin: true }, 1]);
 
     expect(Object.keys(result)).toEqual(['__proto__', 'x']);

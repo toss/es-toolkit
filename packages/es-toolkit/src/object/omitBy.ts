@@ -1,4 +1,4 @@
-import { setProperty } from '../_internal/setProperty.ts';
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import type { ObjectKeys } from '../types/ObjectKeys.ts';
 
 /**
@@ -30,11 +30,16 @@ export function omitBy<T extends Record<string, any>>(
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     const objectKey = key as keyof T;
     const value = obj[objectKey];
 
     if (!shouldOmit(value, key)) {
-      setProperty(result, objectKey, value);
+      result[objectKey] = value;
     }
   }
 

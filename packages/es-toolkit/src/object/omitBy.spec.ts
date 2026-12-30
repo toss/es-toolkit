@@ -67,13 +67,12 @@ describe('omitBy', () => {
     });
   });
 
-  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+  it('should skip an own `__proto__` key instead of using it as the prototype', () => {
     const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
-    const omitted: any = omitBy(source, (_v, k) => k === 'x');
+    const result: any = omitBy(source, () => false);
 
-    expect(Object.keys(omitted)).toEqual(['__proto__']);
-    expect(Object.getPrototypeOf(omitted)).toBe(Object.prototype);
-    expect(omitted.isAdmin).toBeUndefined();
-    expect(Object.getOwnPropertyDescriptor(omitted, '__proto__')?.value).toEqual({ isAdmin: true });
+    expect(Object.keys(result)).toEqual(['x']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
   });
 });

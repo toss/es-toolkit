@@ -1,7 +1,7 @@
 import { get } from './get.ts';
 import { has } from './has.ts';
 import { set } from './set.ts';
-import { setProperty } from '../../_internal/setProperty.ts';
+import { isUnsafeProperty } from '../../_internal/isUnsafeProperty.ts';
 import { hasOwn } from '../_internal/hasOwn.ts';
 import type { Many } from '../_internal/Many.ts';
 import { toKey } from '../_internal/toKey.ts';
@@ -111,8 +111,8 @@ export function pick<T extends object, U extends keyof T>(
         continue;
       }
 
-      if (typeof key === 'string' && hasOwn(object, key)) {
-        setProperty(result, key, object[key]);
+      if (typeof key === 'string' && hasOwn(object, key) && !isUnsafeProperty(key)) {
+        result[key] = object[key];
       } else {
         set(result, key, value);
       }

@@ -47,7 +47,7 @@ describe('assignWith', () => {
     expect(booleanTarget.a).toBe(1);
   });
 
-  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+  it('should keep an own `__proto__` key instead of using it as the prototype, like lodash', () => {
     const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
     const result: any = assignWith({}, source);
 

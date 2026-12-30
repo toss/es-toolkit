@@ -1,4 +1,4 @@
-import { setProperty } from '../_internal/setProperty.ts';
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 
 /**
  * Creates a new object with the same keys as the given object, but with values generated
@@ -27,9 +27,14 @@ export function mapValues<T extends object, K extends keyof T, V>(
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i] as K;
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
     const value = object[key];
 
-    setProperty(result, key, getNewValue(value, key, object));
+    result[key] = getNewValue(value, key, object);
   }
 
   return result;

@@ -1,4 +1,3 @@
-import { setProperty } from '../_internal/setProperty.ts';
 import { isPrimitive } from '../predicate/isPrimitive.ts';
 import { isTypedArray } from '../predicate/isTypedArray.ts';
 
@@ -76,9 +75,8 @@ export function clone<T>(obj: T): T {
     }
 
     newError.stack = obj.stack;
-    assignOwnProperties(newError, obj);
 
-    return newError;
+    return assignProperties(newError, obj, prototype);
   }
 
   if (typeof File !== 'undefined' && obj instanceof File) {
@@ -87,30 +85,18 @@ export function clone<T>(obj: T): T {
   }
 
   if (typeof obj === 'object') {
-    const newObject = Object.create(prototype);
-    return assignOwnProperties(newObject, obj);
+    return assignProperties(Object.create(prototype), obj, prototype);
   }
 
   return obj;
 }
 
-function assignOwnProperties<T extends object>(target: T, source: any): T {
-  if (!Object.hasOwn(source, '__proto__')) {
-    return Object.assign(target, source);
-  }
+function assignProperties<T extends object>(target: T, source: any, prototype: object): T {
+  Object.assign(target, source);
 
-  const keys = Object.keys(source);
-  for (let i = 0; i < keys.length; i++) {
-    const key = keys[i];
-    setProperty(target, key, source[key]);
-  }
-
-  const symbols = Object.getOwnPropertySymbols(source);
-  for (let i = 0; i < symbols.length; i++) {
-    const symbol = symbols[i];
-    if (Object.prototype.propertyIsEnumerable.call(source, symbol)) {
-      (target as any)[symbol] = source[symbol];
-    }
+  // `Object.assign` sets the prototype from an own `__proto__` key. Restore it so that the key is skipped.
+  if (Object.hasOwn(source, '__proto__')) {
+    Object.setPrototypeOf(target, prototype);
   }
 
   return target;

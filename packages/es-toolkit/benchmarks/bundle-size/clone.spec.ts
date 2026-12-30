@@ -9,11 +9,11 @@ describe('clone bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'clone');
-    expect(bundleSize).toMatchInlineSnapshot(`1417`);
+    expect(bundleSize).toMatchInlineSnapshot(`1079`);
   });
 
   it('es-toolkit/compat', async () => {
     const bundleSize = await getBundleSize('es-toolkit/compat', 'clone');
-    expect(bundleSize).toMatchInlineSnapshot(`2767`);
+    expect(bundleSize).toMatchInlineSnapshot(`2766`);
   });
 });

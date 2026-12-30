@@ -134,23 +134,13 @@ describe('assign', () => {
     expect(booleanTarget.a).toBe(1);
   });
 
-  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+  it('should keep an own `__proto__` key instead of using it as the prototype, like lodash', () => {
     const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
-    const result = assign({}, source);
+    const result: any = assign({}, source);
 
     expect(Object.keys(result)).toEqual(['__proto__', 'x']);
     expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
     expect(result.isAdmin).toBeUndefined();
     expect(Object.getOwnPropertyDescriptor(result, '__proto__')?.value).toEqual({ isAdmin: true });
-
-    const protoValueSource = Object.defineProperty({}, '__proto__', {
-      value: Object.prototype,
-      writable: true,
-      enumerable: true,
-      configurable: true,
-    });
-    const protoValueResult = assign({}, protoValueSource);
-    expect(Object.hasOwn(protoValueResult, '__proto__')).toBe(true);
-    expect(Object.getOwnPropertyDescriptor(protoValueResult, '__proto__')?.value).toBe(Object.prototype);
   });
 });

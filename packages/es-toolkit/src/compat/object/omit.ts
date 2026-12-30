@@ -1,9 +1,8 @@
 import { cloneDeepWith } from './cloneDeepWith.ts';
 import { keysIn } from './keysIn.ts';
 import { unset } from './unset.ts';
-import { setProperty } from '../../_internal/setProperty.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { getSymbolsIn } from '../_internal/getSymbolsIn.ts';
-import { hasOwn } from '../_internal/hasOwn.ts';
 import { isDeepKey } from '../_internal/isDeepKey.ts';
 import type { Many } from '../_internal/Many.ts';
 import { toKey } from '../_internal/toKey.ts';
@@ -104,17 +103,13 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
     switch (typeof keys) {
       case 'object': {
         if (Array.isArray(keys)) {
-          if (keys.length === 1 && keys[0] === '__proto__') {
-            omitSingleKey(result, '__proto__');
-          } else {
-            // A key array is a single deep path (e.g. `['a', 'b']` targets `a.b`), matching lodash.
-            unset(result, keys);
-          }
+          // A key array is a single deep path (e.g. `['a', 'b']` targets `a.b`), matching lodash.
+          unset(result, keys);
         } else {
           const arrayLikeKeys = Array.from(keys as PropertyKey[]);
 
           for (let j = 0; j < arrayLikeKeys.length; j++) {
-            omitSingleKey(result, arrayLikeKeys[j]);
+            unsetKey(result, arrayLikeKeys[j]);
           }
         }
 
@@ -123,7 +118,7 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
       case 'string':
       case 'symbol':
       case 'number': {
-        omitSingleKey(result, keys);
+        unsetKey(result, keys);
         break;
       }
     }
@@ -132,16 +127,14 @@ export function omit<T extends object>(obj: T | null | undefined, ...keysArr: Ar
   return result;
 }
 
-function omitSingleKey(result: any, key: PropertyKey): void {
+function unsetKey(object: any, key: PropertyKey): void {
+  // `unset` never deletes `__proto__`, but deleting it here only removes the own key copied by `cloneInOmit`.
   if (key === '__proto__') {
-    // Only delete an own `__proto__` data property; never modify the prototype chain.
-    if (hasOwn(result, key)) {
-      delete result[key];
-    }
+    delete object[key];
     return;
   }
 
-  unset(result, key);
+  unset(object, key);
 }
 
 function cloneInOmit<T extends object>(obj: T, keys: Array<Many<PropertyKey>>): Partial<T> {
@@ -160,7 +153,7 @@ function shallowCloneInOmit<T extends object>(obj: T): Partial<T> {
 
   for (let i = 0; i < keysToCopy.length; i++) {
     const key = keysToCopy[i];
-    setProperty(result, key, obj[key]);
+    assignOwnValue(result, key, obj[key]);
   }
 
   return result;
@@ -172,7 +165,7 @@ function deepCloneInOmit<T extends object>(obj: T): Partial<T> {
 
   for (let i = 0; i < keysToCopy.length; i++) {
     const key = keysToCopy[i];
-    setProperty(
+    assignOwnValue(
       result,
       key,
       cloneDeepWith(obj[key], valueToClone => {

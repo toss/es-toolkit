@@ -134,9 +134,9 @@ describe('assignIn', () => {
     expect(booleanTarget.a).toBe(1);
   });
 
-  it('should keep an own `__proto__` key instead of using it as the prototype', () => {
+  it('should keep an own `__proto__` key instead of using it as the prototype, like lodash', () => {
     const source = JSON.parse('{"__proto__": {"isAdmin": true}, "x": 1}');
-    const result = assignIn({}, source);
+    const result: any = assignIn({}, source);
 
     expect(Object.keys(result)).toEqual(['__proto__', 'x']);
     expect(Object.getPrototypeOf(result)).toBe(Object.prototype);

@@ -1,6 +1,5 @@
 import { keys as keysToolkit } from './keys.ts';
-import { setProperty } from '../../_internal/setProperty.ts';
-import { hasOwn } from '../_internal/hasOwn.ts';
+import { assignOwnValue } from '../_internal/assignOwnValue.ts';
 import { eq } from '../util/eq.ts';
 
 /**
@@ -148,8 +147,8 @@ function assignImpl(object: any, source: any): any {
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
-    if (!hasOwn(object, key) || !eq(object[key], source[key])) {
-      setProperty(object, key, source[key]);
+    if (!(key in object) || !eq(object[key], source[key])) {
+      assignOwnValue(object, key, source[key]);
     }
   }
 }

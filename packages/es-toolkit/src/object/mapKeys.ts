@@ -1,4 +1,4 @@
-import { setProperty } from '../_internal/setProperty.ts';
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
 import type { ObjectKeys } from '../types/ObjectKeys.ts';
 
 /**
@@ -28,8 +28,13 @@ export function mapKeys<T extends Record<PropertyKey, any>, K extends PropertyKe
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
     const value = object[key];
+    const newKey = getNewKey(value, key, object);
 
-    setProperty(result, getNewKey(value, key, object), value);
+    if (isUnsafeProperty(newKey)) {
+      continue;
+    }
+
+    result[newKey] = value;
   }
 
   return result;
