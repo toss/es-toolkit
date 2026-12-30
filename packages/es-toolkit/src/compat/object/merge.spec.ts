@@ -479,4 +479,76 @@ describe('merge', () => {
     expect(Object.keys(actual.x)).toEqual(['0']);
     expect((actual.x as any).a).toBeUndefined();
   });
+
+  it('should replace a plain object with a copy of a typed array source', () => {
+    const source = { a: new Uint8Array([9]) };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toEqual(new Uint8Array([9]));
+    expect(actual.a).not.toBe(source.a);
+  });
+
+  it('should replace a plain object with a copy of a buffer source', () => {
+    const source = { a: Buffer.from([9]) };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(Buffer.isBuffer(actual.a)).toBe(true);
+    expect(actual.a).toEqual(Buffer.from([9]));
+    expect(actual.a).not.toBe(source.a);
+  });
+
+  it('should replace a Date with a copy of a typed array source', () => {
+    const actual = merge({ a: new Date(0) }, { a: new Uint8Array([9]) });
+
+    expect(actual.a).toEqual(new Uint8Array([9]));
+  });
+
+  it('should merge a typed array source into an array copy of a typed array target', () => {
+    const actual = merge({ a: new Uint8Array([1, 2]) }, { a: new Uint8Array([9]) });
+
+    expect(actual.a).toEqual([9, 2]);
+  });
+
+  it('should merge a typed array source into an array copy of an array-like object target', () => {
+    const actual = merge({ a: { 0: 1, length: 2 } }, { a: new Uint8Array([9]) });
+
+    expect(actual.a).toEqual([9, undefined]);
+  });
+
+  it('should merge a plain object source into a new object over a function value', () => {
+    const source = { a: { b: 2 } };
+
+    const actual = merge({ a: function foo() {} }, source);
+
+    expect(actual.a).toEqual({ b: 2 });
+    expect(actual.a).not.toBe(source.a);
+  });
+
+  it('should merge a plain object source into a new object over a primitive value', () => {
+    const source = { a: { b: 2 } };
+
+    const actual = merge({ a: 1 }, source);
+
+    expect(actual.a).toEqual({ b: 2 });
+    expect(actual.a).not.toBe(source.a);
+  });
+
+  it('should keep circular references of the source in the result', () => {
+    const source: any = { x: 1 };
+    source.self = source;
+
+    const actual = merge({ a: { b: 1 } }, { a: source });
+
+    expect(actual.a.self).toBe(actual.a);
+  });
+
+  it('should merge each occurrence of a shared source object separately', () => {
+    const shared = { c: 3 };
+
+    const actual = merge({ x: { a: 1 }, y: { b: 2 } }, { x: shared, y: shared });
+
+    expect(actual).toEqual({ x: { a: 1, c: 3 }, y: { b: 2, c: 3 } });
+  });
 });
