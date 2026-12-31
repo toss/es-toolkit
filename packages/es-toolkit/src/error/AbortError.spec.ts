@@ -6,6 +6,10 @@ describe('AbortError', () => {
     expect(new AbortError()).toBeInstanceOf(Error);
   });
 
+  it('uses the documented error name', () => {
+    expect(new AbortError().name).toBe('AbortError');
+  });
+
   it('uses the default message when none is provided', () => {
     expect(new AbortError().message).toBe('The operation was aborted');
   });
@@ -30,6 +34,7 @@ describe('AbortError', () => {
       const { AbortError: FallbackAbortError } = await import('./AbortError');
       const err = new FallbackAbortError();
       expect(err).toBeInstanceOf(Error);
+      expect(err.name).toBe('AbortError');
       expect(err.message).toBe('The operation was aborted');
     });
   });

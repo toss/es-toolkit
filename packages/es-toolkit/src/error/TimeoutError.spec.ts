@@ -6,6 +6,10 @@ describe('TimeoutError', () => {
     expect(new TimeoutError()).toBeInstanceOf(Error);
   });
 
+  it('uses the documented error name', () => {
+    expect(new TimeoutError().name).toBe('TimeoutError');
+  });
+
   it('uses the default message when none is provided', () => {
     expect(new TimeoutError().message).toBe('The operation was timed out');
   });
@@ -30,6 +34,7 @@ describe('TimeoutError', () => {
       const { TimeoutError: FallbackTimeoutError } = await import('./TimeoutError');
       const err = new FallbackTimeoutError();
       expect(err).toBeInstanceOf(Error);
+      expect(err.name).toBe('TimeoutError');
       expect(err.message).toBe('The operation was timed out');
     });
   });

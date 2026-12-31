@@ -6,6 +6,6 @@ import { DOMException } from '../_internal/DOMException.ts';
  */
 export class TimeoutError extends DOMException {
   constructor(message = 'The operation was timed out') {
-    super(message);
+    super(message, 'TimeoutError');
   }
 }
