@@ -19,6 +19,26 @@ describe('mergeWith', () => {
     });
   });
 
+  it('should replace a plain object with a Date source when `customizer` returns `undefined`', () => {
+    const source = { a: new Date(0) };
+
+    const actual = mergeWith({ a: { b: 1 } }, source, noop);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a plain object with a class instance source when `customizer` returns `undefined`', () => {
+    class Foo {
+      a = 1;
+    }
+
+    const source = { a: new Foo() };
+
+    const actual = mergeWith({ a: { b: 1 } }, source, noop);
+
+    expect(actual.a).toBe(source.a);
+  });
+
   it('should handle merging when `customizer` returns `undefined`', () => {
     let actual: any = mergeWith({ a: { b: [1, 1] } }, { a: { b: [0] } }, noop);
     expect(actual).toEqual({ a: { b: [0, 1] } });
