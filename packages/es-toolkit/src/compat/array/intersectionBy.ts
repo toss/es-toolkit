@@ -139,7 +139,7 @@ export function intersectionBy<T>(array: any, ...values: any[]): T[] {
 
   if (count <= 0) {
     // uniqBy normalizes `-0` to `0` to match Lodash
-    return uniqBy(toArray(array), iteratee).map(normalizeZero);
+    return (uniqBy(toArray(array), iteratee) as T[]).map(normalizeZero);
   }
 
   // uniq normalizes `-0` to `0` to match Lodash; toArray alone would keep `-0`
