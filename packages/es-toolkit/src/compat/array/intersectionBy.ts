@@ -3,6 +3,7 @@ import { last } from '../../array/last.ts';
 import { uniq } from '../../array/uniq.ts';
 import { uniqBy } from '../../array/uniqBy.ts';
 import { identity } from '../../function/identity.ts';
+import { normalizeZero } from '../_internal/normalizeZero.ts';
 import { toArray } from '../_internal/toArray.ts';
 import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
 import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
@@ -137,7 +138,8 @@ export function intersectionBy<T>(array: any, ...values: any[]): T[] {
   const iteratee = typeof lastValue === 'function' ? (item: unknown) => mapper(item) : mapper;
 
   if (count <= 0) {
-    return uniqBy(toArray(array), iteratee);
+    // uniqBy normalizes `-0` to `0` to match Lodash
+    return uniqBy(toArray(array), iteratee).map(normalizeZero);
   }
 
   // uniq normalizes `-0` to `0` to match Lodash; toArray alone would keep `-0`

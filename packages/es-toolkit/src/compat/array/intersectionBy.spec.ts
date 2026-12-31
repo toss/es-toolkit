@@ -186,4 +186,11 @@ describe('intersectionBy', () => {
   it('should match each value from the first array to at most one value in the second array using the mapper', () => {
     expect(intersectionBy([2.1, 2.2], [2.3, 3.4], Math.floor)).toStrictEqual([2.1]);
   });
+
+  it('should normalize `-0` to `0` when no other array is given', () => {
+    expect(intersectionBy([-0]).map(value => 1 / value)).toEqual([Infinity]);
+    expect(intersectionBy([-0, 0]).map(value => 1 / value)).toEqual([Infinity]);
+    expect(intersectionBy([1, -0, 0]).map(value => 1 / value)).toEqual([1, Infinity]);
+    expect(intersectionBy([-0], value => value).map(value => 1 / value)).toEqual([Infinity]);
+  });
 });
