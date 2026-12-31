@@ -70,6 +70,13 @@ function handleMissingProperty(sourceValue: any, stack: WeakMap<any, any>): any 
     return newObj;
   }
 
+  if (Array.isArray(sourceValue)) {
+    const newArray: any[] = [];
+    stack.set(sourceValue, newArray);
+    mergeArrays(newArray, sourceValue, stack);
+    return newArray;
+  }
+
   return sourceValue;
 }
 
@@ -95,6 +102,6 @@ function mergeArrays(targetArray: any[], sourceArray: any[], stack: WeakMap<any,
     }
   }
   for (let i = minLength; i < sourceArray.length; i++) {
-    targetArray.push(sourceArray[i]);
+    targetArray.push(handleMissingProperty(sourceArray[i], stack));
   }
 }

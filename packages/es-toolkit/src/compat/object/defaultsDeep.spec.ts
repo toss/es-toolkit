@@ -241,6 +241,33 @@ describe('defaultsDeep', () => {
     expect(defaultsDeep(target, source)).toEqual(expected);
   });
 
+  it('should not modify arrays of a source when a later source has more elements', () => {
+    const source1 = { a: [1] };
+    const source2 = { a: [1, 2] };
+
+    expect(defaultsDeep({}, source1, source2)).toEqual({ a: [1, 2] });
+    expect(source1).toEqual({ a: [1] });
+  });
+
+  it('should not share arrays, or objects in arrays, with the source', () => {
+    const source = { a: [{ b: 1 }], c: [1, { d: 1 }] };
+    const actual: any = defaultsDeep({ c: [1] }, source);
+
+    expect(actual).toEqual(source);
+    expect(actual.a).not.toBe(source.a);
+    expect(actual.a[0]).not.toBe(source.a[0]);
+    expect(actual.c[1]).not.toBe(source.c[1]);
+  });
+
+  it('should keep circular references in arrays', () => {
+    const source: any = { a: [] };
+    source.a.push(source.a);
+    const actual: any = defaultsDeep({}, source);
+
+    expect(actual.a).not.toBe(source.a);
+    expect(actual.a[0]).toBe(actual.a);
+  });
+
   it('should not replace the prototype of `target` through a `__proto__` key', () => {
     const actual: any = defaultsDeep({}, JSON.parse('{"__proto__":{"isAdmin":true}}'));
 
