@@ -180,6 +180,10 @@ export function orderBy<T = any>(collection: any, criteria?: any, orders?: any, 
       return object;
     }
 
+    if (typeof criterion === 'function') {
+      return criterion(object);
+    }
+
     if (object == null) {
       return undefined;
     }
@@ -190,10 +194,6 @@ export function orderBy<T = any>(collection: any, criteria?: any, orders?: any, 
       }
 
       return getValueByNestedPath(object, criterion.path);
-    }
-
-    if (typeof criterion === 'function') {
-      return criterion(object);
     }
 
     if (Array.isArray(criterion)) {

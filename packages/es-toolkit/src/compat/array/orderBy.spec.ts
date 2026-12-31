@@ -79,6 +79,13 @@ describe('orderBy', () => {
     expect(orderBy(stableObject, ['a', 'c'])).toEqual(stableArray);
   });
 
+  it('should call function criteria with nullish elements', () => {
+    const toValue = (value: number | null | undefined) => value ?? 2;
+
+    expect(orderBy([3, null, 1], [toValue])).toEqual([1, null, 3]);
+    expect(orderBy([3, undefined, 1], [toValue], ['desc'])).toEqual([3, undefined, 1]);
+  });
+
   it(`should not error on nullish elements`, () => {
     let actual;
     try {

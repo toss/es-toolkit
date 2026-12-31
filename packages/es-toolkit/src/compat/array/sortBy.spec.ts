@@ -74,6 +74,10 @@ describe('sortBy', () => {
     expect(sortBy(stableObject, 'a', 'c')).toEqual(stableArray);
   });
 
+  it('should call function criteria with nullish elements', () => {
+    expect(sortBy([3, null, 1], value => value ?? 2)).toEqual([1, null, 3]);
+  });
+
   it(`should not error on nullish elements`, () => {
     let actual;
     try {
