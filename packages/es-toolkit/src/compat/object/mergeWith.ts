@@ -2,7 +2,6 @@ import { cloneDeep } from './cloneDeep.ts';
 import { isUnsafeProperty } from '../../_internal/isUnsafeProperty.ts';
 import { isBuffer } from '../../predicate/isBuffer.ts';
 import { isPrimitive } from '../../predicate/isPrimitive.ts';
-import { baseClone } from '../_internal/baseClone.ts';
 import { getSymbols } from '../_internal/getSymbols.ts';
 import { noop } from '../function/noop.ts';
 import { isArguments } from '../predicate/isArguments.ts';
@@ -269,10 +268,12 @@ function mergeWithDeep(
   }
 
   if (stack.has(source)) {
-    return baseClone(stack.get(source));
+    return stack.get(source);
   }
 
-  stack.set(source, target);
+  const originalSource = source;
+
+  stack.set(originalSource, target);
 
   if (Array.isArray(source)) {
     source = source.slice();
@@ -303,11 +304,9 @@ function mergeWithDeep(
       targetValue = Object.assign({}, targetValue);
     }
 
-    if (isBuffer(sourceValue)) {
-      sourceValue = cloneDeep(sourceValue);
-    }
+    const isArrayLikeSource = Array.isArray(sourceValue) || isBuffer(sourceValue) || isTypedArray(sourceValue);
 
-    if (Array.isArray(sourceValue)) {
+    if (isArrayLikeSource) {
       if (Array.isArray(targetValue)) {
         const cloned: any = [];
         // for custom properties on arrays
@@ -328,7 +327,7 @@ function mergeWithDeep(
         }
 
         targetValue = cloned;
-      } else {
+      } else if (Array.isArray(sourceValue)) {
         targetValue = [];
       }
     }
@@ -337,18 +336,20 @@ function mergeWithDeep(
 
     if (merged !== undefined) {
       target[key] = merged;
-    } else if (Array.isArray(sourceValue)) {
+    } else if (isArrayLikeSource) {
+      target[key] = Array.isArray(targetValue)
+        ? mergeWithDeep(targetValue, sourceValue, merge, stack)
+        : cloneDeep(sourceValue);
+    } else if (isObjectLike(targetValue) && isPlainObject(sourceValue)) {
       target[key] = mergeWithDeep(targetValue, sourceValue, merge, stack);
-    } else if (isObjectLike(targetValue) && (isPlainObject(sourceValue) || isTypedArray(sourceValue))) {
-      target[key] = mergeWithDeep(targetValue, sourceValue, merge, stack);
-    } else if (targetValue == null && isPlainObject(sourceValue)) {
+    } else if (isPlainObject(sourceValue)) {
       target[key] = mergeWithDeep({}, sourceValue, merge, stack);
-    } else if (targetValue == null && isTypedArray(sourceValue)) {
-      target[key] = cloneDeep(sourceValue);
     } else if (targetValue === undefined || sourceValue !== undefined) {
       target[key] = sourceValue;
     }
   }
+
+  stack.delete(originalSource);
 
   return target;
 }

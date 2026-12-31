@@ -301,4 +301,23 @@ describe('mergeWith', () => {
     expect(actual).toEqual({ a: 1, b: 2, c: 3 });
     expect(customizer).toHaveBeenCalled();
   });
+
+  it('should pass the original target value to `customizer` for typed array sources', () => {
+    const targetValue = { b: 1 };
+    let receivedTargetValue: unknown;
+
+    mergeWith({ a: targetValue }, { a: new Uint8Array([9]) }, objValue => {
+      receivedTargetValue = objValue;
+    });
+
+    expect(receivedTargetValue).toBe(targetValue);
+  });
+
+  it('should merge each occurrence of a shared source object separately', () => {
+    const shared = { c: 3 };
+
+    const actual = mergeWith({ x: { a: 1 }, y: { b: 2 } }, { x: shared, y: shared }, noop);
+
+    expect(actual).toEqual({ x: { a: 1, c: 3 }, y: { b: 2, c: 3 } });
+  });
 });
