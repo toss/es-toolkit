@@ -247,6 +247,82 @@ describe('merge', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('should replace a plain object with a class instance source', () => {
+    class Foo {
+      a = 1;
+    }
+
+    const source = { a: new Foo() };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a plain object with a Map source', () => {
+    const source = { a: new Map([['b', 1]]) };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a plain object with a Set source', () => {
+    const source = { a: new Set([1]) };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a plain object with a Date source', () => {
+    const source = { a: new Date(0) };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace an empty plain object with a Date source', () => {
+    const source = { a: new Date(0) };
+
+    const actual = merge({ a: {} }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a plain object with a RegExp source', () => {
+    const source = { a: /b/ };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a plain object with an Error source', () => {
+    const source = { a: new Error('b') };
+
+    const actual = merge({ a: { b: 1 } }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a typed array with a Date source', () => {
+    const source = { a: new Date(0) };
+
+    const actual = merge({ a: new Uint8Array([1, 2]) }, source);
+
+    expect(actual.a).toBe(source.a);
+  });
+
+  it('should replace a nested plain object with a Date source', () => {
+    const date = new Date(0);
+
+    const actual = merge({ a: { b: { c: 1 } } }, { a: { b: date } });
+
+    expect(actual.a.b).toBe(date);
+  });
+
   it('should clone buffer source values', () => {
     const buffer = Buffer.from([1]);
     const actual = merge({}, { value: buffer }).value;
