@@ -49,14 +49,22 @@ export function clamp(value: number, bound1: number, bound2?: number): number {
     bound1 = undefined as any;
   }
 
+  // Lodash leaves NaN as it is, while `NaN <= x` and `NaN >= x` are false
+  if (Number.isNaN(value)) {
+    return value;
+  }
+
   if (bound2 !== undefined) {
     bound2 = toNumber(bound2);
-    value = Math.min(value, Number.isNaN(bound2) ? 0 : bound2);
+    // Compare instead of Math.min/Math.max so `-0` keeps its sign like Lodash
+    const upper = Number.isNaN(bound2) ? 0 : bound2;
+    value = value <= upper ? value : upper;
   }
 
   if (bound1 !== undefined) {
     bound1 = toNumber(bound1);
-    value = Math.max(value, Number.isNaN(bound1) ? 0 : bound1);
+    const lower = Number.isNaN(bound1) ? 0 : bound1;
+    value = value >= lower ? value : lower;
   }
 
   return value;

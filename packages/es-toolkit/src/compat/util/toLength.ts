@@ -19,7 +19,8 @@ import { clamp } from '../math/clamp.ts';
  * toLength('a')  // => 0
  */
 export function toLength(value: any): number {
-  if (value == null) {
+  // Lodash returns `0` for every falsy value, so `-0` becomes `0` while `'-0'` stays `-0`
+  if (!value) {
     return 0;
   }
 

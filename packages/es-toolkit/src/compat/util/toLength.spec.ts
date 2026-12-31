@@ -29,4 +29,9 @@ describe('toLength', () => {
     expect(toLength({})).toBe(0);
     expect(toLength(undefined)).toBe(0);
   });
+
+  it('should keep `-0` for the string "-0" like Lodash', () => {
+    expect(1 / toLength('-0')).toBe(-Infinity);
+    expect(1 / toLength(-0)).toBe(Infinity);
+  });
 });

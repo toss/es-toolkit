@@ -106,4 +106,11 @@ describe('clamp', () => {
     expect(clamp(5, false as any, true as any)).toBe(1);
     expect(clamp(5, true as any, false as any)).toBe(1);
   });
+
+  it('should keep the sign of zero like Lodash', () => {
+    expect(1 / clamp(-0, 0, 1)).toBe(-Infinity);
+    expect(1 / clamp(0, -0)).toBe(Infinity);
+    expect(1 / clamp(0, -0, 1)).toBe(Infinity);
+    expect(1 / clamp(-0, 0)).toBe(-Infinity);
+  });
 });
