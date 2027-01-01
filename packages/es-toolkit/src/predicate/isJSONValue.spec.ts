@@ -26,6 +26,44 @@ describe('isJSONValue', () => {
     expect(isJSONValue(true)).toBe(true);
   });
 
+  it('should return false for circular references', () => {
+    const object: Record<string, unknown> = { name: 'test' };
+    object.self = object;
+    expect(isJSONValue(object)).toBe(false);
+    expect(isJSONObject(object)).toBe(false);
+
+    const array: unknown[] = [1];
+    array.push(array);
+    expect(isJSONValue(array)).toBe(false);
+    expect(isJSONArray(array)).toBe(false);
+
+    const parent: Record<string, unknown> = {};
+    parent.children = [{ parent }];
+    expect(isJSONValue(parent)).toBe(false);
+  });
+
+  it('should check values nested deeper than 1000 levels', () => {
+    let deep: unknown = 1;
+    for (let i = 0; i < 1500; i++) {
+      deep = i % 2 === 0 ? [deep] : { value: deep };
+    }
+    expect(isJSONValue(deep)).toBe(true);
+
+    const cycle: unknown[] = [];
+    let chain: unknown = cycle;
+    for (let i = 0; i < 1500; i++) {
+      chain = [chain];
+    }
+    cycle.push(chain);
+    expect(isJSONValue(chain)).toBe(false);
+  });
+
+  it('should return true for a shared reference that is not circular', () => {
+    const shared = { value: 1 };
+    expect(isJSONValue({ a: shared, b: shared })).toBe(true);
+    expect(isJSONValue([shared, [shared]])).toBe(true);
+  });
+
   it('should return false for invalid JSON values', () => {
     expect(isJSONValue(undefined)).toBe(false);
     expect(isJSONValue(() => {})).toBe(false);
