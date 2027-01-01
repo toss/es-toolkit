@@ -28,4 +28,15 @@ describe('intersectionBy', () => {
   it('should match each value from the first array to at most one value in the second array using the mapper', () => {
     expect(intersectionBy([2.1, 2.2], [2.3, 3.4], Math.floor)).toStrictEqual([2.1]);
   });
+
+  it('should pass only the item argument to the mapper', () => {
+    expect(intersectionBy(['1', '2', '3'], ['1', '2', '3'], parseInt)).toStrictEqual(['1', '2', '3']);
+
+    const argCounts: number[] = [];
+    intersectionBy(['a', 'b'], ['b', 'c'], (...args: unknown[]) => {
+      argCounts.push(args.length);
+      return args[0];
+    });
+    expect(argCounts).toStrictEqual([1, 1, 1, 1]);
+  });
 });
