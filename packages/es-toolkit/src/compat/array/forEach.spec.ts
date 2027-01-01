@@ -109,6 +109,26 @@ describe('forEach', () => {
     expect(args).toEqual(expected);
   });
 
+  it(`\`_.${methodName}\` should treat sparse arrays as dense`, () => {
+    const array = [1];
+    array[2] = 3;
+
+    const expected = [
+      [1, 0, array],
+      [undefined, 1, array],
+      [3, 2, array],
+    ];
+
+    const argsList: any[] = [];
+    func(array, function () {
+      // eslint-disable-next-line prefer-rest-params
+      argsList.push(slice.call(arguments));
+      return true;
+    });
+
+    expect(argsList).toEqual(expected);
+  });
+
   const isEvery = false;
 
   it(`\`_.${methodName}\` should not iterate custom properties on arrays`, () => {

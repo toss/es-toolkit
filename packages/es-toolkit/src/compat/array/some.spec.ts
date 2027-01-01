@@ -199,6 +199,13 @@ describe('some', () => {
     expect(some({ length: 3 }, (value: unknown) => value === 3)).toBe(false);
   });
 
+  it('should handle sparse arrays correctly', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const sparseArray = [1, , 3, , 5] as any[];
+
+    expect(some(sparseArray, value => value > 0)).toEqual(true);
+    expect(some(sparseArray, value => value === undefined)).toEqual(true);
+  });
   it('should treat a boolean `predicate` as a property shorthand like lodash', () => {
     // lodash's `baseIteratee` falls through to `property` for any non-function,
     // non-object value, so `true` and `false` read the `'true'` and `'false'` keys.

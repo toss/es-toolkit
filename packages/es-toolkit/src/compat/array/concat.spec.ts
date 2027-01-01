@@ -35,6 +35,17 @@ describe('concat', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('should treat sparse arrays as dense', () => {
+    const expected = [];
+    const actual = concat(Array(1), Array(1));
+
+    expected.push(undefined, undefined);
+
+    expect('0' in actual).toBeTruthy();
+    expect('1' in actual).toBeTruthy();
+    expect(actual).toEqual(expected);
+  });
+
   it('should return a new wrapped array', () => {
     const array = [1];
     const actual = concat(array, [2, 3]);

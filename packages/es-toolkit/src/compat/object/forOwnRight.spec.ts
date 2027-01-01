@@ -113,6 +113,17 @@ describe('forOwnRight', () => {
     expect(keys).toEqual(['b', 'a']);
   });
 
+  it('should iterate over empty slots in sparse array', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const a = [1, , , 4];
+
+    const keys: string[] = [];
+    forOwnRight(a, (_, key) => {
+      keys.push(key);
+    });
+
+    expect(keys).toEqual(['3', '2', '1', '0']);
+  });
   it('should resolve a non-function `iteratee` like lodash instead of throwing', () => {
     const object = { a: { a: 1 }, b: { a: 2 } };
 

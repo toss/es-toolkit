@@ -11,6 +11,15 @@ describe('flattenDepth', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('should treat sparse arrays as dense', () => {
+    const array = [[1, 2, 3], Array(3)];
+    const expected = [1, 2, 3, undefined, undefined, undefined];
+    const actual = flattenDepth(array);
+
+    expect(actual).toEqual(expected);
+    expect('4' in actual).toBeTruthy();
+  });
+
   it('should flattenDepth objects with a truthy `Symbol.isConcatSpreadable` value', () => {
     const object = { 0: 'a', length: 1, [Symbol.isConcatSpreadable]: true };
     const array = [object];

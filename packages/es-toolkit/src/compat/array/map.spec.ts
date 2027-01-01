@@ -112,6 +112,26 @@ describe('map', () => {
       expect(args).toEqual(expected);
     });
 
+    it(`\`map\` should treat sparse arrays as dense`, () => {
+      const array = [1];
+      array[2] = 3;
+
+      const expected = [
+        [1, 0, array],
+        [undefined, 1, array],
+        [3, 2, array],
+      ];
+
+      const argsList: any[] = [];
+      func(array, function () {
+        // eslint-disable-next-line prefer-rest-params
+        argsList.push(Array.prototype.slice.call(arguments));
+        return !(isFind || isSome);
+      });
+
+      expect(argsList).toEqual(expected);
+    });
+
     it(`\`map\` should not iterate custom properties on arrays`, () => {
       const array: any = [1, 2, 3];
       array.a = 1;
