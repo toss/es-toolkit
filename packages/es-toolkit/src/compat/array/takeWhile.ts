@@ -98,5 +98,5 @@ export function takeWhile<T>(
   const _array = toArray(array);
   const index = _array.findIndex(negate(iteratee(predicate ?? identity)));
 
-  return index === -1 ? _array : _array.slice(0, index);
+  return _array.slice(0, index === -1 ? _array.length : index);
 }

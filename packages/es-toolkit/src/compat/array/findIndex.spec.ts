@@ -85,4 +85,17 @@ describe('findIndex', () => {
     expect(findIndex([0, false, null, undefined, '', 1, 2, 3])).toBe(5);
     expect(findIndex([0, false, null, undefined, ''])).toBe(-1);
   });
+
+  it('should pass the original array to predicate', () => {
+    const array = [1, 2, 3];
+    const collections: unknown[] = [];
+
+    findIndex(array, (value, index, collection) => {
+      collections.push(collection);
+      return value === 2;
+    });
+
+    expect(collections[0]).toBe(array);
+    expect(collections[1]).toBe(array);
+  });
 });
