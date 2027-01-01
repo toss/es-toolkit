@@ -29,9 +29,13 @@ import { isPlainObject } from './isPlainObject.ts';
  * console.log(isJSONValue(() => {})); // false
  */
 export function isJSONValue(value: unknown): value is Record<string, any> | any[] | string | number | boolean | null {
+  return isJSONValueImpl(value, new Set());
+}
+
+function isJSONValueImpl(value: unknown, ancestors: Set<object>): boolean {
   switch (typeof value) {
     case 'object': {
-      return value === null || isJSONArray(value) || isJSONObject(value);
+      return value === null || isJSONArrayImpl(value, ancestors) || isJSONObjectImpl(value, ancestors);
     }
     case 'number': {
       // `JSON.stringify` turns `NaN` and `Infinity` into `null`.
@@ -62,11 +66,21 @@ export function isJSONValue(value: unknown): value is Record<string, any> | any[
  * console.log(isJSONArray("not an array")); // false
  */
 export function isJSONArray(value: unknown): value is any[] {
-  if (!Array.isArray(value)) {
+  return isJSONArrayImpl(value, new Set());
+}
+
+function isJSONArrayImpl(value: unknown, ancestors: Set<object>): boolean {
+  if (!Array.isArray(value) || ancestors.has(value)) {
     return false;
   }
 
-  return value.every(item => isJSONValue(item));
+  ancestors.add(value);
+
+  const result = value.every(item => isJSONValueImpl(item, ancestors));
+
+  ancestors.delete(value);
+
+  return result;
 }
 
 /**
@@ -83,9 +97,15 @@ export function isJSONArray(value: unknown): value is any[] {
  * isJSONObject(123); // false
  */
 export function isJSONObject(obj: unknown): obj is Record<string, any> {
-  if (!isPlainObject(obj)) {
+  return isJSONObjectImpl(obj, new Set());
+}
+
+function isJSONObjectImpl(obj: unknown, ancestors: Set<object>): boolean {
+  if (!isPlainObject(obj) || ancestors.has(obj)) {
     return false;
   }
+
+  ancestors.add(obj);
 
   const keys = Reflect.ownKeys(obj);
 
@@ -93,14 +113,14 @@ export function isJSONObject(obj: unknown): obj is Record<string, any> {
     const key = keys[i];
     const value = obj[key];
 
-    if (typeof key !== 'string') {
-      return false;
-    }
+    if (typeof key !== 'string' || !isJSONValueImpl(value, ancestors)) {
+      ancestors.delete(obj);
 
-    if (!isJSONValue(value)) {
       return false;
     }
   }
+
+  ancestors.delete(obj);
 
   return true;
 }
