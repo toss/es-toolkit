@@ -1,3 +1,4 @@
+import { keys as getKeys } from './keys.ts';
 import { identity } from '../../function/identity.ts';
 import type { ArrayIterator } from '../_internal/ArrayIterator.ts';
 import { assignOwnValue } from '../_internal/assignOwnValue.ts';
@@ -174,7 +175,8 @@ export function mapValues(object: any, getNewValue: ValueIteratee<any> = identit
 
   const getValue = iteratee(getNewValue);
   const result: Record<string, any> = {};
-  const keys = Object.keys(object);
+  // `Object.keys` skips holes in a sparse array, but lodash visits every index.
+  const keys = Array.isArray(object) ? getKeys(object) : Object.keys(object);
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];

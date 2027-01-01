@@ -50,4 +50,21 @@ describe('mapKeys', () => {
     expect(result.isAdmin).toBeUndefined();
     expect(Object.getOwnPropertyDescriptor(result, '__proto__')?.value).toEqual({ isAdmin: true });
   });
+  it('should visit holes in a sparse array as `undefined`', () => {
+    const array = [1];
+    array[2] = 3;
+    const args: unknown[][] = [];
+
+    mapKeys(array, (value, key) => {
+      args.push([value, key]);
+
+      return key;
+    });
+
+    expect(args).toEqual([
+      [1, '0'],
+      [undefined, '1'],
+      [3, '2'],
+    ]);
+  });
 });

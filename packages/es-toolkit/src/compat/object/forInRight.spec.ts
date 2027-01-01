@@ -67,4 +67,19 @@ describe('forInRight', () => {
 
     expect(visited).toBe(0);
   });
+  it('should visit holes in a sparse array as `undefined`', () => {
+    const array = [1];
+    array[2] = 3;
+    const args: unknown[][] = [];
+
+    forInRight(array, (value, key) => {
+      args.push([value, key]);
+    });
+
+    expect(args).toEqual([
+      [3, '2'],
+      [undefined, '1'],
+      [1, '0'],
+    ]);
+  });
 });

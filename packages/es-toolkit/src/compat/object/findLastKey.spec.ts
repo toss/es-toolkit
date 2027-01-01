@@ -58,4 +58,21 @@ describe('findLastKey', () => {
 
     expect(findLastKey(object)).toBe('c');
   });
+  it('should visit holes in a sparse array as `undefined`', () => {
+    const array = [1];
+    array[2] = 3;
+    const args: unknown[][] = [];
+
+    findLastKey(array, (value, key) => {
+      args.push([value, key]);
+
+      return false;
+    });
+
+    expect(args).toEqual([
+      [3, '2'],
+      [undefined, '1'],
+      [1, '0'],
+    ]);
+  });
 });

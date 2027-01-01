@@ -1,3 +1,4 @@
+import { keysIn } from './keysIn.ts';
 import { identity } from '../../function/identity.ts';
 
 /**
@@ -98,6 +99,22 @@ export function forIn<T>(
 
   if (typeof iteratee !== 'function') {
     iteratee = identity;
+  }
+
+  // `for...in` skips holes in a sparse array, but lodash visits every index.
+  if (Array.isArray(object)) {
+    const keys = keysIn(object);
+
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      const result = iteratee(object[key as keyof T], key, object);
+
+      if (result === false) {
+        break;
+      }
+    }
+
+    return object;
   }
 
   for (const key in object) {
