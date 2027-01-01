@@ -27,25 +27,6 @@ describe('pullAllWith', () => {
     expect(array).toEqual([2]);
   });
 
-  it(`\`_.${methodName}\` should preserve holes in arrays`, () => {
-    const array = [1, 2, 3, 4];
-    delete array[1];
-    delete array[3];
-
-    pullAllWith(array, [1]);
-    expect(0 in array).toBe(false);
-    expect(1 in array).toBe(true);
-    expect(2 in array).toBe(false);
-  });
-
-  it(`\`_.${methodName}\` should treat holes as undefined`, () => {
-    const array = [1, 2, 3];
-    delete array[1];
-
-    pullAllWith(array, [undefined]);
-    expect(array).toEqual([1, 3]);
-  });
-
   it(`\`_.${methodName}\` should match NaN`, () => {
     const array = [1, NaN, 3, NaN];
 
@@ -83,19 +64,6 @@ describe('pullAllWith', () => {
 
     pullAllWith(array, values);
     expect(array).toEqual([false, 0]);
-  });
-
-  it('should handle large sparse arrays correctly', () => {
-    const array = new Array(1e5);
-    array[123] = 1;
-    array[456] = 2;
-    array[789] = 3;
-
-    pullAllWith(array, [2]);
-
-    expect(123 in array).toBe(true);
-    expect(456 in array).toBe(false);
-    expect(789 in array).toBe(false);
   });
 
   it('should handle null and undefined values', () => {

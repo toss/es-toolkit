@@ -141,22 +141,12 @@ export function pullAllWith<T>(
   }
 
   const valuesArray = toArray(values);
-  const hasUndefined = valuesArray.includes(undefined as any);
 
   for (let i = 0; i < array.length; i++) {
-    if (i in array) {
-      const shouldRemove = valuesArray.some(value => comparator(array[i], value));
+    const shouldRemove = valuesArray.some(value => comparator(array[i], value));
 
-      if (!shouldRemove) {
-        (array as any)[resultLength++] = array[i];
-      }
-
-      continue;
-    }
-
-    // For handling sparse arrays
-    if (!hasUndefined) {
-      delete (array as any)[resultLength++];
+    if (!shouldRemove) {
+      (array as any)[resultLength++] = array[i];
     }
   }
 

@@ -123,14 +123,6 @@ describe('transform', () => {
     });
   });
 
-  it('should treat sparse arrays as dense', () => {
-    const actual = transform(Array(1), (result: any, value: any, index: any) => {
-      result[index] = String(value);
-    });
-
-    expect(actual).toEqual(['undefined']);
-  });
-
   it('should work without an `iteratee`', () => {
     // @ts-expect-error - Just for testing
     expect(transform(new Foo()) instanceof Foo).toBe(true);

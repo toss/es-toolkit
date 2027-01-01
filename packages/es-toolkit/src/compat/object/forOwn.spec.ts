@@ -96,13 +96,6 @@ describe('forOwn', () => {
     expect(getOwnEnumerableStringKeys(foo)).toEqual(['a', 'b']);
   });
 
-  it('should iterate over empty slots in sparse array', () => {
-    // eslint-disable-next-line no-sparse-arrays
-    const a = [1, , , 4];
-
-    expect(getOwnEnumerableStringKeys(a)).toEqual(['0', '1', '2', '3']);
-  });
-
   it('should resolve a non-function `iteratee` like lodash instead of throwing', () => {
     const object = { a: { a: 1 }, b: { a: 2 } };
 

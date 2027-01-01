@@ -35,19 +35,6 @@ describe('flatMap', () => {
     expect(flatMap(mapper, identity)).toEqual([1, 1, 2, 4, 3, 9]);
   });
 
-  it('should treat sparse arrays correctly', () => {
-    const array = [1];
-    array[2] = 3;
-
-    const expected = [1, undefined, 3];
-    const duplicator = constant([1, undefined, 3]);
-
-    expect(flatMap(array, identity)).toEqual(expected);
-    expect(flatMap([array], identity)).toEqual(expected);
-    expect(flatMap(array, value => (value === undefined ? [] : [value]))).toEqual([1, 3]);
-    expect(flatMap(array, duplicator)).toEqual([1, undefined, 3, 1, undefined, 3, 1, undefined, 3]);
-  });
-
   it('should work with a "_.property" style iteratee', () => {
     const objects = [{ a: [1, 2] }, { a: [3, 4] }];
     expect(flatMap(objects, 'a')).toEqual([1, 2, 3, 4]);

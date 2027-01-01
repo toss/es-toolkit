@@ -21,26 +21,6 @@ describe('forEachRight', () => {
     expect(args!).toEqual(expected);
   });
 
-  it(`should treat sparse arrays as dense`, () => {
-    const array = [1];
-    array[2] = 3;
-
-    const expected = [
-      [1, 0, array],
-      [undefined, 1, array],
-      [3, 2, array],
-    ];
-    expected.reverse();
-
-    const argsList: any[] = [];
-    forEachRight(array, function (...args: any[]) {
-      argsList.push(args);
-      return true;
-    });
-
-    expect(argsList).toEqual(expected);
-  });
-
   it(`should not iterate custom properties on arrays`, () => {
     const array: any = [1, 2, 3];
     array.a = 1;

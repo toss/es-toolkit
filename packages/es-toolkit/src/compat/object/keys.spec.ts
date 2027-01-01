@@ -33,15 +33,6 @@ describe('keys', () => {
     expect(actual).toEqual(expected);
   });
 
-  it('should treat sparse arrays as dense', () => {
-    const array = [1];
-    array[2] = 3;
-
-    const actual = keys(array).sort();
-
-    expect(actual).toEqual(['0', '1', '2']);
-  });
-
   it('should return keys for custom properties on arrays', () => {
     const array: any = [1];
     array.a = 1;

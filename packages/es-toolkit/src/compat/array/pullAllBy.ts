@@ -1,4 +1,3 @@
-import { hasOwn } from '../_internal/hasOwn.ts';
 import type { MutableList } from '../_internal/MutableList.d.ts';
 import type { RejectReadonly } from '../_internal/RejectReadonly.d.ts';
 import { toArray } from '../_internal/toArray.ts';
@@ -134,12 +133,6 @@ export function pullAllBy(arr: any, valuesToRemove: any, _getValue: any): any {
     const value = getValue(arr[i]);
 
     if (valuesSet.has(value)) {
-      continue;
-    }
-
-    // For handling sparse arrays
-    if (!hasOwn(arr, i)) {
-      delete arr[resultIndex++];
       continue;
     }
 

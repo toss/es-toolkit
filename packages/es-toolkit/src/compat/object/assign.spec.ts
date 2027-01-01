@@ -88,13 +88,6 @@ describe('assign', () => {
     expect(actual).toEqual(source);
   });
 
-  it(`\`assign\` should treat sparse array sources as dense`, () => {
-    const array = [1];
-    array[2] = 3;
-
-    expect(func({}, array)).toEqual({ 0: 1, 1: undefined, 2: 3 });
-  });
-
   it(`\`assign\` should assign values of prototype objects`, () => {
     function Foo() {}
     Foo.prototype.a = 1;

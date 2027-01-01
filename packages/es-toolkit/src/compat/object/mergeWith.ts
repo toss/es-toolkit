@@ -275,15 +275,6 @@ function mergeWithDeep(
 
   stack.set(originalSource, target);
 
-  if (Array.isArray(source)) {
-    source = source.slice();
-    for (let i = 0; i < source.length; i++) {
-      if (!(i in source)) {
-        source[i] = undefined;
-      }
-    }
-  }
-
   const sourceKeys = [...Object.keys(source), ...getSymbols(source)];
 
   for (let i = 0; i < sourceKeys.length; i++) {

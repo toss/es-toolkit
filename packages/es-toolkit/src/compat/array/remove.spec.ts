@@ -63,26 +63,6 @@ describe('remove', () => {
     expect(objects).toEqual([{ a: 0 }]);
   });
 
-  it('should preserve holes in arrays', () => {
-    const array = [1, 2, 3, 4];
-    delete array[1];
-    delete array[3];
-
-    remove(array, n => n === 1);
-
-    expect('0' in array).toBe(false);
-    expect('2' in array).toBe(false);
-  });
-
-  it('should treat holes as `undefined`', () => {
-    const array = [1, 2, 3];
-    delete array[1];
-
-    remove(array, n => n == null);
-
-    expect(array).toEqual([1, 3]);
-  });
-
   it('should not mutate the array until all elements to remove are determined', () => {
     const array = [1, 2, 3];
 

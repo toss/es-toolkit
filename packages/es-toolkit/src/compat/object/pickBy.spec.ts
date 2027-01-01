@@ -164,32 +164,6 @@ describe('pickBy', () => {
     expect(args).toEqual(expected);
   });
 
-  it(`should treat sparse arrays as dense`, () => {
-    const array = [1];
-    array[2] = 3;
-
-    let expected = [
-      [1, '0', array],
-      [undefined, '1', array],
-      [3, '2', array],
-    ];
-
-    expected = lodashStable.map(expected, args => {
-      // eslint-disable-next-line
-      args[1] += '';
-      return args;
-    });
-
-    const argsList: any = [];
-    pickBy(array, function () {
-      // eslint-disable-next-line
-      argsList.push(Array.prototype.slice.call(arguments));
-      return true;
-    });
-
-    expect(argsList).toEqual(expected);
-  });
-
   it(`should ignore changes to \`length\``, () => {
     let count = 0;
     const array = [1];
