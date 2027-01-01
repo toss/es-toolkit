@@ -3,6 +3,8 @@ import { formatDeclaration } from './utils/formatDeclaration.ts';
 import { getMemberName } from './utils/getMemberName.ts';
 import { getNamespaceUsage } from './utils/getNamespaceUsage.ts';
 import { isTypeSpecifier } from './utils/isTypeSpecifier.ts';
+import { isWritten } from './utils/isWritten.ts';
+import { unwrapTypeAssertions } from './utils/unwrapTypeAssertions.ts';
 import type { AstNode } from '../../types/AstNode.ts';
 import { getSpecifierName } from '../../utils/getSpecifierName.ts';
 import type { ImportReplacement } from '../types/ImportReplacement.ts';
@@ -135,11 +137,23 @@ function rewriteImportedModule(declaration: AstNode, path: string, context: Repl
   const { references } = scopes.bindingByDeclaration.get(local)!;
   let defaultReads = 0;
 
-  for (const { node, parents } of references) {
-    const [parent] = parents;
+  for (const reference of references) {
+    const { node, parents } = unwrapTypeAssertions(reference);
+    const [parent, grandparent] = parents;
 
     if (parent.type === 'MemberExpression' && parent.object === node && getMemberName(parent) === 'default') {
+      if (isWritten(parent, grandparent)) {
+        keptImports.push({ source: source.value, name: null, text: source.value });
+        return;
+      }
+
       defaultReads++;
+      continue;
+    }
+
+    if (isWritten(node, parent)) {
+      keptImports.push({ source: source.value, name: null, text: source.value });
+      return;
     }
   }
 

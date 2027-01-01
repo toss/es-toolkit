@@ -1194,6 +1194,90 @@ describe('createLodashTransformer', () => {
       expect(report.getModule(id)?.keptLodash).toEqual(['_.chain']);
     });
 
+    it('should keep a namespace import of one function when `default` is accessed through type assertions', () => {
+      const transform = createLodashTransformer();
+
+      const asCode = `import * as debounce from 'lodash/debounce';\n(debounce as any).default(f);`;
+      expect(transform({ id, code: asCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\n(debounce as any).default(f);`
+      );
+
+      const nonNullCode = `import * as debounce from 'lodash/debounce';\ndebounce!.default(f);`;
+      expect(transform({ id, code: nonNullCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\ndebounce!.default(f);`
+      );
+
+      const satisfiesCode = `import * as debounce from 'lodash/debounce';\n(debounce satisfies any).default(f);`;
+      expect(transform({ id, code: satisfiesCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\n(debounce satisfies any).default(f);`
+      );
+
+      const angleBracketCode = `import * as debounce from 'lodash/debounce';\n(<any>debounce).default(f);`;
+      expect(transform({ id, code: angleBracketCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\n(<any>debounce).default(f);`
+      );
+
+      const nestedCode = `import * as debounce from 'lodash/debounce';\n((debounce as unknown) as any)!.default(f);`;
+      expect(transform({ id, code: nestedCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\n((debounce as unknown) as any)!.default(f);`
+      );
+
+      const instantiationCode = `import * as debounce from 'lodash/debounce';\n((debounce as any)<number>).default(f);`;
+      expect(transform({ id, code: instantiationCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\n((debounce as any)<number>).default(f);`
+      );
+
+      const wrappedInstantiationCode = `import * as debounce from 'lodash/debounce';\n((debounce<number>) as any).default(f);`;
+      expect(transform({ id, code: wrappedInstantiationCode })?.code).toBe(
+        `import * as debounce from 'es-toolkit/compat/debounce';\n((debounce<number>) as any).default(f);`
+      );
+    });
+
+    it('should keep Lodash when a namespace import mixes `default` access behind type assertions with direct calls', () => {
+      const report = new LodashReport();
+      const transform = createLodashTransformer({ report });
+      const code = `import * as debounce from 'lodash/debounce';\n(debounce as any).default(f); debounce(g);`;
+
+      const output = transform({ id, code });
+
+      expect(output).toBeNull();
+      expect(report.getModule(id)?.keptLodash).toEqual(['lodash/debounce']);
+    });
+
+    it('should keep Lodash when `default` on a namespace import is written or deleted behind type assertions', () => {
+      const writeAndReadReport = new LodashReport();
+      const writeAndRead = createLodashTransformer({ report: writeAndReadReport })({
+        id,
+        code: `import * as debounce from 'lodash/debounce';\n(debounce as any).default = mockFn;\ndebounce.default(f);`,
+      });
+      expect(writeAndRead).toBeNull();
+      expect(writeAndReadReport.getModule(id)?.keptLodash).toEqual(['lodash/debounce']);
+
+      const deleteAndReadReport = new LodashReport();
+      const deleteAndRead = createLodashTransformer({ report: deleteAndReadReport })({
+        id,
+        code: `import * as debounce from 'lodash/debounce';\ndelete (debounce as any).default;\ndebounce.default(f);`,
+      });
+      expect(deleteAndRead).toBeNull();
+      expect(deleteAndReadReport.getModule(id)?.keptLodash).toEqual(['lodash/debounce']);
+
+      const writeOnlyReport = new LodashReport();
+      const writeOnly = createLodashTransformer({ report: writeOnlyReport })({
+        id,
+        code: `import * as debounce from 'lodash/debounce';\n(debounce as any).default = mockFn;`,
+      });
+      expect(writeOnly).toBeNull();
+      expect(writeOnlyReport.getModule(id)?.keptLodash).toEqual(['lodash/debounce']);
+
+      const deleteOnlyReport = new LodashReport();
+      const deleteOnly = createLodashTransformer({ report: deleteOnlyReport })({
+        id,
+        code: `import * as debounce from 'lodash/debounce';\ndelete (debounce as any).default;`,
+      });
+      expect(deleteOnly).toBeNull();
+      expect(deleteOnlyReport.getModule(id)?.keptLodash).toEqual(['lodash/debounce']);
+    });
+
     it('should rewrite `import = require()` of one function', () => {
       const report = new LodashReport();
       const transform = createLodashTransformer({ report });

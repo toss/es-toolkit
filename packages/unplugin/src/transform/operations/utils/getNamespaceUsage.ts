@@ -1,6 +1,7 @@
 import { getMemberName } from './getMemberName.ts';
 import { getPropertyName } from './getPropertyName.ts';
 import { isWritten } from './isWritten.ts';
+import { TYPE_ASSERTIONS, unwrapTypeAssertions } from './unwrapTypeAssertions.ts';
 import type { AstNode } from '../../../types/AstNode.ts';
 import type { Binding } from '../../scopes/types/Binding.ts';
 import type { ScopeAnalysis } from '../../scopes/types/ScopeAnalysis.ts';
@@ -20,8 +21,6 @@ type NamespaceUsage =
   | { type: 'value' }
   | { type: 'unsupported'; keptImports: KeptImport[] };
 
-const TYPE_ASSERTIONS = new Set(['TSAsExpression', 'TSNonNullExpression', 'TSSatisfiesExpression', 'TSTypeAssertion']);
-
 export function getNamespaceUsage(
   binding: Binding,
   source: string,
@@ -33,11 +32,7 @@ export function getNamespaceUsage(
   let isValue = false;
 
   for (const reference of binding.references) {
-    let { node, parents } = reference;
-
-    while (TYPE_ASSERTIONS.has(parents[0].type)) {
-      [node, ...parents] = parents;
-    }
+    const { node, parents } = unwrapTypeAssertions(reference);
 
     const [parent, grandparent] = parents;
 
