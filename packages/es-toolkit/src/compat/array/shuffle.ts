@@ -1,4 +1,5 @@
 import { shuffle as shuffleToolkit } from '../../array/shuffle.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { values } from '../object/values.ts';
 import { isArray } from '../predicate/isArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
@@ -46,7 +47,7 @@ export function shuffle<T>(collection: ArrayLike<T> | T | null | undefined): T[]
   }
 
   if (isArrayLike(collection)) {
-    return shuffleToolkit(Array.from(collection));
+    return shuffleToolkit(toArray(collection));
   }
 
   if (isObjectLike(collection)) {

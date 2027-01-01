@@ -1,6 +1,7 @@
 import copyArray from '../_internal/copyArray.ts';
 import type { MutableList } from '../_internal/MutableList.d.ts';
 import type { RejectReadonly } from '../_internal/RejectReadonly.d.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { eq } from '../util/eq.ts';
 
 /**
@@ -139,7 +140,7 @@ export function pullAllWith<T>(
     comparator = (a, b) => eq(a, b);
   }
 
-  const valuesArray = Array.isArray(values) ? values : Array.from(values);
+  const valuesArray = toArray(values);
   const hasUndefined = valuesArray.includes(undefined as any);
 
   for (let i = 0; i < array.length; i++) {

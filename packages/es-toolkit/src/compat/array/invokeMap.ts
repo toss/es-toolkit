@@ -2,6 +2,7 @@ import { isFunction } from '../../predicate/isFunction.ts';
 import { isNil } from '../../predicate/isNil.ts';
 import { isKey } from '../_internal/isKey.ts';
 import { objectValues } from '../_internal/objectValues.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { get } from '../object/get.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { toPath } from '../util/toPath.ts';
@@ -60,7 +61,7 @@ export function invokeMap<T, R>(
     return [];
   }
 
-  const values = isArrayLike(collection) ? (Array.from(collection) as T[]) : objectValues(collection);
+  const values = isArrayLike(collection) ? (toArray(collection) as T[]) : objectValues(collection);
   const result: Array<R | undefined> = [];
 
   for (let i = 0; i < values.length; i++) {

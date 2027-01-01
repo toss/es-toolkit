@@ -1,4 +1,5 @@
 import { compact as compactToolkit } from '../../array/compact.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 
 // eslint-disable-next-line es-x/no-bigint -- type-only, erased at build time
@@ -20,5 +21,5 @@ export function compact<T>(arr: ArrayLike<T | Falsey> | null | undefined): T[] {
     return [];
   }
 
-  return compactToolkit(Array.from(arr));
+  return compactToolkit(toArray(arr));
 }

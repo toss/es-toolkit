@@ -1,4 +1,5 @@
 import { zip } from '../../array/zip.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { set } from '../object/set.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import type { PropertyPath } from '../types/PropertyPath.ts';
@@ -44,7 +45,7 @@ export function zipObjectDeep(keys?: ArrayLike<PropertyPath>, values?: ArrayLike
   if (!isArrayLike(values)) {
     values = [];
   }
-  const zipped = zip(Array.from(keys), Array.from(values));
+  const zipped = zip(toArray(keys), toArray(values));
 
   for (let i = 0; i < zipped.length; i++) {
     const [key, value] = zipped[i];

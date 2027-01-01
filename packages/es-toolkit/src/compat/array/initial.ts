@@ -1,4 +1,5 @@
 import { initial as initialToolkit } from '../../array/initial.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 
 /**
@@ -18,5 +19,5 @@ export function initial<T>(arr: ArrayLike<T> | null | undefined): T[] {
   if (!isArrayLike(arr)) {
     return [];
   }
-  return initialToolkit(Array.from(arr));
+  return initialToolkit(toArray(arr));
 }

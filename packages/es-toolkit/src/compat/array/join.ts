@@ -1,3 +1,4 @@
+import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 
 /**
@@ -16,5 +17,5 @@ export function join(array: ArrayLike<any> | null | undefined, separator?: strin
   if (!isArrayLike(array)) {
     return '';
   }
-  return Array.from(array).join(separator);
+  return toArray(array).join(separator);
 }

@@ -3,6 +3,7 @@ import { difference as differenceToolkit } from '../../array/difference.ts';
 import { differenceWith as differenceWithToolkit } from '../../array/differenceWith.ts';
 import { flattenArrayLike } from '../_internal/flattenArrayLike.ts';
 import { normalizeZero } from '../_internal/normalizeZero.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
 
 /**
@@ -151,8 +152,8 @@ export function differenceWith<T>(
   const flattenedValues = flattenArrayLike(values as Array<ArrayLike<T>>);
 
   if (typeof comparator === 'function') {
-    return differenceWithToolkit(Array.from(array), flattenedValues, comparator);
+    return differenceWithToolkit(toArray(array), flattenedValues, comparator);
   }
 
-  return differenceToolkit(Array.from(array), flattenedValues).map(normalizeZero);
+  return differenceToolkit(toArray(array), flattenedValues).map(normalizeZero);
 }

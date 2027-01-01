@@ -1,6 +1,7 @@
 import { hasOwn } from '../_internal/hasOwn.ts';
 import type { MutableList } from '../_internal/MutableList.d.ts';
 import type { RejectReadonly } from '../_internal/RejectReadonly.d.ts';
+import { toArray } from '../_internal/toArray.ts';
 import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
 import { iteratee } from '../util/iteratee.ts';
 
@@ -125,7 +126,7 @@ export function pullAllBy(arr: any, valuesToRemove: any, _getValue: any): any {
   }
 
   const getValue = iteratee(_getValue);
-  const valuesSet = new Set(Array.from(valuesToRemove).map(x => getValue(x)));
+  const valuesSet = new Set(toArray(valuesToRemove).map(x => getValue(x)));
 
   let resultIndex = 0;
 
