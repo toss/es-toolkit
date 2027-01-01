@@ -4,6 +4,7 @@ import { hasIn } from './hasIn';
 import { range } from '../../math/range';
 import { args } from '../_internal/args';
 import { symbol } from '../_internal/symbol';
+import { toArgs } from '../_internal/toArgs';
 import { stubFalse } from '../util/stubFalse';
 import { stubTrue } from '../util/stubTrue';
 
@@ -148,6 +149,37 @@ describe('hasIn', () => {
     delete Foo.prototype['a.b'];
   });
 
+  it(`should return \`true\` for indexes of sparse values`, () => {
+    const sparseArgs = toArgs([1]);
+    const sparseArray = Array(1);
+    const sparseString = Object('a');
+
+    delete sparseArgs[0];
+
+    const values = [sparseArgs, sparseArray, sparseString];
+
+    const expected = values.map(stubTrue);
+
+    const actual = values.map(value => hasIn(value, 0));
+
+    expect(actual).toEqual(expected);
+  });
+
+  it(`should return \`true\` for indexes of sparse values with deep paths`, () => {
+    const sparseArgs = toArgs([1]);
+    const sparseArray = Array(1);
+    const sparseString = Object('a');
+
+    delete sparseArgs[0];
+
+    const values = [sparseArgs, sparseArray, sparseString];
+    const expected = values.map(() => [true, true]);
+
+    const actual = values.map(value => ['a[0]', ['a', '0']].map(path => hasIn({ a: value }, path)));
+
+    expect(actual).toEqual(expected);
+  });
+
   it(`should return \`true\` for inherited properties`, () => {
     function Foo() {}
     Foo.prototype.a = 1;
@@ -213,6 +245,21 @@ describe('hasIn', () => {
 
       expect(actual).toEqual(expected);
     });
+  });
+
+  it(`should return \`false\` over sparse values of deep paths`, () => {
+    const sparseArgs = toArgs([1]);
+    const sparseArray = Array(1);
+    const sparseString = Object('a');
+
+    delete sparseArgs[0];
+
+    const values = [sparseArgs, sparseArray, sparseString];
+    const expected = values.map(() => [false, false]);
+
+    const actual = values.map(value => ['a[0].b', ['a', '0', 'b']].map(path => hasIn({ a: value }, path)));
+
+    expect(actual).toEqual(expected);
   });
 
   it(`should return \`false\` for empty paths`, () => {

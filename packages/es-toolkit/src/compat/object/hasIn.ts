@@ -1,5 +1,7 @@
 import { isDeepKey } from '../_internal/isDeepKey.ts';
+import { isIndex } from '../_internal/isIndex.ts';
 import { toKey } from '../_internal/toKey.ts';
+import { isArguments } from '../predicate/isArguments.ts';
 import type { PropertyPath } from '../types/PropertyPath.ts';
 import { toPath } from '../util/toPath.ts';
 
@@ -71,7 +73,12 @@ export function hasIn<T>(object: T, path: PropertyPath): boolean {
 
     // hasIn: check both own and inherited properties
     if (current == null || !(key in Object(current))) {
-      return false;
+      const isSparseIndex =
+        (Array.isArray(current) || isArguments(current)) && isIndex(key) && Number(key) < current.length;
+
+      if (!isSparseIndex) {
+        return false;
+      }
     }
 
     current = current[key] as NonNullable<T>;

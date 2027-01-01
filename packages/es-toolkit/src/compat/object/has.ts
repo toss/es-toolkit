@@ -1,6 +1,8 @@
 import { hasOwn } from '../_internal/hasOwn.ts';
 import { isDeepKey } from '../_internal/isDeepKey.ts';
+import { isIndex } from '../_internal/isIndex.ts';
 import { toKey } from '../_internal/toKey.ts';
+import { isArguments } from '../predicate/isArguments.ts';
 import type { PropertyPath } from '../types/PropertyPath.ts';
 import { toPath } from '../util/toPath.ts';
 
@@ -110,7 +112,12 @@ export function has(object: any, path: PropertyKey | readonly PropertyKey[]): bo
 
     // Check if the current key is a direct property of the current object
     if (current == null || !hasOwn(current, key)) {
-      return false;
+      const isSparseIndex =
+        (Array.isArray(current) || isArguments(current)) && isIndex(key) && Number(key) < current.length;
+
+      if (!isSparseIndex) {
+        return false;
+      }
     }
 
     current = current[key];

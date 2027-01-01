@@ -1,3 +1,5 @@
+import { hasOwn } from './hasOwn.ts';
+
 /**
  * A copy of `pull` from `es-toolkit/array` that only relies on ES2015 built-ins,
  * so that `es-toolkit/compat` runs on Node.js 6 without changing the main library.
@@ -13,6 +15,13 @@ export function basePull<T>(arr: T[], valuesToRemove: readonly unknown[]): T[] {
 
   for (let i = 0; i < arr.length; i++) {
     if (valuesSet.has(arr[i])) {
+      continue;
+    }
+
+    // For handling sparse arrays
+    if (!hasOwn(arr, i)) {
+      // oxlint-disable-next-line typescript/no-array-delete -- keeps the hole so the array can be compacted in place below
+      delete arr[resultIndex++];
       continue;
     }
 

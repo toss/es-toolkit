@@ -83,6 +83,19 @@ describe('merge', () => {
     expect(Foo.a).toBe(1);
   });
 
+  it('should treat sparse array sources as dense', () => {
+    const array = [1];
+    array[2] = 3;
+
+    const actual = merge([], array),
+      expected: any = array.slice();
+
+    expected[1] = undefined;
+
+    expect('1' in actual).toBe(true);
+    expect(actual).toEqual(expected);
+  });
+
   it('should merge first source object properties to function', () => {
     const fn = function () {};
     const object = { prop: {} };
@@ -212,8 +225,10 @@ describe('merge', () => {
     expect(merge({}, ['a', null])).toEqual({ 0: 'a', 1: null });
   });
 
-  it('should skip `undefined` values in array sources', () => {
+  it('should skip `undefined` values and holes in array sources', () => {
     expect(merge([1, 2], [undefined, 3])).toEqual([1, 3]);
+    // eslint-disable-next-line no-sparse-arrays
+    expect(merge([1, 2], [, 3])).toEqual([1, 3]);
   });
 
   it('should assign non array/buffer/typed-array/plain-object source values directly', () => {
