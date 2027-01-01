@@ -123,16 +123,15 @@ export function filter<T>(
 
   predicate = iteratee(predicate);
 
-  if (!Array.isArray(collection)) {
-    const result: T[] = [];
-    const keys = Object.keys(collection) as Array<keyof T>;
-    const length = isArrayLike(collection) ? collection.length : keys.length;
+  const result: T[] = [];
+
+  if (isArrayLike(collection)) {
+    const length = collection.length;
 
     for (let i = 0; i < length; i++) {
-      const key = keys[i];
-      const value = collection[key] as T;
+      const value = (collection as ArrayLike<T>)[i];
 
-      if (predicate(value, key as number, collection)) {
+      if (predicate(value, i, collection)) {
         result.push(value);
       }
     }
@@ -140,12 +139,13 @@ export function filter<T>(
     return result;
   }
 
-  const result: T[] = [];
-  const length = collection.length;
+  const keys = Object.keys(collection) as Array<keyof T>;
 
-  for (let i = 0; i < length; i++) {
-    const value = collection[i];
-    if (predicate(value, i, collection)) {
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    const value = collection[key] as T;
+
+    if (predicate(value, key as number, collection)) {
       result.push(value);
     }
   }

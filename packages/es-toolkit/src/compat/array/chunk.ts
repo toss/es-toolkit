@@ -37,7 +37,7 @@ export function chunk<T>(arr: ArrayLike<T> | null | undefined, size = 1): T[][] 
   }
 
   if (!isFinite(size)) {
-    return [array];
+    return [array.slice()];
   }
 
   return chunkToolkit(array, size);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { findLastIndex } from './findLastIndex';
 import { args } from '../_internal/args';
 import { falsey } from '../_internal/falsey';
@@ -145,5 +145,27 @@ describe('findLastIndex', () => {
   it('should work with no predicate (uses identity)', () => {
     expect(findLastIndex([0, false, null, undefined, '', 1, 2, 3])).toBe(7);
     expect(findLastIndex([0, false, null, undefined, ''])).toBe(-1);
+  });
+
+  it('should pass the original array to predicate', () => {
+    const array = [1, 2, 3];
+    const collections: unknown[] = [];
+
+    findLastIndex(array, (value, index, collection) => {
+      collections.push(collection);
+      return value === 2;
+    });
+
+    expect(collections[0]).toBe(array);
+    expect(collections[1]).toBe(array);
+  });
+
+  it('should not call predicate for an empty array', () => {
+    const predicate = vi.fn();
+
+    const result = findLastIndex([], predicate);
+
+    expect(result).toBe(-1);
+    expect(predicate).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,5 @@
 import { identity } from '../../function/identity.ts';
 import type { ListIterateeCustom } from '../_internal/ListIterateeCustom.ts';
-import { toArray } from '../_internal/toArray.ts';
 import { property } from '../object/property.ts';
 import { matches } from '../predicate/matches.ts';
 import { matchesProperty } from '../predicate/matchesProperty.ts';
@@ -59,7 +58,7 @@ export function findLastIndex<T>(
   doesMatch: ((item: T, index: number, arr: any) => unknown) | Partial<T> | [keyof T, unknown] | PropertyKey = identity,
   fromIndex: number = arr ? arr.length - 1 : 0
 ): number {
-  if (!arr) {
+  if (!arr || !arr.length) {
     return -1;
   }
   const index = toInteger(fromIndex);
@@ -68,8 +67,6 @@ export function findLastIndex<T>(
   } else {
     fromIndex = Math.min(index, arr.length - 1);
   }
-
-  const subArray = toArray(arr).slice(0, fromIndex + 1);
 
   let predicate: (item: T, index: number, arr: any) => unknown;
 
@@ -97,8 +94,8 @@ export function findLastIndex<T>(
     }
   }
 
-  for (let i = subArray.length - 1; i >= 0; i--) {
-    if (predicate(subArray[i], i, subArray)) {
+  for (let i = fromIndex; i >= 0; i--) {
+    if (predicate(arr[i], i, arr)) {
       return i;
     }
   }

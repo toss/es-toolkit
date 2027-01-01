@@ -59,4 +59,13 @@ describe('takeWhile', () => {
     expect(takeWhile('hello', char => char !== 'o')).toEqual(['h', 'e', 'l', 'l']);
     expect(takeWhile('hello')).toEqual(['h', 'e', 'l', 'l', 'o']);
   });
+
+  it('should return a new array when predicate returns truthy for every element', () => {
+    const array = [1, 2, 3];
+
+    const result = takeWhile(array, () => true);
+
+    expect(result).toEqual([1, 2, 3]);
+    expect(result).not.toBe(array);
+  });
 });

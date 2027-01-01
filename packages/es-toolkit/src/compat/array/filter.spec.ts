@@ -169,4 +169,17 @@ describe('filter', () => {
     expect(filter(sparseArray, value => value > 0)).toEqual([1, 3, 5]);
     expect(filter(sparseArray, value => value === undefined)).toEqual([undefined, undefined]);
   });
+
+  it('should read an array-like object with missing indices by index', () => {
+    const arrayLike = { 0: 1, 2: 3, length: 3 };
+    const indices: unknown[] = [];
+
+    const result = filter(arrayLike, (value, index) => {
+      indices.push(index);
+      return true;
+    });
+
+    expect(result).toStrictEqual([1, undefined, 3]);
+    expect(indices).toEqual([0, 1, 2]);
+  });
 });

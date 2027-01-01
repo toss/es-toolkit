@@ -157,4 +157,12 @@ describe('reject', () => {
 
     expect(reject(sparseArray, value => value > 2)).toEqual([1, undefined, undefined]);
   });
+
+  it('should read an array-like object with missing indices by index', () => {
+    const arrayLike = { 0: 1, 2: 3, length: 3 };
+
+    const result = reject(arrayLike, value => value === 1);
+
+    expect(result).toStrictEqual([undefined, 3]);
+  });
 });

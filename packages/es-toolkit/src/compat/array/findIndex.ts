@@ -30,10 +30,13 @@ export function findIndex<T>(
   if (fromIndex < 0) {
     fromIndex = Math.max(arr.length + fromIndex, 0);
   }
-  const subArray = Array.from(arr).slice(fromIndex);
+  const predicate = iterateeToolkit(doesMatch);
 
-  const iteratee = iterateeToolkit(doesMatch);
-  const index = subArray.findIndex(iteratee);
+  for (let i = fromIndex; i < arr.length; i++) {
+    if (predicate(arr[i], i, arr)) {
+      return i;
+    }
+  }
 
-  return index === -1 ? -1 : index + fromIndex;
+  return -1;
 }

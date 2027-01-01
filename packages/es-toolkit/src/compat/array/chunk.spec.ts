@@ -70,4 +70,13 @@ describe('chunk', () => {
     expect(chunk([], Infinity)).toEqual([]);
     expect(chunk({ length: 0 }, Infinity)).toEqual([]);
   });
+
+  it('should return a copy of the array when size is `Infinity`', () => {
+    const array = [1, 2, 3];
+
+    const result = chunk(array, Infinity);
+
+    expect(result).toEqual([[1, 2, 3]]);
+    expect(result[0]).not.toBe(array);
+  });
 });
