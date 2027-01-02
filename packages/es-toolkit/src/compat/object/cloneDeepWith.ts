@@ -230,6 +230,7 @@ function cloneDeepWithImpl<T>(
   if (typeof File !== 'undefined' && valueToClone instanceof File) {
     const result = new File([valueToClone], valueToClone.name, {
       type: valueToClone.type,
+      lastModified: valueToClone.lastModified,
     });
     stack.set(valueToClone, result);
 
