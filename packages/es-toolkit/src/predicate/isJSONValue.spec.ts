@@ -34,6 +34,35 @@ describe('isJSONValue', () => {
     expect(isJSONValue(Symbol('symbol'))).toBe(false);
   });
 
+  it('should return false for a circular object', () => {
+    const value: { name: string; self?: unknown } = { name: 'test' };
+    value.self = value;
+
+    expect(isJSONValue(value)).toBe(false);
+    expect(isJSONObject(value)).toBe(false);
+  });
+
+  it('should return false for a circular array', () => {
+    const value: unknown[] = [1, 2];
+    value.push(value);
+
+    expect(isJSONValue(value)).toBe(false);
+    expect(isJSONArray(value)).toBe(false);
+  });
+
+  it('should return false for an indirectly circular value', () => {
+    const value: { items: unknown[] } = { items: [] };
+    value.items.push({ parent: value });
+
+    expect(isJSONValue(value)).toBe(false);
+  });
+
+  it('should return true for shared references that do not form a cycle', () => {
+    const shared = { value: 1 };
+
+    expect(isJSONValue({ first: shared, second: [shared] })).toBe(true);
+  });
+
   it('should return false for numbers that JSON cannot represent', () => {
     expect(isJSONValue(NaN)).toBe(false);
     expect(isJSONValue(Infinity)).toBe(false);
