@@ -182,6 +182,18 @@ export const manualCases = [
     },
   },
   {
+    // Like `manual:main/cloneDeep-file`, this can only fail in browsers or in Node.js 22 and earlier.
+    id: 'manual:compat/cloneDeep-file',
+    async: false,
+    browserOnly: true,
+    run: function (__ns, __assertEq) {
+      const { cloneDeep, cloneDeepWith } = __ns.compat;
+      const file = new File(['es-toolkit'], 'es-toolkit.txt', { type: 'text/plain', lastModified: 1000000000000 });
+      __assertEq(cloneDeep({ file }).file.lastModified, 1000000000000);
+      __assertEq(cloneDeepWith({ file }, () => undefined).file.lastModified, 1000000000000);
+    },
+  },
+  {
     id: 'manual:compat/eachRight',
     async: false,
     run: function (__ns, __assertEq) {
