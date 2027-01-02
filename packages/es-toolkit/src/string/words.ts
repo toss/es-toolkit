@@ -8,6 +8,8 @@
  * - Sequences of digits
  * - Emojis and other Unicode characters
  *
+ * Combining marks (`\p{M}`) stay attached to the letter they modify.
+ *
  * The resulting match can be used to convert camelCase, snake_case, kebab-case, and other mixed formats into
  * a consistent format like snake case. It also supports emojis and other Unicode characters.
  *
@@ -16,7 +18,7 @@
  * // matches: ['camel', 'Case', 'HTTP', 'Request', '🚀']
  */
 export const CASE_SPLIT_PATTERN =
-  /\p{Lu}?\p{Ll}+|[0-9]+|\p{Lu}+(?!\p{Ll})|\p{Emoji_Presentation}|\p{Extended_Pictographic}|\p{L}+/gu;
+  /(?:\p{Lu}\p{M}*)?(?:\p{Ll}\p{M}*)+|[0-9]+|(?:\p{Lu}\p{M}*)+(?![\p{Ll}\p{M}])|\p{Emoji_Presentation}|\p{Extended_Pictographic}|(?:\p{L}\p{M}*)+/gu;
 
 /**
  * Splits `string` into an array of its words, treating spaces and punctuation marks as separators.
