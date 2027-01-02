@@ -196,6 +196,8 @@ Pull Request의 제목은 다음 형식을 따라 주세요.
 
 `CHANGELOG.md`는 메인테이너가 릴리스할 때마다 수정해요. Pull Request에서는 수정하지 말아 주세요.
 
+Pull Request 템플릿의 "Checklist" 항목은 직접 확인하고 체크해 주세요. 모든 항목을 체크하기 전까지 "PR checklist" 검사가 실패해요.
+
 `es-toolkit`이 `packages/es-toolkit`으로 옮겨지기 전에 만든 브랜치라면 다음 명령어로 업데이트해 주세요. 새로 추가한 파일도 옮겨진 폴더로 함께 이동해요.
 
 ```bash

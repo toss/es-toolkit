@@ -192,6 +192,8 @@ You can raise your own pull request. The title of your pull request should match
 
 Please do not edit `CHANGELOG.md` in your pull request. Maintainers update it at every release.
 
+Check every item under "Checklist" in the pull request template yourself. The "PR checklist" check fails until all of them are checked.
+
 If your branch was created before `es-toolkit` moved into `packages/es-toolkit`, update it with this command. It also moves the files you added to the new folder.
 
 ```bash
