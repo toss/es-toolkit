@@ -77,4 +77,13 @@ describe('mapValuesAsync', () => {
     await mapValuesAsync(obj, fn);
     expect(maxRunning).toBe(10);
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', async () => {
+    const object = JSON.parse('{ "a": 1, "__proto__": { "isAdmin": true } }');
+    const result: any = await mapValuesAsync(object, async value => value);
+
+    expect(Object.keys(result)).toEqual(['a']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });

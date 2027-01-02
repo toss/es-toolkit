@@ -47,4 +47,12 @@ describe('sortKeys', () => {
     expect(Object.keys(result)).toEqual(['only']);
     expect(result).toEqual({ only: 1 });
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', () => {
+    const result: any = sortKeys(JSON.parse('{ "b": 1, "__proto__": { "isAdmin": true }, "a": 2 }'));
+
+    expect(Object.keys(result)).toEqual(['a', 'b']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.isAdmin).toBeUndefined();
+  });
 });

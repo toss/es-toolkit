@@ -9,7 +9,7 @@ describe('zipObject bundle size', () => {
 
   it('es-toolkit', async () => {
     const bundleSize = await getBundleSize('es-toolkit', 'zipObject');
-    expect(bundleSize).toMatchInlineSnapshot(`101`);
+    expect(bundleSize).toMatchInlineSnapshot(`155`);
   });
 
   it('es-toolkit/compat', async () => {

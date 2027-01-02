@@ -1,3 +1,5 @@
+import { isUnsafeProperty } from '../_internal/isUnsafeProperty.ts';
+
 /**
  * Combines two arrays, one of property names and one of corresponding values, into a single object.
  *
@@ -32,7 +34,13 @@ export function zipObject<P extends PropertyKey, V>(keys: readonly P[], values: 
   const result = {} as Record<P, V>;
 
   for (let i = 0; i < keys.length; i++) {
-    result[keys[i]] = values[i];
+    const key = keys[i];
+
+    if (isUnsafeProperty(key)) {
+      continue;
+    }
+
+    result[key] = values[i];
   }
 
   return result;
