@@ -1,0 +1,37 @@
+name: PR checklist
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  checklist:
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every checklist item is checked
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          items=(
+            'I wrote this pull request description myself.'
+            'I read CONTRIBUTING.md and confirmed this change follows its rules.'
+            'I checked that no open pull request already solves the same problem.'
+          )
+
+          missing=0
+          for item in "${items[@]}"; do
+            if ! grep -qiF -- "- [x] $item" <<< "$PR_BODY"; then
+              echo "::error::Not checked: $item"
+              missing=1
+            fi
+          done
+
+          if [ "$missing" -ne 0 ]; then
+            echo "Check every item under \"Checklist\" in the pull request description. The template is in .github/PULL_REQUEST_TEMPLATE.md"
+            exit 1
+          fi

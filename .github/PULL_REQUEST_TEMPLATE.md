@@ -52,3 +52,11 @@ Only for performance changes: paste the benchmark output for `main` and for this
 
 No need to paste test output — CI runs the test suite on every pull request. Benchmarks are the exception, since nothing in CI runs them.
 -->
+
+## Checklist
+
+<!-- Check each box yourself. The "PR checklist" check fails until all three are checked. -->
+
+- [ ] I wrote this pull request description myself.
+- [ ] I read CONTRIBUTING.md and confirmed this change follows its rules.
+- [ ] I checked that no open pull request already solves the same problem.

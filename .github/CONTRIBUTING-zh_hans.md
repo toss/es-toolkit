@@ -191,6 +191,8 @@ const result2 = sample(arr); // 同样应推断为 `number`
 
 请不要在拉取请求中修改 `CHANGELOG.md`。维护者会在每次发布时更新它。
 
+请亲自确认并勾选拉取请求模板中 "Checklist" 下的每一项。在全部勾选之前，"PR checklist" 检查会一直失败。
+
 如果你的分支是在 `es-toolkit` 移动到 `packages/es-toolkit` 之前创建的，请用以下命令更新。你新增的文件也会一并移动到新的文件夹。
 
 ```bash
