@@ -321,4 +321,11 @@ describe('flattenObject', function () {
       });
     });
   });
+
+  it('should skip an own `__proto__` key instead of using it as the prototype', () => {
+    const result: any = flattenObject(JSON.parse('{"__proto__": {}, "a": 1}'));
+
+    expect(Object.keys(result)).toEqual(['a']);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  });
 });
