@@ -10,7 +10,7 @@ jobs:
   checklist:
     if: >-
       github.event.pull_request.user.type != 'Bot' &&
-      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)
+      !contains(fromJSON('["raon0211", "dayongkr"]'), github.event.pull_request.user.login)
     runs-on: ubuntu-latest
     steps:
       - name: Check that every checklist item is checked
