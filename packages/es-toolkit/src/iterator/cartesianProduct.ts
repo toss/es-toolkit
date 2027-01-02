@@ -46,9 +46,9 @@ export function cartesianProduct<T extends Array<Iterator<unknown>>>(
         return { value: undefined, done: true };
       }
 
-      if (state === 'initial') {
-        state = 'active';
+      let position = -1;
 
+      if (state === 'initial') {
         if (sources.length === 0) {
           state = 'done';
           return { value: [] as unknown[] as Tuple, done: false };
@@ -64,12 +64,32 @@ export function cartesianProduct<T extends Array<Iterator<unknown>>>(
           }
 
           pools.push(pool);
+          indices.push(0);
         }
 
         if (pools.some(pool => pool.length === 0)) {
           return { value: undefined, done: true };
         }
 
+        state = 'active';
+      } else {
+        // Advance the buffered indices only when the next tuple is requested.
+        position = indices.length - 1;
+
+        while (position >= 0) {
+          indices[position]++;
+
+          if (indices[position] < pools[position].length) {
+            break;
+          }
+
+          indices[position] = 0;
+          position--;
+        }
+      }
+
+      // Read from the first source on the first call and whenever all buffered indices wrap.
+      if (position < 0) {
         const step = sources[0].next();
 
         if (step.done) {
@@ -77,10 +97,6 @@ export function cartesianProduct<T extends Array<Iterator<unknown>>>(
         }
 
         firstValue = step.value;
-
-        for (let index = 0; index < pools.length; index++) {
-          indices.push(0);
-        }
       }
 
       const tuple = new Array(sources.length);
@@ -88,31 +104,6 @@ export function cartesianProduct<T extends Array<Iterator<unknown>>>(
 
       for (let index = 0; index < indices.length; index++) {
         tuple[index + 1] = pools[index][indices[index]];
-      }
-
-      // Advance the odometer; when it wraps all the way, pull the next
-      // element from the first source.
-      let position = indices.length - 1;
-
-      while (position >= 0) {
-        indices[position]++;
-
-        if (indices[position] < pools[position].length) {
-          break;
-        }
-
-        indices[position] = 0;
-        position--;
-      }
-
-      if (position < 0) {
-        const step = sources[0].next();
-
-        if (step.done) {
-          state = 'done';
-        } else {
-          firstValue = step.value;
-        }
       }
 
       return { value: tuple as Tuple, done: false };
