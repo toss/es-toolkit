@@ -1,4 +1,5 @@
 import type { ListOfRecursiveArraysOrValues } from '../_internal/ListOfRecursiveArraysOrValues.ts';
+import { toArray } from '../_internal/toArray.ts';
 import { isArguments } from '../predicate/isArguments.ts';
 import { isArray } from '../predicate/isArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
@@ -38,7 +39,7 @@ export function flattenDepth<T>(array: ListOfRecursiveArraysOrValues<T> | null |
     }
   };
 
-  recursive(Array.from(array) as T[], 0);
+  recursive(toArray(array) as T[], 0);
 
   return result;
 }

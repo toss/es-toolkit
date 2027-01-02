@@ -14,8 +14,6 @@ export function baseToString(value: any): string {
   }
 
   if (Array.isArray(value)) {
-    // `Array.prototype.map` skips holes in a sparse array, but lodash reads
-    // each index, so a hole is rendered as `undefined` rather than dropped.
     let result = '';
 
     for (let i = 0; i < value.length; i++) {

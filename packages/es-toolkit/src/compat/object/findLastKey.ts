@@ -1,3 +1,4 @@
+import { keys as getKeys } from './keys.ts';
 import type { ObjectIteratee } from '../_internal/ObjectIteratee.ts';
 import { identity } from '../function/identity.ts';
 import { isObject } from '../predicate/isObject.ts';
@@ -22,7 +23,8 @@ export function findLastKey<T>(obj: T | null | undefined, predicate?: ObjectIter
 
   const iteratee = createIteratee(predicate ?? identity);
 
-  const keys = Object.keys(obj);
+  // `Object.keys` skips holes in a sparse array, but lodash visits every index.
+  const keys = Array.isArray(obj) ? getKeys(obj) : Object.keys(obj);
 
   for (let i = keys.length - 1; i >= 0; i--) {
     const key = keys[i];

@@ -1,6 +1,7 @@
 import { basePull } from '../_internal/basePull.ts';
 import type { MutableList } from '../_internal/MutableList.d.ts';
 import type { RejectReadonly } from '../_internal/RejectReadonly.d.ts';
+import { toArray } from '../_internal/toArray.ts';
 
 /**
  * This method is like `_.pull` except that it accepts an array of values to remove.
@@ -61,5 +62,5 @@ export function pullAll<T>(arr: T[], valuesToRemove: ArrayLike<T> = []): T[] {
     return arr;
   }
 
-  return basePull(arr, Array.from(valuesToRemove));
+  return basePull(arr, toArray(valuesToRemove));
 }

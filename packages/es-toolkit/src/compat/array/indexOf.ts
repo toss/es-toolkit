@@ -1,3 +1,4 @@
+import { toArray } from '../_internal/toArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { toInteger } from '../util/toInteger.ts';
 
@@ -42,5 +43,5 @@ export function indexOf<T>(array: ArrayLike<T> | null | undefined, searchElement
 
   // Array.prototype.indexOf already handles `fromIndex < -array.length`, `fromIndex >= array.length` and converts `fromIndex` to an integer, so we don't need to handle those cases here.
   // And it uses strict equality (===) to compare elements like `lodash/indexOf` does.
-  return Array.from(array).indexOf(searchElement, fromIndex);
+  return toArray(array).indexOf(searchElement, fromIndex);
 }

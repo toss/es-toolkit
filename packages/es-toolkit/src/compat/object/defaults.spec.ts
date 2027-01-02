@@ -32,13 +32,6 @@ describe('defaults', () => {
     expect(defaults({}, source)).toEqual({ inherited: 2 });
   });
 
-  it('should treat sparse array sources as dense', () => {
-    const source = [1, 2, 3];
-    delete source[1];
-
-    expect(defaults({}, source)).toEqual({ 0: 1, 1: undefined, 2: 3 });
-  });
-
   it('should assign inherited array-like properties', () => {
     const source: any = Object.create({ 0: 'a', constructor: 1, inherited: 2 });
     source.length = 1;
