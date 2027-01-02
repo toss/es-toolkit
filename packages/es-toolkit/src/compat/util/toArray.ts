@@ -1,5 +1,7 @@
 import { isIterable } from '../../predicate/isIterable.ts';
 import { objectValues } from '../_internal/objectValues.ts';
+import { regexMultiByte } from '../_internal/regexMultiByte.ts';
+import { unicodeToArray } from '../_internal/unicodeToArray.ts';
 import { isArrayLike } from '../predicate/isArrayLike.ts';
 import { isMap } from '../predicate/isMap.ts';
 import { isSet } from '../predicate/isSet.ts';
@@ -55,6 +57,10 @@ export function toArray(): any[];
 export function toArray(value?: unknown): any[] {
   if (value == null) {
     return [];
+  }
+
+  if (typeof value === 'string' && regexMultiByte.test(value)) {
+    return unicodeToArray(value);
   }
 
   if (isArrayLike(value) || isMap(value) || isSet(value)) {

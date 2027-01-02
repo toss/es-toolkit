@@ -50,6 +50,13 @@ describe('toArray', () => {
     expect(toArray(Object('ab'))).toEqual(['a', 'b']);
   });
 
+  it('should split unicode strings into symbols', () => {
+    expect(toArray('Ame\u0301lie')).toEqual(['A', 'm', 'e\u0301', 'l', 'i', 'e']);
+    expect(toArray('a😀b')).toEqual(['a', '😀', 'b']);
+    expect(toArray('👨‍👩‍👧🇰🇷')).toEqual(['👨‍👩‍👧', '🇰🇷']);
+    expect(toArray('I ❤️ you')).toEqual(['I', ' ', '❤️', ' ', 'y', 'o', 'u']);
+  });
+
   it('should convert nullish values to empty arrays', () => {
     expect(toArray(null)).toEqual([]);
     expect(toArray(undefined)).toEqual([]);
