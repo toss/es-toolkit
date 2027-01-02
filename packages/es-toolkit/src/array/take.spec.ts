@@ -19,4 +19,9 @@ describe('take', () => {
   it('handles empty arrays', () => {
     expect(take([], 3)).toEqual([]);
   });
+
+  it('handles negative counts', () => {
+    expect(take([1, 2, 3], -1)).toEqual([]);
+    expect(take([1, 2, 3], -5)).toEqual([]);
+  });
 });

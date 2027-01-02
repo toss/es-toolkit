@@ -17,7 +17,7 @@
 export function dropRight<T>(arr: readonly T[], itemsCount: number): T[] {
   itemsCount = Math.min(-itemsCount, 0);
 
-  if (itemsCount === 0) {
+  if (!(itemsCount <= -1)) {
     return arr.slice();
   }
 

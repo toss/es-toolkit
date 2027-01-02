@@ -27,4 +27,13 @@ describe('takeRight', () => {
     expect(takeRight([1, 2, 3], -1)).toEqual([]);
     expect(takeRight([1, 2, 3], -5)).toEqual([]);
   });
+
+  it('handles NaN counts', () => {
+    expect(takeRight([1, 2, 3], NaN)).toEqual([]);
+  });
+
+  it('handles fractional counts below one', () => {
+    expect(takeRight([1, 2, 3], 0.5)).toEqual([]);
+    expect(takeRight([1, 2, 3], 1.5)).toEqual([3]);
+  });
 });
